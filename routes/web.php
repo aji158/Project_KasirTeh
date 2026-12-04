@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AkunController;
 use App\Http\Controllers\Kasir\PosController;
+use App\Http\Controllers\Kasir\TransaksiController;
 use App\Http\Controllers\Admin\LaporanController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,6 +20,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 // Route kasir
 Route::prefix('kasir')->name('kasir.')->middleware(['auth', 'peran:kasir'])->group(function () {
     Route::get('/',        [PosController::class, 'index'])->name('pos');
+    Route::get('/promos',  [PosController::class, 'promos'])->name('promos');
+    Route::post('/transaksi', [TransaksiController::class, 'simpan'])->name('transaksi');
     Route::get('/akun',    [AkunController::class, 'tampil'])->name('akun');
     Route::post('/akun/password', [AkunController::class, 'gantiPassword'])->name('akun.password');
 

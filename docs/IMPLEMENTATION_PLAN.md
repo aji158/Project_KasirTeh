@@ -266,15 +266,15 @@ kasir.promos         GET   /kasir/promos        (JSON untuk modal)
 - Kurangi stok dalam satu DB transaction (`DB::transaction`).
 
 **Checklist:**
-- [ ] Menu dengan `is_available=false` tampil badge Habis, tombol + disabled
-- [ ] Promo `percent` — diskon = round(subtotal × value / 100)
-- [ ] Promo `fixed` — diskon = value, hanya jika subtotal ≥ min_total
-- [ ] Promo `free_item` — item gratis masuk keranjang qty 1 harga 0, hanya jika total item ≥ min_qty; item gratis juga mengurangi stok bahan saat transaksi
-- [ ] Server memvalidasi ulang promo saat POST transaksi (tidak percaya data client)
-- [ ] Invoice number format INV-YYMMDD-NNN, unik per hari
-- [ ] Stok bahan berkurang setelah transaksi berhasil
-- [ ] Transaksi gagal jika stok bahan tidak cukup (tidak ada data tersimpan setengah)
-- [ ] Kembalian tunai dihitung benar; QRIS tidak perlu input nominal
+- [x] Menu dengan `is_available=false` tampil badge Habis, tombol + disabled
+- [x] Promo `percent` — diskon = round(subtotal × value / 100)
+- [x] Promo `fixed` — diskon = value, hanya jika subtotal ≥ min_total
+- [x] Promo `free_item` — item gratis masuk keranjang qty 1 harga 0, hanya jika total item ≥ min_qty; item gratis juga mengurangi stok bahan saat transaksi
+- [x] Server memvalidasi ulang promo saat POST transaksi (tidak percaya data client)
+- [x] Invoice number format INV-YYMMDD-NNN, unik per hari
+- [x] Stok bahan berkurang setelah transaksi berhasil
+- [x] Transaksi gagal jika stok bahan tidak cukup (tidak ada data tersimpan setengah)
+- [x] Kembalian tunai dihitung benar; QRIS tidak perlu input nominal
 
 ---
 
