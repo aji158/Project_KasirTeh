@@ -230,12 +230,12 @@ admin.akun.password  POST  /admin/akun/password
 ```
 
 **Checklist:**
-- [ ] Login dengan budi.kasir redirect ke `/kasir`
-- [ ] Login dengan Sari.Admin redirect ke `/admin/laporan`
-- [ ] Kasir tidak bisa akses `/admin/*` (redirect ke login)
-- [ ] Admin tidak bisa akses `/kasir` (redirect ke login)
-- [ ] Logout bersihkan session, redirect ke login
-- [ ] Ganti password memvalidasi current password sebelum update
+- [x] Login dengan budi.kasir redirect ke `/kasir`
+- [x] Login dengan Sari.Admin redirect ke `/admin/laporan`
+- [x] Kasir tidak bisa akses `/admin/*` (redirect ke kasir.pos)
+- [x] Admin tidak bisa akses `/kasir` (redirect ke admin.laporan)
+- [x] Logout bersihkan session, redirect ke login
+- [x] Ganti password memvalidasi current password sebelum update
 
 ---
 
