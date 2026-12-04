@@ -1,3 +1,11 @@
+## Project KasirTeh — Instruksi Wajib
+
+**Setiap sesi dibuka, baca `docs/IMPLEMENTATION_PLAN.md` terlebih dahulu.**
+Hanya kerjakan satu Bagian yang diminta pengguna. Jangan melompat ke Bagian lain.
+Tandai checklist (`[x]`) di `IMPLEMENTATION_PLAN.md` setiap item selesai dikerjakan.
+
+---
+
 <laravel-boost-guidelines>
 # Laravel Application
 
