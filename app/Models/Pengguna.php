@@ -6,11 +6,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable
+class Pengguna extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    protected $fillable = ['name', 'username', 'role', 'password'];
+    protected $table = 'pengguna';
+
+    protected $fillable = ['nama', 'username', 'peran', 'password'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -21,13 +23,13 @@ class User extends Authenticatable
         ];
     }
 
-    public function transactions()
+    public function transaksi()
     {
-        return $this->hasMany(Transaction::class);
+        return $this->hasMany(Transaksi::class, 'pengguna_id');
     }
 
-    public function stockLogs()
+    public function riwayatStok()
     {
-        return $this->hasMany(StockLog::class);
+        return $this->hasMany(RiwayatStok::class, 'pengguna_id');
     }
 }

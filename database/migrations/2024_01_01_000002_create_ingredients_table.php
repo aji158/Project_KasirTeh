@@ -8,19 +8,19 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('ingredients', function (Blueprint $table) {
+        Schema::create('bahan', function (Blueprint $table) {
             $table->id();
-            $table->string('name', 100);
-            $table->enum('type', ['bahan_baku', 'kemasan']);
-            $table->string('unit', 20);
-            $table->decimal('stock', 10, 2)->default(0);
-            $table->decimal('min_stock', 10, 2)->default(0);
+            $table->string('nama', 100);
+            $table->enum('jenis', ['bahan_baku', 'kemasan']);
+            $table->string('satuan', 20);
+            $table->decimal('stok', 10, 2)->default(0);
+            $table->decimal('stok_minimum', 10, 2)->default(0);
             $table->timestamps();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('ingredients');
+        Schema::dropIfExists('bahan');
     }
 };

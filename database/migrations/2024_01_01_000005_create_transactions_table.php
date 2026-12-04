@@ -8,17 +8,17 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('transactions', function (Blueprint $table) {
+        Schema::create('transaksi', function (Blueprint $table) {
             $table->id();
-            $table->string('invoice_number', 20)->unique();
-            $table->foreignId('user_id')->constrained('users');
-            $table->foreignId('promo_id')->nullable()->constrained('promos')->nullOnDelete();
+            $table->string('nomor_invoice', 20)->unique();
+            $table->foreignId('pengguna_id')->constrained('pengguna');
+            $table->foreignId('promo_id')->nullable()->constrained('promo')->nullOnDelete();
             $table->unsignedInteger('subtotal');
-            $table->unsignedInteger('discount_amount')->default(0);
-            $table->unsignedInteger('total');
-            $table->enum('payment_method', ['tunai', 'qris']);
-            $table->unsignedInteger('amount_paid')->nullable();
-            $table->unsignedInteger('change_amount')->nullable();
+            $table->unsignedInteger('total_diskon')->default(0);
+            $table->unsignedInteger('total_bayar');
+            $table->enum('metode_pembayaran', ['tunai', 'qris']);
+            $table->unsignedInteger('jumlah_dibayar')->nullable();
+            $table->unsignedInteger('kembalian')->nullable();
             $table->enum('status', ['lunas'])->default('lunas');
             $table->timestamps();
         });
@@ -26,6 +26,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('transactions');
+        Schema::dropIfExists('transaksi');
     }
 };

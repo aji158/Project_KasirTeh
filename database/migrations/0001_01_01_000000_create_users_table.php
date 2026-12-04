@@ -8,11 +8,11 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('pengguna', function (Blueprint $table) {
             $table->id();
-            $table->string('name', 100);
+            $table->string('nama', 100);
             $table->string('username', 50)->unique();
-            $table->enum('role', ['admin', 'kasir']);
+            $table->enum('peran', ['admin', 'kasir']);
             $table->string('password');
             $table->rememberToken();
             $table->timestamps();
@@ -38,6 +38,6 @@ return new class extends Migration
     {
         Schema::dropIfExists('sessions');
         Schema::dropIfExists('password_reset_tokens');
-        Schema::dropIfExists('users');
+        Schema::dropIfExists('pengguna');
     }
 };

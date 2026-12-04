@@ -9,28 +9,30 @@ class Promo extends Model
 {
     use HasFactory;
 
+    protected $table = 'promo';
+
     protected $fillable = [
-        'name', 'type', 'value', 'min_qty', 'min_total',
-        'free_menu_id', 'valid_from', 'valid_until', 'is_active',
+        'nama', 'jenis', 'nilai', 'min_jumlah_item', 'min_total_belanja',
+        'menu_gratis_id', 'berlaku_dari', 'berlaku_hingga', 'aktif',
     ];
 
     protected function casts(): array
     {
         return [
-            'value' => 'decimal:2',
-            'is_active' => 'boolean',
-            'valid_from' => 'date',
-            'valid_until' => 'date',
+            'nilai' => 'decimal:2',
+            'aktif' => 'boolean',
+            'berlaku_dari' => 'date',
+            'berlaku_hingga' => 'date',
         ];
     }
 
-    public function freeMenu()
+    public function menuGratis()
     {
-        return $this->belongsTo(Menu::class, 'free_menu_id');
+        return $this->belongsTo(Menu::class, 'menu_gratis_id');
     }
 
-    public function transactions()
+    public function transaksi()
     {
-        return $this->hasMany(Transaction::class);
+        return $this->hasMany(Transaksi::class, 'promo_id');
     }
 }

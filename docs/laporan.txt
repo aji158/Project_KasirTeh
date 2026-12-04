@@ -1,0 +1,697 @@
+﻿Pengembangan Sistem Informasi Manajemen Kasir Berbasis Web
+3 Berkah Esteh Desa dan Kletikan
+
+
+  
+
+
+
+Dibuat Oleh :
+
+
+NIM
+	NAMA
+	24.12.3233
+	RAFI WIBOWO
+	24.12.3245
+	EDHO BIMA PUTRA
+	24.12.3246
+	ANUGRAH SULIS S.
+	
+
+
+
+PROGRAM STUDI SISTEM INFORMASI
+UNIVERSITAS AMIKOM
+YOGYAKARTA
+2026/2027
+1.1 Latar Belakang 
+3 Berkah Esteh Desa dan Kletikan merupakan usaha minuman dan makanan ringan yang ramai mulai pukul 12.00 hingga malam hari. Saat ini, pencatatan penjualan masih menggunakan buku, kemudian dipindahkan ke spreadsheet melalui HP. Pembayaran dapat dilakukan secara tunai dan Q-ris.Berdasarkan hasil wawancara, pemilik tidak mengalami kesulitan dalam menghitung total pembayaran dan kembalian. Namun, ketika kondisi ramai, terdapat transaksi yang tidak sempat dicatat sehingga data penjualan berisiko tidak sesuai dengan kondisi sebenarnya. Selain itu, pemilik membutuhkan pengelolaan menu, harga, stok, promo, dan laporan penjualan yang lebih mudah.
+Permasalahan tersebut sejalan dengan penelitian Agustin et al. (2021) tentang sistem kasir pada Kafe Restorasi Kopi, yang membahas pentingnya sistem terkomputerisasi untuk membantu proses pemesanan dan pengelolaan penjualan. Penelitian Amos Pah et al. (2023) juga membahas penggunaan sistem kasir untuk mempermudah pencatatan transaksi dan pembuatan laporan penjualan. Sementara itu, Putra et al. (2026) menunjukkan bahwa sistem Point of Sale (POS) dapat membantu mempercepat transaksi dan mengurangi kesalahan pencatatan pada UMKM.Berdasarkan permasalahan tersebut, solusi yang diusulkan adalah mengembangkan Sistem Informasi Manajemen Kasir dengan antarmuka yang sederhana dan cepat digunakan. Sistem ini menyediakan pemesanan melalui tombol menu, pilihan metode pembayaran, penyimpanan transaksi otomatis, pengelolaan menu dan stok, serta laporan penjualan digital tanpa mencetak struk. Sistem diharapkan dapat mengurangi risiko transaksi terlewat dan membantu pemilik mengelola penjualan dengan lebih efektif.
+1.2 Rumusan Masalah 
+Masalah Utama
+1. Bagaimana membuat antarmuka kasir yang cepat digunakan saat kondisi ramai sehingga transaksi tidak terlewat?
+Masalah Pendukung
+2. Bagaimana mengelola menu, harga, stok, dan promo dalam satu sistem ?
+3. Bagaimana mencatat pembayaran tunai dan Qris ?
+4. Bagaimana menampilkan laporan penjualan dan menu terlaris berdasarkan transaksi yang tersimpan ?
+5. Bagaimana mencatat transaksi secara digital tanpa struk cetak ?
+1.3 Solusi yang Diusulkan 
+Sistem yang diusulkan berupa sistem manajemen kasir yang menggantikan pencatatan manual pada spreadsheet. Setiap transaksi akan disimpan secara otomatis sebagai data digital tanpa mencetak struk.
+1.3.1 Fitur Utama
+Fitur
+	Penjelasan
+	Pemesanan cepat
+	Menu ditampilkan dalam bentuk tombol yang mudah ditekan. Pesanan langsung masuk ke keranjang.
+	Pembayaran
+	Kasir dapat memilih tunai dan Qris. Untuk pembayaran tunai, sistem menampilkan jumlah pembayaran dan kembalian.
+	Status menu
+	Menu yang habis diberi tanda “kosong” dan tidak dapat dipilih.
+	Riwayat transaksi
+	Semua transaksi tersimpan secara otomatis dalam sistem.
+	1.3.2 Fitur Pendukung
+1. Pengelolaan menu, harga, dan promo.
+2. Laporan omzet harian, menu terlaris, metode pembayaran, serta waktu penjualan ramai.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+2.Analisis Bisnis Model 
+2.1 Pengantar BMC 
+Business Model Canvas (BMC) adalah kerangka yang menggambarkan bagaimana suatu usaha menciptakan, menyampaikan, dan menangkap nilai melalui sembilan blok. BMC pada laporan ini disusun berdasarkan hasil wawancara dan observasi pada usaha 3 Berkah Esteh Desa dan Kletikan, dengan dukungan sistem kasir yang dikembangkan. 
+
+
+2.2 Business Model Canvas 
+
+
+
+
+
+
+
+
+  
+
+2.3 Penjelasan 9 Blok 
+1. Segmen Pelanggan (Customer Segments). Pelanggan berasal dari masyarakat umum dari berbagai usia di sekitar lokasi usaha. Sebagian besar adalah pembeli yang mencari minuman dan camilan dengan harga terjangkau. Usaha ini ramai mulai pukul 12.00 hingga malam hari.
+
+
+2. Proposisi Nilai (Value Propositions). Nilai yang ditawarkan meliputi harga terjangkau, pelayanan yang cepat dan ramah, serta menu yang beragam berupa es teh, susu, dan snack. Pembeli juga dapat membayar secara tunai maupun QRIS. Kecepatan pelayanan menjadi nilai penting karena usaha ini ramai pada jam tertentu.
+
+
+3. Saluran (Channels). Penjualan dilakukan secara langsung di tempat usaha. Banner dan daftar menu yang dipasang di tempat usaha digunakan untuk menginformasikan produk kepada pembeli.
+
+
+4. Hubungan Pelanggan (Customer Relationships). Hubungan dengan pelanggan dijaga melalui pelayanan tatap muka yang ramah serta pemberian promo dan diskon pada menu tertentu.
+
+
+5. Aliran Pendapatan (Revenue Streams). Pendapatan berasal dari penjualan es teh (Original Regular dan Jumbo serta varian rasa), minuman susu, dan snack (kletikan). Harga ditetapkan tetap untuk setiap produk, dan pembayaran diterima secara tunai atau QRIS.
+
+
+6. Sumber Daya Utama (Key Resources). Sumber daya yang dibutuhkan meliputi bahan baku seperti teh dan serbuk rasa, serta kemasan seperti cup, sedotan, dan plastik seal. Selain itu, usaha membutuhkan peralatan berupa cup sealer, timbangan digital, dispenser, dan toples. Usaha ini juga memerlukan sistem kasir berbasis web, karyawan dan pemilik usaha, serta tempat usaha dan modal kerja.
+
+
+7. Aktivitas Utama (Key Activities). Aktivitas utama meliputi menyiapkan dan menyajikan minuman serta snack, melayani pesanan dan pembayaran melalui sistem kasir, serta mengelola menu, harga, dan promo. Aktivitas lainnya adalah mengelola stok bahan baku dan kemasan serta memantau laporan penjualan.
+
+
+8. Mitra Utama (Key Partnerships). Mitra utama adalah pemasok bahan baku dan kemasan, serta penyedia layanan pembayaran QRIS.
+
+
+9. Struktur Biaya (Cost Structure). Biaya utama meliputi pembelian bahan baku dan kemasan, gaji karyawan, serta biaya operasional tempat usaha seperti listrik dan air. Usaha juga mengeluarkan biaya perawatan dan penggantian peralatan.
+
+
+
+
+2.4 Keterkaitan BMC dengan Perancangan Sistem 
+
+
+Sistem kasir yang dikembangkan menggantikan pencatatan manual di buku dan spreadsheet. Sembilan blok BMC di atas menjadi dasar kebutuhan fitur sistem sebagai berikut.
+
+
+1. Aktivitas Utama. 
+Aktivitas melayani pesanan diwujudkan dalam fitur pemesanan cepat dan keranjang. Aktivitas mengelola menu, harga, dan promo diwujudkan dalam fitur pengelolaan menu dan promo. Aktivitas mengelola persediaan diwujudkan dalam fitur stok bahan baku, stok kemasan, dan histori stok.
+2. Aliran Pendapatan. 
+Penerimaan tunai dan QRIS diwujudkan dalam fitur pembayaran, yang terhubung ke riwayat transaksi, laporan omzet, dan dashboard.
+3. Proposisi Nilai. 
+Pelayanan yang cepat diwujudkan dalam antarmuka dengan tombol menu yang besar, keranjang yang selalu terlihat, dan langkah transaksi yang singkat.
+4. Hubungan Pelanggan. Pemberian promo dan diskon diwujudkan dalam fitur penerapan promo pada pesanan.
+
+
+
+
+3. Analisis Kebutuhan Fungsional dan Teknologi yang Digunakan  
+   3.1 Kebutuhan Fungsional 
+3.1.1 Admin 
+
+
+No
+	Fitur
+	Kebutuhan Fungsional
+	1
+	Login
+	• Masuk dengan username dan password.
+• Fitur yang tampil disesuaikan dengan hak akses Admin.
+	2
+	Dashboard
+	• Menampilkan ringkasan omzet dan grafik penjualan.
+	3
+	Pengelolaan Menu dan Harga
+	• Menambah menu baru (nama, kategori, harga) dan mengubah data menu maupun harga.
+• Perubahan harga hanya berlaku untuk transaksi berikutnya.
+	4
+	Pengelolaan Promo
+	• Menambah dan mengubah promo.
+• Mengatur status promo (aktif atau nonaktif); hanya promo aktif yang bisa dipilih saat transaksi.
+	5
+	Pengelolaan Stok
+	• Mencatat stok bahan baku dan kemasan secara manual (masuk, keluar, koreksi).
+• Setiap perubahan tersimpan di riwayat stok beserta tanggal, jenis, jumlah, dan pencatatnya.
+	6
+	Riwayat dan Detail Transaksi
+	• Melihat seluruh transaksi beserta rinciannya dan mencarinya berdasarkan tanggal.
+• Transaksi lunas tidak dapat diubah atau dihapus.
+	7
+	Laporan Penjualan
+	• Menampilkan laporan harian, bulanan, atau per periode: jumlah transaksi lunas, total omzet, omzet harian, dan total diskon.
+• Menampilkan menu terlaris, rekap metode pembayaran, dan jam ramai.
+• Omzet hanya dihitung dari transaksi lunas.
+• Laporan dapat diunduh dalam format PDF atau Excel untuk diserahkan kepada Pemilik Usaha.
+	
+
+3.1.2 Kasir )
+
+
+No
+	Fitur
+	Kebutuhan Fungsional
+	1
+	Login
+	• Masuk dengan username dan password.
+• Fitur yang tampil disesuaikan dengan hak akses Kasir.
+	2
+	Dashboard
+	• Menampilkan daftar menu beserta status ketersediaannya.
+	3
+	Ketersediaan Menu
+	• Mengubah status menu menjadi tersedia atau kosong.
+• Menu kosong otomatis terkunci dan tidak dapat dimasukkan ke keranjang.
+	4
+	Pemesanan dan Promo
+	• Memilih menu tersedia dan jumlahnya ke dalam keranjang, serta dapat mengubah isi keranjang.
+• Subtotal dan total dihitung otomatis secara real-time.
+• Maksimal satu promo aktif per transaksi.
+	5
+	Pembayaran
+	• Pembayaran hanya dapat diproses jika keranjang tidak kosong.
+• Metode yang didukung: Tunai dan QRIS.
+• Tunai: sistem memeriksa uang diterima ≥ total bayar, lalu menghitung kembalian. Jika kurang, nominal harus diisi ulang.
+• QRIS: status menunggu hingga pembayaran dikonfirmasi, lalu menjadi lunas. Jika gagal, transaksi tidak disimpan sebagai lunas.
+• Transaksi dan bukti digital hanya dibuat setelah status lunas.
+	6
+	Pengelolaan Stok
+	• Menginput stok bahan baku dan kemasan secara manual (masuk, keluar, koreksi) yang tercatat di riwayat stok.
+	7
+	Riwayat Transaksi
+	• Hanya dapat melihat transaksi miliknya sendiri.
+• Transaksi lunas tidak dapat diubah atau dihapus.
+	
+
+
+
+
+
+  3.2 Teknologi yang Digunakan 
+Komponen
+	Teknologi
+	Kegunaan dalam Sistem
+	Frontend
+	HTML, CSS, JavaScript, Bootstrap
+	Membangun antarmuka kasir dan admin yang responsif, dengan tombol menu besar dan keranjang yang selalu terlihat.
+	Backend
+	PHP (Laravel)
+	Mengelola logika sistem: autentikasi dan hak akses (Admin/Kasir), perhitungan total dan kembalian, penyimpanan transaksi, dan pembuatan laporan.
+	Database
+	MySQL
+	Menyimpan data pengguna, menu, kategori, promo, transaksi, detail transaksi, serta stok dan riwayat stok.
+	Perancangan
+	Draw.io
+	Membuat flowchart, DFD, dan ERD.
+	Figma
+	Merancang prototype antarmuka pengguna.
+	Pelaporan
+	Chart.js
+	Menampilkan grafik penjualan pada dashboard dan laporan.
+	Laravel DomPDF dan Laravel Excel
+	Mengekspor laporan penjualan ke format PDF dan Excel.
+	Pendukung
+	Git/GitHub
+	Pengelolaan versi kode dan kolaborasi tim.
+	Metode Pengembangan
+	Scrum (3 sprint)
+	Kerangka kerja iteratif yang membagi pekerjaan ke dalam 3 sprint 
+	4. Permodelan Proses 
+4.1 Flowchart Sistem 
+  
+
+
+
+
+
+Flowchart sistem menggambarkan alur kasir dalam satu transaksi penjualan, mulai dari login hingga bukti transaksi ditampilkan. Kasir login dengan username dan password; jika data tidak valid, kasir kembali ke halaman login. Setelah berhasil masuk, kasir memilih menu pesanan pelanggan, sedangkan menu yang kosong tidak dapat dipilih. Isi keranjang kemudian diatur dan promo diterapkan bila ada, lalu sistem menghitung total pembayaran secara otomatis.
+Selanjutnya kasir memilih metode pembayaran. Untuk tunai, kasir mengisi jumlah uang yang diterima dan sistem menghitung kembalian. Untuk QRIS, kasir mengonfirmasi bahwa pembayaran sudah masuk. Setelah itu, sistem menyimpan transaksi secara otomatis dengan status lunas yang tidak dapat diubah, menampilkan bukti transaksi digital tanpa struk cetak, dan proses selesai.
+
+
+4.2 DFD Level 0 (Diagram Konteks) 
+
+
+  
+
+	
+
+DFD Level 0 menggambarkan hubungan antara sistem informasi manajemen kasir dengan pihak luar, yaitu Kasir, Admin, dan Pemilik Usaha. Diagram ini menunjukkan aliran data berupa pesanan, pembayaran, pengelolaan menu, serta informasi laporan penjualan yang dihasilkan oleh sistem. 
+
+
+
+
+4.3 DFD Level 1 
+  
+
+	
+
+DFD Level 1 menjelaskan proses utama dalam sistem informasi manajemen kasir, meliputi pemesanan dan pengelolaan keranjang, pembayaran, penyimpanan transaksi, serta pembuatan bukti transaksi digital. Setiap proses saling terhubung melalui aliran data dan menggunakan penyimpanan data menu, promo, serta transaksi. 
+4.4 DFD Level 2 
+  
+
+	
+
+DFD Level 2 menjelaskan secara lebih terperinci alur pemesanan hingga pembayaran dan penyimpanan transaksi. Proses dimulai dari pemilihan menu, pengaturan jumlah pesanan, dan perhitungan total harga, kemudian dilanjutkan dengan pembayaran. Setelah pembayaran dinyatakan lunas, sistem menyimpan data transaksi dan menghasilkan bukti transaksi digital. Data transaksi tersebut juga digunakan untuk menyusun laporan penjualan.
+5. Permodelan Database 
+        5.1 Entity Relationship Diagram 
+  
+
+
+
+
+
+
+
+5.2 Daftar Entitas, Atribut, dan Fungsinya 
+a. Entitas USER
+Menyimpan data pengguna sistem, yaitu admin dan kasir (karyawan toko), yang digunakan untuk proses login dan pembagian hak akses.
+Atribut
+	Tipe Data
+	Keterangan
+	id_user
+	INT
+	PK, identitas unik pengguna
+	nama
+	VARCHAR(100)
+	Nama lengkap pengguna
+	username
+	VARCHAR(50)
+	Nama akun untuk login, bersifat unik
+	password
+	VARCHAR(255)
+	Kata sandi yang disimpan dalam bentuk hash
+	role
+	ENUM('admin','kasir')
+	Hak akses pengguna
+	b. Entitas KATEGORI
+Menyimpan pengelompokan menu, misalnya Es Teh, Snack, dan Susu, yang digunakan untuk memudahkan kasir dalam menampilkan dan memilih menu berdasarkan kategori.
+Atribut
+	Tipe Data
+	Keterangan
+	id_kategori
+	INT
+	PK, identitas unik kategori
+	nama_kategori
+	VARCHAR(50)
+	Nama kategori menu
+	c. Entitas MENU
+Menyimpan data menu yang dijual, termasuk nama menu, harga, kategori, dan status ketersediaannya. Status ketersediaan digunakan untuk menunjukkan apakah menu dapat dipesan oleh kasir.
+Atribut
+	Tipe Data
+	Keterangan
+	id_menu
+	INT
+	PK, identitas unik menu
+	nama_menu
+	VARCHAR(100)
+	Nama menu, misalnya Esteh Jumbo, Thai Tea, atau Milo
+	harga
+	DECIMAL(10,0)
+	Harga jual per porsi
+	status_ketersediaan
+	ENUM('tersedia','kosong')
+	Menunjukkan apakah menu dapat dipesan oleh kasir
+	id_kategori
+	INT
+	FK yang merujuk ke KATEGORI
+	d. Entitas TRANSAKSI
+Menyimpan data setiap transaksi penjualan oleh kasir, meliputi waktu transaksi, total harga, diskon, metode dan status pembayaran, serta promo yang digunakan. Hanya transaksi berstatus lunas yang dihitung sebagai omzet dan bersifat permanen. 
+Atribut
+	Tipe Data
+	Keterangan
+	id_transaksi
+	INT
+	PK, identitas unik transaksi
+	tanggal_waktu
+	DATETIME
+	Waktu transaksi dibuat, untuk laporan harian dan jam ramai
+	total_harga
+	DECIMAL(12,0)
+	Total harga seluruh pesanan sebelum diskon
+	total_diskon
+	DECIMAL(12,0)
+	Nominal potongan promo (default 0)
+	total_bayar
+	DECIMAL(12,0)
+	Total yang harus dibayar pelanggan (total_harga − total_diskon)
+	metode_pembayaran
+	ENUM('tunai','qris')
+	Metode pembayaran yang dipilih
+	jumlah_bayar
+	DECIMAL(12,0)
+	Uang yang dibayarkan pelanggan
+	kembalian
+	DECIMAL(12,0)
+	Selisih jumlah_bayar dengan total_bayar, bernilai 0 untuk QRIS
+	id_user 
+	INT 
+	FK yang merujuk ke entitas USER (kasir yang mencatat transaksi) 
+	id_promo 
+	INT 
+	FK yang merujuk ke entitas PROMO (bernilai NULL jika tanpa promo) 
+	e. Entitas DETAIL_TRANSAKSI
+Menyimpan rincian menu dalam setiap transaksi. Entitas ini diperlukan karena satu transaksi dapat berisi beberapa menu, sedangkan satu menu dapat muncul dalam banyak transaksi.
+Atribut
+	Tipe Data
+	Keterangan
+	id_detail
+	INT
+	PK, identitas unik detail transaksi 
+	id_transaksi
+	INT
+	FK ke TRANSAKSI
+	id_menu
+	INT
+	FK yang merujuk ke entitas MENU 
+	jumlah
+	INT
+	Banyaknya porsi yang dibeli
+	harga_satuan
+	DECIMAL(10,0)
+	Harga menu saat transaksi dilakukan
+	subtotal
+	DECIMAL(12,0)
+	jumlah × harga_satuan
+	
+
+f. Entitas PROMO
+Menyimpan informasi promo yang diterapkan pada transaksi.. Data promo digunakan untuk mengelola jenis dan nilai potongan harga yang dapat digunakan dalam transaksi penjualan.
+Atribut
+	Tipe Data
+	Keterangan
+	id_promo
+	INT
+	PK, identitas unik promo
+	nama_promo
+	VARCHAR(100)
+	Nama atau keterangan promo
+	jenis_promo
+	ENUM('nominal','persentase','gratis_item')
+	Jenis promo (ditambah gratis_item)
+	nilai_promo
+	DECIMAL(10,0)
+	Besaran potongan sesuai jenis promo (0 untuk gratis_item)
+	min_belanja
+	DECIMAL(12,0)
+	Minimal belanja agar promo berlaku (NULL jika tanpa syarat)
+	tgl_mulai
+	DATE
+	Tanggal mulai berlaku
+	tgl_selesai
+	DATE
+	Tanggal berakhir
+	status_promo
+	ENUM('aktif','nonaktif')
+	Status promo (hanya promo aktif yang dapat dipilih saat transaksi)
+	
+
+
+
+
+
+
+
+g. Entitas BAHAN_BAKU
+Menyimpan data persediaan bahan baku yang digunakan dalam kegiatan operasional usaha, termasuk jumlah stok, satuan, dan batas minimum persediaan.
+Atribut
+	Tipe Data
+	Keterangan
+	id_bahan
+	INT
+	PK, identitas unik bahan baku
+	nama_bahan
+	VARCHAR(100)
+	Nama bahan baku yang digunakan
+	jumlah_stok
+	DECIMAL(10,2)
+	Jumlah persediaan bahan baku yang tersedia
+	satuan
+	VARCHAR(20)
+	Satuan pengukuran bahan baku, misalnya kg, gram, liter, atau ml
+	stok_minimum
+	DECIMAL(10,2)
+	Batas minimum stok bahan baku sebagai acuan pemantauan persediaan
+	h. Entitas KEMASAN
+Menyimpan data persediaan perlengkapan kemasan yang digunakan untuk menyajikan produk kepada pelanggan, seperti gelas plastik, tutup gelas, sedotan, dan kantong plastik.
+Atribut
+	Tipe Data
+	Keterangan
+	id_kemasan
+	INT
+	PK, identitas unik kemasan
+	nama_kemasan
+	VARCHAR(100)
+	Nama jenis kemasan
+	jumlah_stok
+	INT
+	Jumlah persediaan kemasan yang tersedia
+	satuan
+	VARCHAR(20)
+	Satuan penghitungan kemasan, misalnya pcs atau pack
+	stok_minimum
+	INT
+	Batas minimum stok kemasan sebagai acuan pemantauan persediaan
+	i. Entitas RIWAYAT_STOK_BAHAN
+Menyimpan catatan setiap perubahan jumlah persediaan bahan baku, baik penambahan, pengurangan, maupun penyesuaian stok. Riwayat ini digunakan untuk mengetahui aktivitas perubahan stok serta pengguna yang melakukan pencatatan.
+Atribut
+	Tipe Data
+	Keterangan
+	id_riwayat_bahan
+	INT
+	PK, identitas unik riwayat stok bahan baku
+	id_bahan
+	INT
+	FK yang merujuk ke BAHAN_BAKU
+	id_user
+	INT
+	FK yang merujuk ke USER, yaitu pengguna yang mencatat perubahan stok
+	jenis_perubahan
+	ENUM('masuk','keluar','penyesuaian')
+	Jenis perubahan persediaan bahan baku
+	jumlah_perubahan
+	DECIMAL(10,2)
+	Jumlah bahan baku yang mengalami perubahan
+	tanggal_waktu
+	DATETIME
+	Waktu perubahan stok dicatat
+	keterangan
+	VARCHAR(255)
+	Informasi tambahan mengenai perubahan stok
+	j. Entitas RIWAYAT_STOK_KEMASAN
+Menyimpan catatan setiap perubahan jumlah persediaan kemasan, baik penambahan, pengurangan, maupun penyesuaian stok. Riwayat ini digunakan untuk memantau aktivitas persediaan kemasan dan mengetahui pengguna yang melakukan pencatatan.
+
+
+Atribut
+	Tipe Data
+	Keterangan
+	id_riwayat_kemasan
+	INT
+	PK, identitas unik riwayat stok kemasan
+	id_kemasan
+	INT
+	FK yang merujuk ke KEMASAN
+	id_user
+	INT
+	FK yang merujuk ke USER, yaitu pengguna yang mencatat perubahan stok
+	jenis_perubahan
+	ENUM('masuk','keluar','penyesuaian')
+	Jenis perubahan persediaan kemasan
+	jumlah_perubahan
+	INT
+	Jumlah kemasan yang mengalami perubahan
+	tanggal_waktu
+	DATETIME
+	Waktu perubahan stok dicatat
+	keterangan
+	VARCHAR(255)
+	Informasi tambahan mengenai perubahan stok
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+6. Perancangan Antarmuka 
+6.1 Kebutuhan Antarmuka 
+1. Tombol menu dibuat besar dan mudah ditekan.
+2. Menu yang sering terjual seperti Es teh jumbo, Thai Tea, dan Milo ditempatkan pada posisi yang mudah dijangkau (sistem rekomendasi).
+3. Keranjang pesanan selalu terlihat.
+4. Jumlah total dan kembalian ditampilkan dengan jelas.
+5. Menu yang kosong tidak dapat dipilih.
+6. Transaksi dapat diselesaikan dengan sedikit langkah
+
+
+6.2 Prototype Figma 
+
+
+Link Figma : 
+
+
+Figma https://www.figma.com/design/LbkMIEzUffLY4bIAVfOExd/Untitled?node-id=0-1&t=zBJPOPjyFLPOMubQ-1
+
+
+1. Halaman Login 
+
+
+  
+
+	
+
+
+
+
+
+
+
+
+
+2. Halaman Akun
+
+
+  
+
+
+
+  
+
+	
+
+
+
+3. Halaman Dashboard Admin
+
+
+  
+
+	
+
+4. Halaman Utama Kasir
+
+
+  
+
+	
+
+
+
+
+
+
+
+5. Halaman promo
+
+
+  
+
+	
+
+6. Halaman Pembayaran
+
+
+  
+
+  
+
+	
+
+7. Halaman Tramnsaksi Berhasil
+
+
+  
+
+	
+
+8. Halaman Riwayat Kasir
+
+
+  
+
+	9. Halaman Menu
+
+
+  
+
+	
+
+10. Halaman Stok
+
+
+  
+
+	
+
+11. Halaman Ubah Stok
+
+
+  
+
+	
+
+
+
+ Dokumentasi
+  
+
+	  
+
+	  
+
+	  
+
+	  
+
+	  
+
+	
+
+
+
+Referensi
+* Agustin, Y. H., Latifah, A., & Nugraha, A. F. (2021). Perancangan Sistem Informasi Aplikasi Kasir pada Kafe Restorasi Kopi Berbasis Web. Jurnal Algoritma, 18(1), 302–312. 
+https://doi.org/10.33364/algoritma/v.18-1.947
+
+
+* Amos Pah, C. E., Lubalu, N. A., Sitanggang, M. H., Henuk, R. D., & Ledoh, J. R. M. (2023). Perancangan dan Pembuatan Sistem Kasir dan Laporan Transaksi pada Toko Kopi Sebelasduabelas. Bakti Cendana:
+Jurnal Pengabdian Masyarakat, 6(2), 165–180
+ https://doi.org/10.32938/bc.6.2.2023.165-180
+
+
+* Putra, D. H., Kholid, M. I., Andrianto, A., & Nanang, N. (2026). Analisis dan Pengembangan Sistem Informasi Point of Sale (POS) pada UMKM Mie Gaok. RIGGS: Journal of Artificial Intelligence and Digital Business, 5(2), 4790–4806. https://doi.org/10.31004/riggs.v5i2.9281
+
+
+* Scribd. (n.d.). Lengkap Contoh DFD dilengkapi dengan Penjelasannya. Diakses 24 November 2026, dari https://id.scribd.com/document/817712018/Lengkap-Contoh-DFD-dilengkapi-dengan-Penjelasannya

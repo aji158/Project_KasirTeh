@@ -42,132 +42,134 @@
 
 Semua tabel dirancang di sini sebelum migrasi dibuat. Jangan tambah kolom baru di Bagian lebih akhir tanpa update dokumen ini.
 
-### `users` (modifikasi dari default Laravel)
+> **Catatan:** Skema ini menggunakan penamaan Bahasa Indonesia sesuai titik tengah yang disepakati. Lihat `docs/koreksi_rancangan.md` untuk daftar lengkap perubahan dari laporan.
+
+### `pengguna`
 
 | Kolom          | Tipe                        | Keterangan          |
 |----------------|-----------------------------|---------------------|
 | id             | bigint PK auto              |                     |
-| name           | varchar(100)                | nama lengkap        |
+| nama           | varchar(100)                | nama lengkap        |
 | username       | varchar(50) unique          | credential login    |
-| role           | enum('admin','kasir')       |                     |
+| peran          | enum('admin','kasir')       |                     |
 | password       | varchar                     | bcrypt              |
 | remember_token | varchar(100) nullable       |                     |
 | created_at / updated_at | timestamps         |                     |
 
 > Kolom `email` dan `email_verified_at` dari migrasi default **dihapus**; login pakai `username`.
 
-### `menus`
+### `menu`
 
-| Kolom       | Tipe                           | Keterangan                           |
-|-------------|--------------------------------|--------------------------------------|
-| id          | bigint PK auto                 |                                      |
-| name        | varchar(100)                   |                                      |
-| category    | enum('ES TEH','KLETIKAN','SUSU','SNACK') |                           |
-| price       | unsignedInteger                | dalam Rupiah                         |
-| image       | varchar nullable               | path gambar                          |
-| is_featured | boolean default false          | badge "Terlaris"                     |
-| is_available| boolean default true           | lihat aturan di bawah                |
-| created_at / updated_at | timestamps           |                                      |
+| Kolom    | Tipe                                    | Keterangan                           |
+|----------|-----------------------------------------|--------------------------------------|
+| id       | bigint PK auto                          |                                      |
+| nama     | varchar(100)                            |                                      |
+| kategori | enum('ES TEH','KLETIKAN','SUSU','SNACK')|                                      |
+| harga    | unsignedInteger                         | dalam Rupiah                         |
+| gambar   | varchar nullable                        | path gambar                          |
+| terlaris | boolean default false                   | badge "Terlaris"                     |
+| tersedia | boolean default true                    | lihat aturan di bawah                |
+| created_at / updated_at | timestamps             |                                      |
 
-**Aturan `is_available`:**
+**Aturan `tersedia`:**
 - `true` = menu bisa dipesan, tampil normal.
 - `false` = badge "Habis", tombol + disabled, **tidak bisa masuk keranjang**.
-- Kolom ini diset **manual** oleh admin via edit menu (Bagian 5). Sistem **tidak** mengubah `is_available` otomatis berdasarkan stok bahan, karena stok bahan dikurangi saat transaksi berhasil — bukan saat menu dipilih.
-- Jika stok bahan tidak mencukupi saat `POST /kasir/transaksi`, transaksi ditolak (error 422) tanpa mengubah `is_available`.
+- Kolom ini diset **manual** oleh admin via edit menu (Bagian 5). Sistem **tidak** mengubah `tersedia` otomatis berdasarkan stok bahan, karena stok bahan dikurangi saat transaksi berhasil — bukan saat menu dipilih.
+- Jika stok bahan tidak mencukupi saat `POST /kasir/transaksi`, transaksi ditolak (error 422) tanpa mengubah `tersedia`.
 
-### `ingredients` (bahan baku & kemasan)
+### `bahan` (bahan baku & kemasan)
 
-| Kolom        | Tipe                           | Keterangan              |
-|--------------|--------------------------------|-------------------------|
-| id           | bigint PK auto                 |                         |
-| name         | varchar(100)                   | contoh: Serbuk Mangga   |
-| type         | enum('bahan_baku','kemasan')   |                         |
-| unit         | varchar(20)                    | gr / ml / pcs           |
-| stock        | decimal(10,2) default 0        |                         |
-| min_stock    | decimal(10,2) default 0        | threshold "Menipis"     |
+| Kolom          | Tipe                           | Keterangan              |
+|----------------|--------------------------------|-------------------------|
+| id             | bigint PK auto                 |                         |
+| nama           | varchar(100)                   | contoh: Serbuk Mangga   |
+| jenis          | enum('bahan_baku','kemasan')   |                         |
+| satuan         | varchar(20)                    | gr / ml / pcs           |
+| stok           | decimal(10,2) default 0        |                         |
+| stok_minimum   | decimal(10,2) default 0        | threshold "Menipis"     |
 | created_at / updated_at | timestamps          |                         |
 
-### `menu_ingredients` (resep — pivot menus ↔ ingredients)
+### `komposisi_menu` (resep — pivot menu ↔ bahan)
 
-| Kolom         | Tipe            | Keterangan              |
-|---------------|-----------------|-------------------------|
-| id            | bigint PK auto  |                         |
-| menu_id       | FK → menus.id   |                         |
-| ingredient_id | FK → ingredients.id |                     |
-| qty           | decimal(10,2)   | jumlah bahan per 1 menu |
+| Kolom    | Tipe            | Keterangan              |
+|----------|-----------------|-------------------------|
+| id       | bigint PK auto  |                         |
+| menu_id  | FK → menu.id    |                         |
+| bahan_id | FK → bahan.id   |                         |
+| jumlah   | decimal(10,2)   | jumlah bahan per 1 menu |
 
-### `promos`
+### `promo`
 
-| Kolom        | Tipe                              | Keterangan                   |
-|--------------|-----------------------------------|------------------------------|
-| id           | bigint PK auto                    |                              |
-| name         | varchar(100)                      | contoh: Diskon 10%           |
-| type         | enum('percent','fixed','free_item') |                            |
-| value        | decimal(10,2)                     | lihat aturan per-tipe di bawah |
-| min_qty      | unsignedInteger nullable          | min item (untuk free_item)   |
-| min_total    | unsignedInteger nullable          | min belanja dalam Rupiah (untuk fixed) |
-| free_menu_id | FK → menus.id nullable            | item gratis (hanya free_item)|
-| valid_from   | date nullable                     |                              |
-| valid_until  | date nullable                     |                              |
-| is_active    | boolean default true              |                              |
-| created_at / updated_at | timestamps             |                              |
+| Kolom               | Tipe                                       | Keterangan                              |
+|---------------------|--------------------------------------------|-----------------------------------------|
+| id                  | bigint PK auto                             |                                         |
+| nama                | varchar(100)                               | contoh: Diskon 10%                      |
+| jenis               | enum('persentase','nominal','gratis_item') |                                         |
+| nilai               | decimal(10,2) default 0                    | lihat aturan per-jenis di bawah         |
+| min_jumlah_item     | unsignedInteger nullable                   | min item (untuk gratis_item)            |
+| min_total_belanja   | unsignedInteger nullable                   | min belanja dalam Rupiah (untuk nominal)|
+| menu_gratis_id      | FK → menu.id nullable                      | item gratis (hanya gratis_item)         |
+| berlaku_dari        | date nullable                              |                                         |
+| berlaku_hingga      | date nullable                              |                                         |
+| aktif               | boolean default true                       |                                         |
+| created_at / updated_at | timestamps                           |                                         |
 
-**Aturan kalkulasi diskon per tipe:**
-- `'percent'` — `discount_amount = round(subtotal * value / 100)`. Kolom `min_qty`, `min_total`, `free_menu_id` diabaikan.
-- `'fixed'` — `discount_amount = value`. Promo **hanya berlaku** jika `subtotal >= min_total`. `min_qty` dan `free_menu_id` diabaikan.
-- `'free_item'` — `discount_amount = harga free_menu_id` (item gratis ditambah ke keranjang dengan harga 0). Promo **hanya berlaku** jika jumlah item dalam keranjang `>= min_qty`. `min_total` diabaikan.
+**Aturan kalkulasi diskon per jenis:**
+- `'persentase'` — `total_diskon = round(subtotal * nilai / 100)`. Kolom `min_jumlah_item`, `min_total_belanja`, `menu_gratis_id` diabaikan.
+- `'nominal'` — `total_diskon = nilai`. Promo **hanya berlaku** jika `subtotal >= min_total_belanja`. `min_jumlah_item` dan `menu_gratis_id` diabaikan.
+- `'gratis_item'` — `total_diskon = harga menu_gratis_id` (item gratis ditambah ke keranjang dengan harga 0). Promo **hanya berlaku** jika jumlah item dalam keranjang `>= min_jumlah_item`. `min_total_belanja` diabaikan.
 
-> `discount_amount` yang disimpan di `transactions` selalu dalam Rupiah bulat, terlepas dari tipe promo.
+> `total_diskon` yang disimpan di `transaksi` selalu dalam Rupiah bulat, terlepas dari jenis promo.
 
-### `transactions`
+### `transaksi`
 
-| Kolom          | Tipe                        | Keterangan                               |
-|----------------|-----------------------------|------------------------------------------|
-| id             | bigint PK auto              |                                          |
-| invoice_number | varchar(20) unique          | format: INV-YYMMDD-NNN                   |
-| user_id        | FK → users.id               | kasir yang memproses                     |
-| promo_id       | FK → promos.id nullable     |                                          |
-| subtotal       | unsignedInteger             |                                          |
-| discount_amount| unsignedInteger default 0   |                                          |
-| total          | unsignedInteger             |                                          |
-| payment_method | enum('tunai','qris')        |                                          |
-| amount_paid    | unsignedInteger nullable    | nominal tunai diterima                   |
-| change_amount  | unsignedInteger nullable    | kembalian                                |
-| status         | enum('lunas') default 'lunas' | saat ini hanya lunas                  |
-| created_at / updated_at | timestamps           |                                          |
+| Kolom              | Tipe                        | Keterangan                               |
+|--------------------|-----------------------------|------------------------------------------|
+| id                 | bigint PK auto              |                                          |
+| nomor_invoice      | varchar(20) unique          | format: INV-YYMMDD-NNN                   |
+| pengguna_id        | FK → pengguna.id            | kasir yang memproses                     |
+| promo_id           | FK → promo.id nullable      |                                          |
+| subtotal           | unsignedInteger             |                                          |
+| total_diskon       | unsignedInteger default 0   |                                          |
+| total_bayar        | unsignedInteger             |                                          |
+| metode_pembayaran  | enum('tunai','qris')        |                                          |
+| jumlah_dibayar     | unsignedInteger nullable    | nominal tunai diterima                   |
+| kembalian          | unsignedInteger nullable    |                                          |
+| status             | enum('lunas') default 'lunas' | saat ini hanya lunas                   |
+| created_at / updated_at | timestamps             |                                          |
 
-### `transaction_items`
+### `detail_transaksi`
 
-| Kolom          | Tipe             | Keterangan              |
-|----------------|------------------|-------------------------|
-| id             | bigint PK auto   |                         |
-| transaction_id | FK → transactions.id |                     |
-| menu_id        | FK → menus.id    |                         |
-| menu_name      | varchar(100)     | snapshot nama saat bayar|
-| price          | unsignedInteger  | snapshot harga           |
-| qty            | unsignedSmallInteger |                     |
-| subtotal       | unsignedInteger  |                         |
+| Kolom        | Tipe                   | Keterangan                  |
+|--------------|------------------------|-----------------------------|
+| id           | bigint PK auto         |                             |
+| transaksi_id | FK → transaksi.id      |                             |
+| menu_id      | FK → menu.id           |                             |
+| nama_menu    | varchar(100)           | snapshot nama saat bayar    |
+| harga_satuan | unsignedInteger        | snapshot harga              |
+| jumlah       | unsignedSmallInteger   |                             |
+| subtotal     | unsignedInteger        |                             |
 
-### `stock_logs`
+### `riwayat_stok`
 
-| Kolom         | Tipe                             | Keterangan                    |
-|---------------|----------------------------------|-------------------------------|
-| id            | bigint PK auto                   |                               |
-| ingredient_id | FK → ingredients.id              |                               |
-| user_id       | FK → users.id                    | siapa yang ubah stok          |
-| type          | enum('in','out','correction')    | lihat keterangan di bawah     |
-| qty_change    | decimal(10,2)                    | positif = tambah, negatif = kurang |
-| qty_before    | decimal(10,2)                    |                               |
-| qty_after     | decimal(10,2)                    |                               |
-| note          | varchar(255) nullable            | catatan opsional              |
-| created_at    | timestamp                        |                               |
+| Kolom             | Tipe                                | Keterangan                          |
+|-------------------|-------------------------------------|-------------------------------------|
+| id                | bigint PK auto                      |                                     |
+| bahan_id          | FK → bahan.id                       |                                     |
+| pengguna_id       | FK → pengguna.id                    | siapa yang ubah stok                |
+| jenis             | enum('masuk','keluar','koreksi')    | lihat keterangan di bawah           |
+| jumlah_perubahan  | decimal(10,2)                       | positif = tambah, negatif = kurang  |
+| stok_sebelum      | decimal(10,2)                       |                                     |
+| stok_sesudah      | decimal(10,2)                       |                                     |
+| keterangan        | varchar(255) nullable               | catatan opsional                    |
+| dibuat_pada       | timestamp                           |                                     |
 
-**Aturan pengisian `stock_logs.type`:**
-- `'in'` — input manual kasir/admin melalui modal Ubah Stok (pilih "Tambah", alasan "Stok Masuk")
-- `'out'` — **otomatis oleh sistem** saat transaksi selesai (Bagian 3), bukan dari input kasir
-- `'correction'` — input manual kasir/admin melalui modal Ubah Stok (pilih "Tambah" atau "Kurangi", alasan "Koreksi")
+**Aturan pengisian `riwayat_stok.jenis`:**
+- `'masuk'` — input manual kasir/admin melalui modal Ubah Stok (pilih "Tambah", alasan "Stok Masuk")
+- `'keluar'` — **otomatis oleh sistem** saat transaksi selesai (Bagian 3), bukan dari input kasir
+- `'koreksi'` — input manual kasir/admin melalui modal Ubah Stok (pilih "Tambah" atau "Kurangi", alasan "Koreksi")
 
-> Kasir hanya bisa menghasilkan log bertipe `'in'` atau `'correction'`. Tipe `'out'` **tidak pernah dipilih manual** — hanya ditulis otomatis oleh `TransactionController` setelah transaksi berhasil.
+> Kasir hanya bisa menghasilkan log bertipe `'masuk'` atau `'koreksi'`. Jenis `'keluar'` **tidak pernah dipilih manual** — hanya ditulis otomatis oleh `TransaksiController` setelah transaksi berhasil.
 
 ---
 
@@ -181,18 +183,18 @@ Semua tabel dirancang di sini sebelum migrasi dibuat. Jangan tambah kolom baru d
 **TIDAK termasuk:** views, routes aplikasi, auth.
 
 **Langkah:**
-1. Modifikasi migrasi `users` — hapus `email/email_verified_at`, tambah `username` + `role`.
-2. Buat migrasi `menus`, `ingredients`, `menu_ingredients`, `promos`, `transactions`, `transaction_items`, `stock_logs` (urutan sesuai FK).
-3. Buat Model: `User`, `Menu`, `Ingredient`, `MenuIngredient`, `Promo`, `Transaction`, `TransactionItem`, `StockLog` dengan relasi `belongsTo`/`hasMany`/`belongsToMany`.
-4. Buat seeder: 1 admin (Sari.Admin), 1 kasir (budi.kasir), menu sample, bahan baku/kemasan, resep, 1 promo aktif.
+1. Buat migrasi `pengguna` — hapus `email/email_verified_at`, tambah `username` + `peran`.
+2. Buat migrasi `menu`, `bahan`, `komposisi_menu`, `promo`, `transaksi`, `detail_transaksi`, `riwayat_stok` (urutan sesuai FK).
+3. Buat Model: `Pengguna`, `Menu`, `Bahan`, `KomposisiMenu`, `Promo`, `Transaksi`, `DetailTransaksi`, `RiwayatStok` dengan relasi `belongsTo`/`hasMany`/`belongsToMany`.
+4. Buat seeder: 1 admin (Sari.Admin), 1 kasir (budi.kasir), menu sample, bahan baku/kemasan, komposisi menu, 1 promo aktif.
 5. Jalankan `php artisan migrate:fresh --seed`.
 
 **Checklist:**
-- [x] Migrasi `users` berhasil dengan `username` + `role`
+- [x] Migrasi `pengguna` berhasil dengan `username` + `peran`
 - [x] Semua 7 migrasi baru berjalan tanpa error
 - [x] `php artisan migrate:fresh --seed` sukses
-- [x] `User::count()` = 2, `Menu::count()` ≥ 5, `Ingredient::count()` ≥ 5
-- [x] Relasi `Menu::ingredients()` mengembalikan data resep yang benar
+- [x] `Pengguna::count()` = 2, `Menu::count()` ≥ 5, `Bahan::count()` ≥ 5
+- [x] Relasi `Menu::bahan()` mengembalikan data komposisi resep yang benar
 
 ---
 
@@ -204,7 +206,7 @@ Semua tabel dirancang di sini sebelum migrasi dibuat. Jangan tambah kolom baru d
 **Langkah:**
 1. Route `GET /login`, `POST /login`, `POST /logout`.
 2. View login sesuai K-00: satu form, dua tombol Masuk Admin & Masuk Kasir — keduanya submit ke endpoint yang sama dengan parameter `role`.
-3. Middleware `RoleMiddleware` — cek `auth()->user()->role`, redirect jika salah.
+3. Middleware `RoleMiddleware` — cek `auth()->user()->peran`, redirect jika salah.
 4. Route group `kasir.*` dan `admin.*` dengan prefix dan middleware.
 5. View Akun (K-09) — tampil nama, role, username; form Ganti Password (current + new + confirm).
 6. Redirect setelah login: admin → `admin.laporan`, kasir → `kasir.pos`.
@@ -341,27 +343,27 @@ admin.transaksi         GET   /admin/transaksi
 ## 4. Aturan Anti-Error Antar-Bagian
 
 ### Kontrak nama kolom (jangan pernah rename setelah Bagian 1)
-- `users.role` — enum `'admin'` / `'kasir'`
-- `users.username` — dipakai di semua auth
-- `menus.is_available` — boolean, bukan `status` string
-- `ingredients.stock` — decimal, satuan di `unit`
-- `transactions.invoice_number` — format `INV-YYMMDD-NNN`
-- `transactions.payment_method` — enum `'tunai'` / `'qris'`
+- `pengguna.peran` — enum `'admin'` / `'kasir'`
+- `pengguna.username` — dipakai di semua auth
+- `menu.tersedia` — boolean, bukan `status` string
+- `bahan.stok` — decimal, satuan di `satuan`
+- `transaksi.nomor_invoice` — format `INV-YYMMDD-NNN`
+- `transaksi.metode_pembayaran` — enum `'tunai'` / `'qris'`
 
 ### Kontrak route (jangan rename setelah Bagian 2)
 Lihat tabel per-bagian di atas. Gunakan `route('kasir.pos')` dll, jangan hardcode URL.
 
 ### Validasi input wajib
-- Qty stok: `required|numeric|min:0.01`
+- Jumlah stok: `required|numeric|min:0.01`
 - Alasan ubah stok: `required|in:stok_masuk,koreksi`
-  - `stok_masuk` → simpan `stock_logs.type = 'in'`, `qty_change` selalu positif
-  - `koreksi` → simpan `stock_logs.type = 'correction'`, `qty_change` positif jika Tambah, negatif jika Kurangi
-- Payment method: `required|in:tunai,qris`
-- Nominal tunai (jika tunai): `required|integer|min:{total}` — tidak boleh lebih kecil dari total tagihan
+  - `stok_masuk` → simpan `riwayat_stok.jenis = 'masuk'`, `jumlah_perubahan` selalu positif
+  - `koreksi` → simpan `riwayat_stok.jenis = 'koreksi'`, `jumlah_perubahan` positif jika Tambah, negatif jika Kurangi
+- Metode pembayaran: `required|in:tunai,qris`
+- Nominal tunai (jika tunai): `required|integer|min:{total_bayar}` — tidak boleh lebih kecil dari total tagihan
 - Promo saat checkout: validasi ulang di server (jangan hanya percaya data dari client):
-  - Cek `promo.is_active = true`
-  - Cek `today >= promo.valid_from` dan `today <= promo.valid_until` (jika tidak null)
-  - Cek syarat `min_total` / `min_qty` terpenuhi berdasarkan data server
+  - Cek `promo.aktif = true`
+  - Cek `today >= promo.berlaku_dari` dan `today <= promo.berlaku_hingga` (jika tidak null)
+  - Cek syarat `min_total_belanja` / `min_jumlah_item` terpenuhi berdasarkan data server
 
 ### Aturan scope per sesi
 - Kasir **hanya** bisa baca/ubah data miliknya atau data global (menu, stok).
@@ -371,7 +373,7 @@ Lihat tabel per-bagian di atas. Gunakan `route('kasir.pos')` dll, jangan hardcod
 
 ### Urutan migrasi yang aman
 ```
-users → menus → ingredients → menu_ingredients → promos → transactions → transaction_items → stock_logs
+pengguna → menu → bahan → komposisi_menu → promo → transaksi → detail_transaksi → riwayat_stok
 ```
 Jangan buat migrasi baru yang menambah FK ke tabel yang belum ada di urutan ini.
 

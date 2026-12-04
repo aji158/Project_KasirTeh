@@ -8,20 +8,20 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('menus', function (Blueprint $table) {
+        Schema::create('menu', function (Blueprint $table) {
             $table->id();
-            $table->string('name', 100);
-            $table->enum('category', ['ES TEH', 'KLETIKAN', 'SUSU', 'SNACK']);
-            $table->unsignedInteger('price');
-            $table->string('image')->nullable();
-            $table->boolean('is_featured')->default(false);
-            $table->boolean('is_available')->default(true);
+            $table->string('nama', 100);
+            $table->enum('kategori', ['ES TEH', 'KLETIKAN', 'SUSU', 'SNACK']);
+            $table->unsignedInteger('harga');
+            $table->string('gambar')->nullable();
+            $table->boolean('terlaris')->default(false);
+            $table->boolean('tersedia')->default(true);
             $table->timestamps();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('menus');
+        Schema::dropIfExists('menu');
     }
 };

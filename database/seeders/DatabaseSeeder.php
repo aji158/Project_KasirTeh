@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
+use App\Models\Pengguna;
 use App\Models\Menu;
-use App\Models\Ingredient;
-use App\Models\MenuIngredient;
+use App\Models\Bahan;
+use App\Models\KomposisiMenu;
 use App\Models\Promo;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -14,88 +14,91 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Users
-        User::create([
-            'name' => 'Sari Admin',
+        // Pengguna
+        Pengguna::create([
+            'nama'     => 'Sari Admin',
             'username' => 'Sari.Admin',
-            'role' => 'admin',
+            'peran'    => 'admin',
             'password' => Hash::make('admin123'),
         ]);
 
-        User::create([
-            'name' => 'Budi Kasir',
+        Pengguna::create([
+            'nama'     => 'Budi Kasir',
             'username' => 'budi.kasir',
-            'role' => 'kasir',
+            'peran'    => 'kasir',
             'password' => Hash::make('kasir123'),
         ]);
 
-        // Ingredients
-        $serbukTeh = Ingredient::create(['name' => 'Serbuk Teh', 'type' => 'bahan_baku', 'unit' => 'gr', 'stock' => 1000, 'min_stock' => 100]);
-        $gula = Ingredient::create(['name' => 'Gula Pasir', 'type' => 'bahan_baku', 'unit' => 'gr', 'stock' => 2000, 'min_stock' => 200]);
-        $susuKental = Ingredient::create(['name' => 'Susu Kental Manis', 'type' => 'bahan_baku', 'unit' => 'ml', 'stock' => 1500, 'min_stock' => 150]);
-        $serbukMangga = Ingredient::create(['name' => 'Serbuk Mangga', 'type' => 'bahan_baku', 'unit' => 'gr', 'stock' => 800, 'min_stock' => 80]);
-        $serbukMatcha = Ingredient::create(['name' => 'Serbuk Matcha', 'type' => 'bahan_baku', 'unit' => 'gr', 'stock' => 500, 'min_stock' => 50]);
-        $kerupuk = Ingredient::create(['name' => 'Kerupuk Udang', 'type' => 'bahan_baku', 'unit' => 'pcs', 'stock' => 200, 'min_stock' => 20]);
-        $cupPlastik = Ingredient::create(['name' => 'Cup Plastik 500ml', 'type' => 'kemasan', 'unit' => 'pcs', 'stock' => 500, 'min_stock' => 50]);
-        $sedotan = Ingredient::create(['name' => 'Sedotan', 'type' => 'kemasan', 'unit' => 'pcs', 'stock' => 500, 'min_stock' => 50]);
-        $kantong = Ingredient::create(['name' => 'Kantong Plastik', 'type' => 'kemasan', 'unit' => 'pcs', 'stock' => 300, 'min_stock' => 30]);
+        // Bahan baku
+        $serbukTeh    = Bahan::create(['nama' => 'Serbuk Teh',       'jenis' => 'bahan_baku', 'satuan' => 'gr',  'stok' => 1000, 'stok_minimum' => 100]);
+        $gulaPasir    = Bahan::create(['nama' => 'Gula Pasir',       'jenis' => 'bahan_baku', 'satuan' => 'gr',  'stok' => 2000, 'stok_minimum' => 200]);
+        $susuKental   = Bahan::create(['nama' => 'Susu Kental Manis','jenis' => 'bahan_baku', 'satuan' => 'ml',  'stok' => 1500, 'stok_minimum' => 150]);
+        $serbukMangga = Bahan::create(['nama' => 'Serbuk Mangga',    'jenis' => 'bahan_baku', 'satuan' => 'gr',  'stok' => 800,  'stok_minimum' => 80]);
+        $serbukMatcha = Bahan::create(['nama' => 'Serbuk Matcha',    'jenis' => 'bahan_baku', 'satuan' => 'gr',  'stok' => 500,  'stok_minimum' => 50]);
+        $kerupuk      = Bahan::create(['nama' => 'Kerupuk Udang',    'jenis' => 'bahan_baku', 'satuan' => 'pcs', 'stok' => 200,  'stok_minimum' => 20]);
 
-        // Menus
-        $esTehOriginal = Menu::create(['name' => 'Es Teh Original', 'category' => 'ES TEH', 'price' => 5000, 'is_featured' => true]);
-        $esTehMangga = Menu::create(['name' => 'Es Teh Mangga', 'category' => 'ES TEH', 'price' => 7000]);
-        $esTehMatcha = Menu::create(['name' => 'Es Teh Matcha', 'category' => 'ES TEH', 'price' => 8000]);
-        $susuCoklat = Menu::create(['name' => 'Susu Coklat', 'category' => 'SUSU', 'price' => 8000]);
-        $susuVanila = Menu::create(['name' => 'Susu Vanila', 'category' => 'SUSU', 'price' => 8000]);
-        $kletikanOriginal = Menu::create(['name' => 'Kletikan Original', 'category' => 'KLETIKAN', 'price' => 10000, 'is_featured' => true]);
-        $snackKerupuk = Menu::create(['name' => 'Snack Kerupuk', 'category' => 'SNACK', 'price' => 3000]);
+        // Kemasan
+        $cupPlastik = Bahan::create(['nama' => 'Cup Plastik 500ml', 'jenis' => 'kemasan', 'satuan' => 'pcs', 'stok' => 500, 'stok_minimum' => 50]);
+        $sedotan    = Bahan::create(['nama' => 'Sedotan',           'jenis' => 'kemasan', 'satuan' => 'pcs', 'stok' => 500, 'stok_minimum' => 50]);
+        $kantong    = Bahan::create(['nama' => 'Kantong Plastik',   'jenis' => 'kemasan', 'satuan' => 'pcs', 'stok' => 300, 'stok_minimum' => 30]);
 
-        // Resep (menu_ingredients)
-        MenuIngredient::insert([
-            ['menu_id' => $esTehOriginal->id, 'ingredient_id' => $serbukTeh->id, 'qty' => 15],
-            ['menu_id' => $esTehOriginal->id, 'ingredient_id' => $gula->id, 'qty' => 20],
-            ['menu_id' => $esTehOriginal->id, 'ingredient_id' => $cupPlastik->id, 'qty' => 1],
-            ['menu_id' => $esTehOriginal->id, 'ingredient_id' => $sedotan->id, 'qty' => 1],
+        // Menu
+        $esTehOriginal   = Menu::create(['nama' => 'Es Teh Original',  'kategori' => 'ES TEH',   'harga' => 5000,  'terlaris' => true]);
+        $esTehMangga     = Menu::create(['nama' => 'Es Teh Mangga',    'kategori' => 'ES TEH',   'harga' => 7000]);
+        $esTehMatcha     = Menu::create(['nama' => 'Es Teh Matcha',    'kategori' => 'ES TEH',   'harga' => 8000]);
+        $susuCoklat      = Menu::create(['nama' => 'Susu Coklat',      'kategori' => 'SUSU',     'harga' => 8000]);
+        $susuVanila      = Menu::create(['nama' => 'Susu Vanila',      'kategori' => 'SUSU',     'harga' => 8000]);
+        $kletikanOriginal= Menu::create(['nama' => 'Kletikan Original','kategori' => 'KLETIKAN', 'harga' => 10000, 'terlaris' => true]);
+        $snackKerupuk    = Menu::create(['nama' => 'Snack Kerupuk',    'kategori' => 'SNACK',    'harga' => 3000]);
 
-            ['menu_id' => $esTehMangga->id, 'ingredient_id' => $serbukTeh->id, 'qty' => 15],
-            ['menu_id' => $esTehMangga->id, 'ingredient_id' => $serbukMangga->id, 'qty' => 10],
-            ['menu_id' => $esTehMangga->id, 'ingredient_id' => $gula->id, 'qty' => 15],
-            ['menu_id' => $esTehMangga->id, 'ingredient_id' => $cupPlastik->id, 'qty' => 1],
-            ['menu_id' => $esTehMangga->id, 'ingredient_id' => $sedotan->id, 'qty' => 1],
+        // Komposisi menu (resep)
+        KomposisiMenu::insert([
+            ['menu_id' => $esTehOriginal->id,    'bahan_id' => $serbukTeh->id,    'jumlah' => 15],
+            ['menu_id' => $esTehOriginal->id,    'bahan_id' => $gulaPasir->id,    'jumlah' => 20],
+            ['menu_id' => $esTehOriginal->id,    'bahan_id' => $cupPlastik->id,   'jumlah' => 1],
+            ['menu_id' => $esTehOriginal->id,    'bahan_id' => $sedotan->id,      'jumlah' => 1],
 
-            ['menu_id' => $esTehMatcha->id, 'ingredient_id' => $serbukTeh->id, 'qty' => 10],
-            ['menu_id' => $esTehMatcha->id, 'ingredient_id' => $serbukMatcha->id, 'qty' => 10],
-            ['menu_id' => $esTehMatcha->id, 'ingredient_id' => $gula->id, 'qty' => 15],
-            ['menu_id' => $esTehMatcha->id, 'ingredient_id' => $cupPlastik->id, 'qty' => 1],
-            ['menu_id' => $esTehMatcha->id, 'ingredient_id' => $sedotan->id, 'qty' => 1],
+            ['menu_id' => $esTehMangga->id,      'bahan_id' => $serbukTeh->id,    'jumlah' => 15],
+            ['menu_id' => $esTehMangga->id,      'bahan_id' => $serbukMangga->id, 'jumlah' => 10],
+            ['menu_id' => $esTehMangga->id,      'bahan_id' => $gulaPasir->id,    'jumlah' => 15],
+            ['menu_id' => $esTehMangga->id,      'bahan_id' => $cupPlastik->id,   'jumlah' => 1],
+            ['menu_id' => $esTehMangga->id,      'bahan_id' => $sedotan->id,      'jumlah' => 1],
 
-            ['menu_id' => $susuCoklat->id, 'ingredient_id' => $susuKental->id, 'qty' => 50],
-            ['menu_id' => $susuCoklat->id, 'ingredient_id' => $gula->id, 'qty' => 10],
-            ['menu_id' => $susuCoklat->id, 'ingredient_id' => $cupPlastik->id, 'qty' => 1],
-            ['menu_id' => $susuCoklat->id, 'ingredient_id' => $sedotan->id, 'qty' => 1],
+            ['menu_id' => $esTehMatcha->id,      'bahan_id' => $serbukTeh->id,    'jumlah' => 10],
+            ['menu_id' => $esTehMatcha->id,      'bahan_id' => $serbukMatcha->id, 'jumlah' => 10],
+            ['menu_id' => $esTehMatcha->id,      'bahan_id' => $gulaPasir->id,    'jumlah' => 15],
+            ['menu_id' => $esTehMatcha->id,      'bahan_id' => $cupPlastik->id,   'jumlah' => 1],
+            ['menu_id' => $esTehMatcha->id,      'bahan_id' => $sedotan->id,      'jumlah' => 1],
 
-            ['menu_id' => $susuVanila->id, 'ingredient_id' => $susuKental->id, 'qty' => 50],
-            ['menu_id' => $susuVanila->id, 'ingredient_id' => $gula->id, 'qty' => 10],
-            ['menu_id' => $susuVanila->id, 'ingredient_id' => $cupPlastik->id, 'qty' => 1],
-            ['menu_id' => $susuVanila->id, 'ingredient_id' => $sedotan->id, 'qty' => 1],
+            ['menu_id' => $susuCoklat->id,       'bahan_id' => $susuKental->id,   'jumlah' => 50],
+            ['menu_id' => $susuCoklat->id,       'bahan_id' => $gulaPasir->id,    'jumlah' => 10],
+            ['menu_id' => $susuCoklat->id,       'bahan_id' => $cupPlastik->id,   'jumlah' => 1],
+            ['menu_id' => $susuCoklat->id,       'bahan_id' => $sedotan->id,      'jumlah' => 1],
 
-            ['menu_id' => $kletikanOriginal->id, 'ingredient_id' => $serbukTeh->id, 'qty' => 20],
-            ['menu_id' => $kletikanOriginal->id, 'ingredient_id' => $gula->id, 'qty' => 25],
-            ['menu_id' => $kletikanOriginal->id, 'ingredient_id' => $cupPlastik->id, 'qty' => 1],
-            ['menu_id' => $kletikanOriginal->id, 'ingredient_id' => $sedotan->id, 'qty' => 1],
-            ['menu_id' => $kletikanOriginal->id, 'ingredient_id' => $kantong->id, 'qty' => 1],
+            ['menu_id' => $susuVanila->id,       'bahan_id' => $susuKental->id,   'jumlah' => 50],
+            ['menu_id' => $susuVanila->id,       'bahan_id' => $gulaPasir->id,    'jumlah' => 10],
+            ['menu_id' => $susuVanila->id,       'bahan_id' => $cupPlastik->id,   'jumlah' => 1],
+            ['menu_id' => $susuVanila->id,       'bahan_id' => $sedotan->id,      'jumlah' => 1],
 
-            ['menu_id' => $snackKerupuk->id, 'ingredient_id' => $kerupuk->id, 'qty' => 5],
-            ['menu_id' => $snackKerupuk->id, 'ingredient_id' => $kantong->id, 'qty' => 1],
+            ['menu_id' => $kletikanOriginal->id, 'bahan_id' => $serbukTeh->id,    'jumlah' => 20],
+            ['menu_id' => $kletikanOriginal->id, 'bahan_id' => $gulaPasir->id,    'jumlah' => 25],
+            ['menu_id' => $kletikanOriginal->id, 'bahan_id' => $cupPlastik->id,   'jumlah' => 1],
+            ['menu_id' => $kletikanOriginal->id, 'bahan_id' => $sedotan->id,      'jumlah' => 1],
+            ['menu_id' => $kletikanOriginal->id, 'bahan_id' => $kantong->id,      'jumlah' => 1],
+
+            ['menu_id' => $snackKerupuk->id,     'bahan_id' => $kerupuk->id,      'jumlah' => 5],
+            ['menu_id' => $snackKerupuk->id,     'bahan_id' => $kantong->id,      'jumlah' => 1],
         ]);
 
         // Promo aktif
         Promo::create([
-            'name' => 'Diskon 10%',
-            'type' => 'percent',
-            'value' => 10,
-            'is_active' => true,
-            'valid_from' => null,
-            'valid_until' => null,
+            'nama'          => 'Diskon 10%',
+            'jenis'         => 'persentase',
+            'nilai'         => 10,
+            'aktif'         => true,
+            'berlaku_dari'  => null,
+            'berlaku_hingga'=> null,
         ]);
     }
 }
+

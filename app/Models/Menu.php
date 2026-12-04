@@ -9,29 +9,31 @@ class Menu extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'category', 'price', 'image', 'is_featured', 'is_available'];
+    protected $table = 'menu';
+
+    protected $fillable = ['nama', 'kategori', 'harga', 'gambar', 'terlaris', 'tersedia'];
 
     protected function casts(): array
     {
         return [
-            'is_featured' => 'boolean',
-            'is_available' => 'boolean',
+            'terlaris' => 'boolean',
+            'tersedia' => 'boolean',
         ];
     }
 
-    public function ingredients()
+    public function bahan()
     {
-        return $this->belongsToMany(Ingredient::class, 'menu_ingredients')
-            ->withPivot('qty');
+        return $this->belongsToMany(Bahan::class, 'komposisi_menu', 'menu_id', 'bahan_id')
+            ->withPivot('jumlah');
     }
 
-    public function menuIngredients()
+    public function komposisi()
     {
-        return $this->hasMany(MenuIngredient::class);
+        return $this->hasMany(KomposisiMenu::class, 'menu_id');
     }
 
-    public function transactionItems()
+    public function detailTransaksi()
     {
-        return $this->hasMany(TransactionItem::class);
+        return $this->hasMany(DetailTransaksi::class, 'menu_id');
     }
 }

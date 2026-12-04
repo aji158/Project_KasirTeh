@@ -8,16 +8,16 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('menu_ingredients', function (Blueprint $table) {
+        Schema::create('komposisi_menu', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('menu_id')->constrained('menus')->cascadeOnDelete();
-            $table->foreignId('ingredient_id')->constrained('ingredients')->cascadeOnDelete();
-            $table->decimal('qty', 10, 2);
+            $table->foreignId('menu_id')->constrained('menu')->cascadeOnDelete();
+            $table->foreignId('bahan_id')->constrained('bahan')->cascadeOnDelete();
+            $table->decimal('jumlah', 10, 2);
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('menu_ingredients');
+        Schema::dropIfExists('komposisi_menu');
     }
 };
