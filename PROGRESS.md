@@ -106,6 +106,7 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 ## Bug / Masalah Ditemukan
 
 1. ~~**`riwayat_stok.dibuat_pada` tidak pernah terisi (selalu NULL)**~~ — **DIPERBAIKI**: hapus `$timestamps = false` di model `RiwayatStok`, sehingga `CREATED_AT = 'dibuat_pada'` aktif dan Eloquent mengisi otomatis. Record lama yang sudah NULL tidak ikut terisi.
+2. ~~**Modal POS tidak muncul (promo, bayar, sukses)**~~ — **DIPERBAIKI**: ketiga modal berada di luar scope `<div x-data="pos()">` karena root ditutup tepat setelah `</aside>`. Fix: pisahkan root `x-data` dari flex container, pindahkan penutup root ke setelah modal terakhir. Juga tambahkan guard `nominal < total()` pada tombol Selesai tunai.
 
 ---
 

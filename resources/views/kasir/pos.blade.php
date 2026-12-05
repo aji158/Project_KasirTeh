@@ -2,7 +2,8 @@
 @section('judul', 'Kasir · 3 Berkah Esteh')
 
 @section('konten')
-<div x-data="pos()" class="flex flex-col lg:flex-row items-start gap-4 px-4 py-3">
+<div x-data="pos()">
+<div class="flex flex-col lg:flex-row items-start gap-4 px-4 py-3">
 
   {{-- Kiri: Filter + Grid Menu --}}
   <div class="flex-1 min-w-0">
@@ -279,7 +280,7 @@
       </div>
     </template>
 
-    <button @click="prosesTransaksi()" :disabled="prosesLoading"
+    <button @click="prosesTransaksi()" :disabled="prosesLoading||(metode==='tunai'&&nominal<total())"
       class="w-full bg-green-600 hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold py-4 rounded-2xl transition text-base">
       <span x-text="prosesLoading ? 'Memproses...' : 'Selesai'"></span>
     </button>
@@ -338,6 +339,7 @@
     </button>
   </div>
 </div>
+</div>{{-- tutup x-data root --}}
 <script>
 function pos() {
   return {
