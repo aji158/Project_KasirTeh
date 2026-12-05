@@ -1,0 +1,116 @@
+# PROGRESS — Project KasirTeh
+
+Aplikasi kasir berbasis web untuk warung minuman "3 Berkah Esteh".
+Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
+
+---
+
+## Status Fitur
+
+### Kasir
+
+| Kode | Halaman / Fitur              | Status     | Catatan |
+|------|------------------------------|------------|---------|
+| K-00 | Login                        | SELESAI    | username + password, redirect by peran |
+| K-01 | POS Utama                    | SELESAI    | grid menu, filter kategori, panel pesanan |
+| K-02 | Pilih Promo                  | SELESAI    | modal, fetch `/kasir/promos`, 1 promo per trx |
+| K-03a| Bayar Tunai                  | SELESAI    | nominal, tombol cepat, kembalian otomatis |
+| K-03b| Bayar QRIS                   | SELESAI    | QR placeholder + nomor invoice |
+| K-04 | Struk Berhasil               | SELESAI    | detail item, diskon, total, tombol Transaksi Baru |
+| K-05 | Riwayat Kasir                | SELESAI    | transaksi milik kasir hari ini, detail panel kanan |
+| K-06 | Menu (read-only)             | SELESAI    | nama, kategori, harga, status |
+| K-07 | Stok (cek & ubah)            | SELESAI    | tab Bahan Baku / Kemasan / Histori, tombol +/- |
+| K-08 | Modal Ubah Stok              | SELESAI    | Tambah/Kurangi, jumlah, alasan wajib |
+| K-09 | Akun Kasir & Admin           | SELESAI    | nama, role, username, ganti password, logout |
+
+### Admin
+
+| Kode | Halaman / Fitur              | Status     | Catatan |
+|------|------------------------------|------------|---------|
+| A-01 | Laporan                      | SELESAI    | 4 KPI, bar chart 7 hari, metode bayar, terlaris, export CSV |
+| A-02 | Stok Admin                   | SELESAI    | sama K-07 + edit per item + tombol Tambah Bahan |
+| A-03 | Menu & Resep Admin           | SELESAI    | CRUD menu, upload foto, sync komposisi bahan |
+| A-04 | Semua Transaksi              | SELESAI    | seluruh kasir, semua hari, detail panel kanan |
+
+---
+
+## Skema Database
+
+| Tabel           | Kolom Penting |
+|-----------------|---------------|
+| `pengguna`      | id, nama, username, peran (enum admin/kasir), password |
+| `menu`          | id, nama, kategori (ES TEH/KLETIKAN/SUSU/SNACK), harga, gambar, terlaris, tersedia |
+| `bahan`         | id, nama, jenis (bahan_baku/kemasan), satuan, stok, stok_minimum |
+| `komposisi_menu`| id, menu_id FK, bahan_id FK, jumlah (pivot resep) |
+| `promo`         | id, nama, jenis (persentase/nominal/gratis_item), nilai, min_jumlah_item, min_total_belanja, menu_gratis_id FK, berlaku_dari, berlaku_hingga, aktif |
+| `transaksi`     | id, nomor_invoice (INV-YYMMDD-NNN), pengguna_id FK, promo_id FK nullable, subtotal, total_diskon, total_bayar, metode_pembayaran (tunai/qris), jumlah_dibayar, kembalian, status |
+| `detail_transaksi` | id, transaksi_id FK, menu_id FK, nama_menu, harga_satuan, jumlah, subtotal |
+| `riwayat_stok`  | id, bahan_id FK, pengguna_id FK, jenis (masuk/keluar/koreksi), jumlah_perubahan, stok_sebelum, stok_sesudah, keterangan, dibuat_pada |
+
+---
+
+## Daftar Route
+
+### Auth
+| Method | URL | Fungsi |
+|--------|-----|--------|
+| GET | `/login` | Tampilkan form login |
+| POST | `/login` | Proses login, redirect by peran |
+| POST | `/logout` | Logout |
+
+### Kasir (`/kasir`, middleware: auth + peran:kasir)
+| Method | URL | Fungsi |
+|--------|-----|--------|
+| GET | `/kasir` | POS utama (pos.index) |
+| GET | `/kasir/promos` | Daftar promo aktif hari ini (JSON) |
+| POST | `/kasir/transaksi` | Simpan transaksi + kurangi stok + catat riwayat |
+| GET | `/kasir/menu` | Daftar menu read-only |
+| GET | `/kasir/stok` | Halaman stok + histori |
+| POST | `/kasir/stok/{bahan}` | Ubah stok manual (tambah/kurangi) |
+| GET | `/kasir/riwayat` | Riwayat transaksi kasir hari ini |
+| GET | `/kasir/akun` | Halaman akun |
+| POST | `/kasir/akun/password` | Ganti password |
+
+### Admin (`/admin`, middleware: auth + peran:admin)
+| Method | URL | Fungsi |
+|--------|-----|--------|
+| GET | `/admin/laporan` | Laporan + KPI + chart |
+| GET | `/admin/laporan/export` | Export CSV |
+| GET | `/admin/menu` | Kelola menu |
+| POST | `/admin/menu` | Tambah menu |
+| PUT | `/admin/menu/{menu}` | Edit menu |
+| DELETE | `/admin/menu/{menu}` | Hapus menu + foto + komposisi |
+| GET | `/admin/stok` | Kelola stok |
+| POST | `/admin/stok` | Tambah bahan |
+| PUT | `/admin/stok/{bahan}` | Edit bahan |
+| GET | `/admin/transaksi` | Semua transaksi |
+| GET | `/admin/akun` | Halaman akun admin |
+| POST | `/admin/akun/password` | Ganti password admin |
+
+---
+
+## Keputusan Desain
+
+- **Login pakai `username`**, bukan email. Kolom email dihapus dari tabel `pengguna`.
+- **`tersedia` di-set manual** oleh admin. Sistem tidak auto-ubah berdasarkan stok; jika stok tidak cukup saat transaksi, hasilnya 422 bukan ubah flag.
+- **Nomor invoice** format `INV-YYMMDD-NNN`, diambil dari `MAX(nomor_invoice)` bukan `COUNT` agar aman jika ada invoice yang dihapus.
+- **Stok bahan dikurangi di dalam DB transaction** yang sama dengan simpan transaksi (lockForUpdate), sehingga tidak ada race condition.
+- **Item gratis promo** ditambah ke keranjang dengan `harga_satuan = 0` dan `subtotal = 0`; diskon dicatat sebagai `total_diskon = harga menu gratis`.
+- **Riwayat stok** otomatis dibuat saat transaksi (jenis: `keluar`) maupun saat ubah stok manual (jenis: `masuk` atau `koreksi`).
+- **Layout**: Tailwind CSS v4 + Alpine.js. Bottom nav sticky untuk kasir & admin. POS dua kolom di desktop, stack di mobile.
+- **Frontend**: Vite + Tailwind CSS v4 (tanpa config file), Alpine.js di-inline via CDN.
+
+---
+
+## Bug / Masalah Ditemukan
+
+1. **`riwayat_stok.dibuat_pada` tidak pernah terisi (selalu NULL)** — kolom `dibuat_pada` adalah `timestamp nullable` tanpa otomatis diisi. Model perlu set `const CREATED_AT = 'dibuat_pada'` dan `const UPDATED_AT = null`, atau isi manual saat `RiwayatStok::create()`.
+
+---
+
+## Tugas Berikutnya (Disarankan)
+
+1. **Perbaiki `riwayat_stok`**: Set `const CREATED_AT = 'dibuat_pada'` dan `const UPDATED_AT = null` di model `RiwayatStok`, agar `dibuat_pada` terisi otomatis.
+2. **Promo admin (CRUD)**: Belum ada halaman admin untuk kelola promo. Kasir bisa pakai promo tapi tidak ada UI admin untuk buat/edit/hapus promo.
+3. **Halaman manajemen pengguna (admin)**: Tidak ada UI untuk tambah/nonaktifkan akun kasir.
+4. **Filter tanggal di riwayat kasir**: Saat ini hanya tampil hari ini. Bisa ditambahkan filter tanggal.

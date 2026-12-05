@@ -247,10 +247,10 @@ admin.akun.password  POST  /admin/akun/password
 **Langkah:**
 1. `GET /kasir` — load semua menu dengan status; kirim ke view.
 2. Filter kategori (Semua / ES TEH / KLETIKAN / SUSU / SNACK) via tab tanpa reload (Alpine.js atau Livewire).
-3. Keranjang di panel kanan — tambah/kurang qty, hapus item, hitung subtotal + diskon.
-4. Modal Pilih Promo (K-02) — query promo aktif + valid tanggal, validasi syarat (min_qty / min_total), hanya 1 promo.
+3. Keranjang di panel kanan — tambah/kurang jumlah, hapus item, hitung subtotal + diskon.
+4. Modal Pilih Promo (K-02) — query promo aktif + valid tanggal, validasi syarat (min_jumlah_item / min_total_belanja), hanya 1 promo.
 5. Modal Bayar (K-03a tunai, K-03b QRIS) — hitung kembalian real-time.
-6. `POST /kasir/transaksi` — simpan `Transaction` + `TransactionItems`, kurangi stok bahan via resep, generate `invoice_number`.
+6. `POST /kasir/transaksi` — simpan `Transaksi` + `DetailTransaksi`, kurangi stok bahan via resep, generate `nomor_invoice`.
 7. Struk sukses (K-04) — tampilkan detail, tombol Transaksi Baru reset keranjang.
 
 **Kontrak route:**
@@ -261,17 +261,17 @@ kasir.promos         GET   /kasir/promos        (JSON untuk modal)
 ```
 
 **Aturan keamanan stok:**
-- Sebelum simpan transaksi, cek `ingredient.stock >= qty_dibutuhkan` untuk semua bahan.
+- Sebelum simpan transaksi, cek `bahan.stok >= jumlah_dibutuhkan` untuk semua bahan.
 - Jika stok tidak cukup, kembalikan error 422 — jangan proses transaksi.
 - Kurangi stok dalam satu DB transaction (`DB::transaction`).
 
 **Checklist:**
-- [x] Menu dengan `is_available=false` tampil badge Habis, tombol + disabled
-- [x] Promo `percent` — diskon = round(subtotal × value / 100)
-- [x] Promo `fixed` — diskon = value, hanya jika subtotal ≥ min_total
-- [x] Promo `free_item` — item gratis masuk keranjang qty 1 harga 0, hanya jika total item ≥ min_qty; item gratis juga mengurangi stok bahan saat transaksi
+- [x] Menu dengan `tersedia=false` tampil badge Habis, tombol + disabled
+- [x] Promo `persentase` — diskon = round(subtotal × nilai / 100)
+- [x] Promo `nominal` — diskon = nilai, hanya jika subtotal ≥ min_total_belanja
+- [x] Promo `gratis_item` — item gratis masuk keranjang jumlah 1 harga 0, hanya jika total item ≥ min_jumlah_item; item gratis juga mengurangi stok bahan saat transaksi
 - [x] Server memvalidasi ulang promo saat POST transaksi (tidak percaya data client)
-- [x] Invoice number format INV-YYMMDD-NNN, unik per hari
+- [x] Nomor invoice format INV-YYMMDD-NNN, unik per hari
 - [x] Stok bahan berkurang setelah transaksi berhasil
 - [x] Transaksi gagal jika stok bahan tidak cukup (tidak ada data tersimpan setengah)
 - [x] Kembalian tunai dihitung benar; QRIS tidak perlu input nominal
@@ -286,22 +286,22 @@ kasir.promos         GET   /kasir/promos        (JSON untuk modal)
 **Langkah:**
 1. `GET /kasir/riwayat` — transaksi milik `auth()->id()` hari ini, stat card, detail panel.
 2. `GET /kasir/menu` — daftar menu read-only, badge status.
-3. `GET /kasir/stok` — daftar ingredients, tab Bahan Baku / Kemasan / Histori.
-4. Modal Ubah Stok (K-08) — `POST /kasir/stok/{ingredient}` — validasi: `qty > 0`, alasan wajib (`stok_masuk` / `koreksi`), simpan `StockLog`, update `ingredient.stock`.
-5. Pastikan kasir tidak bisa hapus/tambah menu atau ingredient baru.
+3. `GET /kasir/stok` — daftar bahan, tab Bahan Baku / Kemasan / Histori.
+4. Modal Ubah Stok (K-08) — `POST /kasir/stok/{bahan}` — validasi: `jumlah > 0`, alasan wajib (`stok_masuk` / `koreksi`), simpan `RiwayatStok`, update `bahan.stok`.
+5. Pastikan kasir tidak bisa hapus/tambah menu atau bahan baru.
 
 **Kontrak route:**
 ```
 kasir.riwayat       GET   /kasir/riwayat
 kasir.menu          GET   /kasir/menu
 kasir.stok          GET   /kasir/stok
-kasir.stok.update   POST  /kasir/stok/{ingredient}
+kasir.stok.update   POST  /kasir/stok/{bahan}
 ```
 
 **Checklist:**
 - [x] Riwayat hanya menampilkan transaksi kasir yang login
 - [x] Stat card "Transaksi Hari Ini" dan "Total Saya" akurat
-- [x] Ubah stok menyimpan StockLog dengan qty_before & qty_after benar
+- [x] Ubah stok menyimpan RiwayatStok dengan stok_sebelum & stok_sesudah benar
 - [x] Tab Histori menampilkan log stok terbaru
 
 ---
@@ -313,7 +313,7 @@ kasir.stok.update   POST  /kasir/stok/{ingredient}
 
 **Langkah:**
 1. `GET /admin/laporan` — KPI (omzet, jumlah transaksi, produk terjual, rata-rata), bar chart 7 hari, metode bayar, menu terlaris, tombol Unduh PDF/Excel.
-2. `GET /admin/stok` — sama K-07 + kolom edit (edit nama, unit, min_stock) + `POST /admin/stok` tambah item baru.
+2. `GET /admin/stok` — sama K-07 + kolom edit (edit nama, satuan, stok_minimum) + `POST /admin/stok` tambah item baru.
 3. `GET /admin/menu` — daftar menu+resep, tombol Edit (nama, kategori, harga, bahan, kemasan), `POST /admin/menu` tambah menu baru.
 4. `GET /admin/transaksi` — semua transaksi semua kasir, sama layout K-05.
 5. PDF/Excel unduh via route `GET /admin/laporan/export?type=pdf&period=harian`.
@@ -324,7 +324,7 @@ admin.laporan           GET   /admin/laporan
 admin.laporan.export    GET   /admin/laporan/export
 admin.stok              GET   /admin/stok
 admin.stok.store        POST  /admin/stok
-admin.stok.update       PUT   /admin/stok/{ingredient}
+admin.stok.update       PUT   /admin/stok/{bahan}
 admin.menu              GET   /admin/menu
 admin.menu.store        POST  /admin/menu
 admin.menu.update       PUT   /admin/menu/{menu}
@@ -332,9 +332,9 @@ admin.transaksi         GET   /admin/transaksi
 ```
 
 **Checklist:**
-- [x] KPI laporan akurat (cocok dengan data di tabel transactions)
+- [x] KPI laporan akurat (cocok dengan data di tabel transaksi)
 - [x] Bar chart 7 hari menggunakan data transaksi nyata
-- [x] Edit menu memperbarui resep (menu_ingredients di-sync, bukan duplikat)
+- [x] Edit menu memperbarui resep (komposisi_menu di-sync, bukan duplikat)
 - [x] Tambah bahan baru langsung muncul di halaman stok kasir
 - [x] Export CSV mengandung data transaksi dan total (PDF/Excel tidak dipakai — tidak ada library, diganti CSV native PHP)
 
@@ -399,8 +399,8 @@ Setiap penyimpangan dari desain referensi wajib dicatat di sini:
 |--------|------------|--------------|------------------------------------|------------------------------|
 | 3      | K-01       | Layout POS   | `flex-col md:flex-row` — panel pesanan di bawah grid di mobile | Mencegah overflow horizontal di layar sempit |
 | 3      | K-01       | Panel pesanan | `w-full md:w-80` — full-width di mobile | Konsekuensi layout responsif |
-| 3      | K-01       | Tombol + menu kartu | `w-10 h-10` (dari `w-8 h-8`) | Min. tappable 40px untuk touchscreen |
-| 3      | K-01       | Tombol ±/+ keranjang | `w-9 h-9` (dari `w-6 h-6`) | Min. tappable 36px untuk jari kasir |
+| 3      | K-01       | Tombol + menu kartu | `w-11 h-11` (dari `w-8 h-8`) | Min. tappable 44px untuk touchscreen |
+| 3      | K-01       | Tombol ±/+ keranjang | `w-11 h-11` (dari `w-6 h-6`) | Min. tappable 44px untuk jari kasir |
 | 3      | K-03a/b    | Modal bayar  | Tambah tombol ×, overlay `@click` tutup modal | Kasir bisa batal tanpa refresh |
 | 3      | K-03b      | QRIS invoice ref | Hapus baris `invoiceTemp` yang selalu kosong | Invoice belum ada sebelum server respond |
 | 4      | K-05       | Panel detail | Klik baris tabel tampilkan detail di panel kanan (Alpine x-data), bukan halaman baru | Lebih cepat untuk kasir yang ingin cek riwayat |
@@ -417,3 +417,30 @@ Setiap penyimpangan dari desain referensi wajib dicatat di sini:
 - Setiap sesi **hanya mengerjakan satu Bagian** yang diminta pengguna.
 - Jangan melompat ke Bagian lain tanpa instruksi eksplisit.
 - Tandai checklist `[x]` di Bagian yang dikerjakan setelah setiap item selesai.
+
+### Bagian 6 — Penyempurnaan UI/UX Halaman POS (K-01)
+
+**Cakupan:** resources/views/kasir/pos.blade.php dan CSS terkait.
+**TIDAK termasuk:** controller, route, skema database, halaman lain.
+
+**Langkah:**
+1. Pastikan Tailwind ter-build; hapus inline style (lebar panel, grid) jika kelas sudah ter-generate.
+2. Seluruh kartu menu bisa diketuk untuk menambah ke keranjang (menu Habis: nonaktif).
+3. Badge jumlah di kartu jika item sudah ada di keranjang.
+4. Semua tombol interaktif min. 44x44px (+/- keranjang, + kartu, tombol tab).
+5. Grid menu responsif: repeat(auto-fill, minmax(180px, 1fr)).
+6. Keranjang: tombol hapus item, tombol "Kosongkan", efek gradient di tepi daftar yang bisa di-scroll.
+7. Keranjang: gabungkan baris "harga x jumlah" agar lebih padat; perkuat hierarki tipografi.
+8. Bar promo: tinggi min. 44px, ikon label, teks lebih terbaca.
+9. Tombol Bayar menampilkan total: "Bayar · Rp29.000".
+10. Perbaiki posisi/kontras badge Terlaris dan Habis; kategori text-gray-500.
+11. Catat setiap penyimpangan dari docs/ui/ di Tabel Penyesuaian UI.
+
+**Checklist:**
+- [ ] Tidak ada inline style baru di pos.blade.php
+- [ ] Tap seluruh kartu menambah item; menu Habis tidak bisa
+- [ ] Badge jumlah muncul dan berkurang saat item dikurangi
+- [ ] Semua tombol >= 44px
+- [ ] Hapus item dan Kosongkan keranjang berfungsi, promo di-reset jika keranjang kosong
+- [ ] Layout tidak rusak di lebar tablet (768px) dan HP (390px)
+- [ ] Logika pos() (hitung subtotal/diskon, fetch) tidak berubah perilakunya

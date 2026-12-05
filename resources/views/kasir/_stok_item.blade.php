@@ -1,13 +1,13 @@
 @php $menipis = $b->stok <= $b->stok_minimum; @endphp
-<div class="bg-white rounded-2xl shadow-sm flex items-center gap-4 px-4 py-3.5">
-  <div class="w-11 h-11 rounded-xl bg-green-50 flex items-center justify-center shrink-0">
-    <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+<div class="bg-white rounded-2xl shadow-sm flex items-center gap-4 px-4 py-4">
+  <div class="w-12 h-12 rounded-xl bg-green-50 flex items-center justify-center shrink-0">
+    <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/>
     </svg>
   </div>
 
   <div class="flex-1 min-w-0">
-    <p class="font-semibold text-gray-800 text-sm">{{ $b->nama }}</p>
+    <p class="font-semibold text-gray-800 text-sm leading-tight">{{ $b->nama }}</p>
     <p class="text-xs text-gray-400 mt-0.5">
       {{ rtrim(rtrim(number_format($b->stok, 2, ',', '.'), '0'), ',') }} {{ $b->satuan }}
       · Min {{ rtrim(rtrim(number_format($b->stok_minimum, 2, ',', '.'), '0'), ',') }} {{ $b->satuan }}

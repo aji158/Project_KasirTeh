@@ -23,7 +23,7 @@
   </div>
 
   {{-- Bahan Baku --}}
-  <div x-show="tab==='bahan_baku'" class="space-y-2.5">
+  <div x-show="tab==='bahan_baku'" class="flex flex-col gap-3">
     @forelse($bahan['bahan_baku'] ?? [] as $b)
     @include('kasir._stok_item', ['b' => $b])
     @empty
@@ -32,7 +32,7 @@
   </div>
 
   {{-- Kemasan --}}
-  <div x-show="tab==='kemasan'" class="space-y-2.5">
+  <div x-show="tab==='kemasan'" class="flex flex-col gap-3">
     @forelse($bahan['kemasan'] ?? [] as $b)
     @include('kasir._stok_item', ['b' => $b])
     @empty

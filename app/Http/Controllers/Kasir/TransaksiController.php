@@ -111,11 +111,14 @@ class TransaksiController extends Controller
                     }
                 }
 
+                // Kunci, cek, dan simpan instance terkunci untuk dipakai saat decrement
+                $bahanTerkunci = [];
                 foreach ($kebutuhan as $bahanId => $jumlah) {
                     $bahan = Bahan::lockForUpdate()->find($bahanId);
                     if ($bahan->stok < $jumlah) {
                         throw new \Exception("Stok {$bahan->nama} tidak mencukupi.");
                     }
+                    $bahanTerkunci[$bahanId] = $bahan;
                 }
 
                 // Generate nomor invoice INV-YYMMDD-NNN
@@ -161,7 +164,7 @@ class TransaksiController extends Controller
 
                 // Kurangi stok bahan & catat riwayat
                 foreach ($kebutuhan as $bahanId => $jumlah) {
-                    $bahan = Bahan::find($bahanId);
+                    $bahan = $bahanTerkunci[$bahanId];
                     $sebelum = $bahan->stok;
                     $bahan->decrement('stok', $jumlah);
                     RiwayatStok::create([

@@ -19,7 +19,7 @@
         </tr></thead>
         <tbody>
           @foreach($transaksi as $t)
-          <tr @click="pilihan = pilihan?.id === {{ $t->id }} ? null : {{ $t->load('detail','promo')->toJson() }}"
+          <tr @click="pilihan = pilihan?.id === {{ $t->id }} ? null : {{ $t->toJson() }}"
               :class="pilihan?.id === {{ $t->id }} ? 'bg-green-50' : 'hover:bg-gray-50'"
               class="border-b border-gray-50 cursor-pointer transition">
             <td class="px-5 py-3.5 font-semibold text-gray-800">#{{ $t->nomor_invoice }}</td>

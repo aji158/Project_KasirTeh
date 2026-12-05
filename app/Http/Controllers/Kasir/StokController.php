@@ -35,6 +35,14 @@ class StokController extends Controller
         $jenis   = $data['alasan'] === 'stok_masuk' ? 'masuk' : 'koreksi';
         $delta   = $tambah ? $jumlah : -$jumlah;
 
+        if (! $tambah && $bahan->stok < $jumlah) {
+            $msg = "Stok {$bahan->nama} tidak mencukupi untuk dikurangi sejumlah {$jumlah}.";
+            if (request()->expectsJson()) {
+                return response()->json(['message' => $msg], 422);
+            }
+            return back()->with('pesan_error', $msg);
+        }
+
         DB::transaction(function () use ($bahan, $delta, $jenis, $data) {
             $sebelum = $bahan->stok;
             $bahan->increment('stok', $delta);
