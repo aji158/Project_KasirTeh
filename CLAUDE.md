@@ -64,3 +64,28 @@ docs/                  — IMPLEMENTATION_PLAN.md (wajib baca), koreksi_rancanga
 - **Modal**: Alpine.js show/hide, selalu ada tombol tutup dan overlay klik-tutup
 - **Pesan sukses/error**: session flash `pesan_sukses` / `pesan_error`, ditampilkan di layout
 
+## Catatan Frontend
+
+- Tailwind CSS v4 hanya men-generate kelas yang ditemukan saat build. Kelas arbitrary (misal `w-[380px]`) tidak tersedia jika belum di-build.
+- Saat development: jalankan `composer run dev` (server + Vite HMR).
+- Sebelum deploy/dipakai: jalankan `npm run build` agar semua kelas ter-generate.
+
+## Batasan Kerja
+
+- Hanya ubah file yang disebut di prompt. Tanya dulu jika perlu mengubah file lain.
+- Jangan rename tabel, kolom, atau route yang sudah ada (lihat Kontrak di `IMPLEMENTATION_PLAN.md`).
+- Jangan tambah dependency baru tanpa persetujuan eksplisit.
+
+## Keamanan Transaksi
+
+- Harga, diskon, dan total **selalu dihitung ulang di server** — jangan percaya data dari client.
+- Simpan transaksi + kurangi stok bahan dalam satu `DB::transaction()` dengan `lockForUpdate`.
+- Validasi promo ulang di server saat POST (cek aktif, tanggal, syarat minimum).
+
+## Format Laporan
+
+Setiap akhir tugas, laporkan dengan format:
+1. **File diubah** — daftar file dan ringkasan perubahan (3–5 poin).
+2. **Hal meragukan** — apa yang belum pasti atau perlu dicek manual.
+3. **Cara uji manual** — langkah untuk memverifikasi. Jangan klaim sudah memeriksa tampilan visual; minta pengguna memeriksa lewat screenshot.
+

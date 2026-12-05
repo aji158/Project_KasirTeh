@@ -99,18 +99,18 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 - **Riwayat stok** otomatis dibuat saat transaksi (jenis: `keluar`) maupun saat ubah stok manual (jenis: `masuk` atau `koreksi`).
 - **Layout**: Tailwind CSS v4 + Alpine.js. Bottom nav sticky untuk kasir & admin. POS dua kolom di desktop, stack di mobile.
 - **Frontend**: Vite + Tailwind CSS v4 (tanpa config file), Alpine.js di-inline via CDN.
+- **Zona waktu**: `Asia/Jakarta` — diset di `config/app.php` via `env('APP_TIMEZONE')`, `.env`, dan `.env.example`.
 
 ---
 
 ## Bug / Masalah Ditemukan
 
-1. **`riwayat_stok.dibuat_pada` tidak pernah terisi (selalu NULL)** — kolom `dibuat_pada` adalah `timestamp nullable` tanpa otomatis diisi. Model perlu set `const CREATED_AT = 'dibuat_pada'` dan `const UPDATED_AT = null`, atau isi manual saat `RiwayatStok::create()`.
+1. ~~**`riwayat_stok.dibuat_pada` tidak pernah terisi (selalu NULL)**~~ — **DIPERBAIKI**: hapus `$timestamps = false` di model `RiwayatStok`, sehingga `CREATED_AT = 'dibuat_pada'` aktif dan Eloquent mengisi otomatis. Record lama yang sudah NULL tidak ikut terisi.
 
 ---
 
 ## Tugas Berikutnya (Disarankan)
 
-1. **Perbaiki `riwayat_stok`**: Set `const CREATED_AT = 'dibuat_pada'` dan `const UPDATED_AT = null` di model `RiwayatStok`, agar `dibuat_pada` terisi otomatis.
-2. **Promo admin (CRUD)**: Belum ada halaman admin untuk kelola promo. Kasir bisa pakai promo tapi tidak ada UI admin untuk buat/edit/hapus promo.
-3. **Halaman manajemen pengguna (admin)**: Tidak ada UI untuk tambah/nonaktifkan akun kasir.
-4. **Filter tanggal di riwayat kasir**: Saat ini hanya tampil hari ini. Bisa ditambahkan filter tanggal.
+1. **Promo admin (CRUD)**: Belum ada halaman admin untuk kelola promo. Kasir bisa pakai promo tapi tidak ada UI admin untuk buat/edit/hapus promo.
+2. **Halaman manajemen pengguna (admin)**: Tidak ada UI untuk tambah/nonaktifkan akun kasir.
+3. **Filter tanggal di riwayat kasir**: Saat ini hanya tampil hari ini. Bisa ditambahkan filter tanggal.
