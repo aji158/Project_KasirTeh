@@ -8,8 +8,6 @@ class RiwayatStok extends Model
 {
     protected $table = 'riwayat_stok';
 
-    public $timestamps = false;
-
     const CREATED_AT = 'dibuat_pada';
     const UPDATED_AT = null;
 
