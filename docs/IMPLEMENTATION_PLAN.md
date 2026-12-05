@@ -299,10 +299,10 @@ kasir.stok.update   POST  /kasir/stok/{ingredient}
 ```
 
 **Checklist:**
-- [ ] Riwayat hanya menampilkan transaksi kasir yang login
-- [ ] Stat card "Transaksi Hari Ini" dan "Total Saya" akurat
-- [ ] Ubah stok menyimpan StockLog dengan qty_before & qty_after benar
-- [ ] Tab Histori menampilkan log stok terbaru
+- [x] Riwayat hanya menampilkan transaksi kasir yang login
+- [x] Stat card "Transaksi Hari Ini" dan "Total Saya" akurat
+- [x] Ubah stok menyimpan StockLog dengan qty_before & qty_after benar
+- [x] Tab Histori menampilkan log stok terbaru
 
 ---
 
@@ -403,6 +403,8 @@ Setiap penyimpangan dari desain referensi wajib dicatat di sini:
 | 3      | K-01       | Tombol ±/+ keranjang | `w-9 h-9` (dari `w-6 h-6`) | Min. tappable 36px untuk jari kasir |
 | 3      | K-03a/b    | Modal bayar  | Tambah tombol ×, overlay `@click` tutup modal | Kasir bisa batal tanpa refresh |
 | 3      | K-03b      | QRIS invoice ref | Hapus baris `invoiceTemp` yang selalu kosong | Invoice belum ada sebelum server respond |
+| 4      | K-05       | Panel detail | Klik baris tabel tampilkan detail di panel kanan (Alpine x-data), bukan halaman baru | Lebih cepat untuk kasir yang ingin cek riwayat |
+| 4      | K-07/08    | Tombol ±     | `w-9 h-9 rounded-xl` — ukuran tappable, sudut persegi panjang vs bulat di ref | Konsistensi dengan tombol keranjang POS |
 
 ### Aturan Sesi
 

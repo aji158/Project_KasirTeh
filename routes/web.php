@@ -4,6 +4,9 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AkunController;
 use App\Http\Controllers\Kasir\PosController;
 use App\Http\Controllers\Kasir\TransaksiController;
+use App\Http\Controllers\Kasir\RiwayatController;
+use App\Http\Controllers\Kasir\MenuKasirController;
+use App\Http\Controllers\Kasir\StokController;
 use App\Http\Controllers\Admin\LaporanController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,10 +28,11 @@ Route::prefix('kasir')->name('kasir.')->middleware(['auth', 'peran:kasir'])->gro
     Route::get('/akun',    [AkunController::class, 'tampil'])->name('akun');
     Route::post('/akun/password', [AkunController::class, 'gantiPassword'])->name('akun.password');
 
-    // Placeholder routes Bagian 4 — agar bottom nav tidak error
-    Route::get('/menu',    fn () => abort(404))->name('menu');
-    Route::get('/stok',    fn () => abort(404))->name('stok');
-    Route::get('/riwayat', fn () => abort(404))->name('riwayat');
+    // Bagian 4
+    Route::get('/menu',    [MenuKasirController::class, 'index'])->name('menu');
+    Route::get('/stok',    [StokController::class, 'index'])->name('stok');
+    Route::post('/stok/{bahan}', [StokController::class, 'update'])->name('stok.update');
+    Route::get('/riwayat', [RiwayatController::class, 'index'])->name('riwayat');
 });
 
 // Route admin
