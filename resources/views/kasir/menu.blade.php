@@ -13,16 +13,16 @@
 <div class="p-4 max-w-2xl mx-auto">
   <h1 class="text-xl font-bold text-gray-800 mb-4">Daftar Menu</h1>
 
-  <div class="space-y-2.5">
+  <div class="space-y-3">
     @foreach($menu as $m)
-    <div class="bg-white rounded-2xl shadow-sm flex items-center gap-4 px-4 py-3.5">
+    <div class="bg-white rounded-2xl shadow-sm flex items-center gap-4 px-4 py-4">
       {{-- Ikon placeholder --}}
       <div class="w-12 h-12 rounded-xl bg-green-50 flex items-center justify-center shrink-0">
         @if($m->gambar)
           <img src="{{ asset('storage/'.$m->gambar) }}" class="w-10 h-10 object-contain rounded-lg">
         @else
-          <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+          <svg class="w-7 h-7 text-green-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6l1 4H8L9 3zM5 7h14l-1 11H6L5 7zm9 4v4m-4-4v4"/>
           </svg>
         @endif
       </div>

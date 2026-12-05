@@ -332,11 +332,11 @@ admin.transaksi         GET   /admin/transaksi
 ```
 
 **Checklist:**
-- [ ] KPI laporan akurat (cocok dengan data di tabel transactions)
-- [ ] Bar chart 7 hari menggunakan data transaksi nyata
-- [ ] Edit menu memperbarui resep (menu_ingredients di-sync, bukan duplikat)
-- [ ] Tambah bahan baru langsung muncul di halaman stok kasir
-- [ ] Export PDF/Excel minimal mengandung data transaksi dan total
+- [x] KPI laporan akurat (cocok dengan data di tabel transactions)
+- [x] Bar chart 7 hari menggunakan data transaksi nyata
+- [x] Edit menu memperbarui resep (menu_ingredients di-sync, bukan duplikat)
+- [x] Tambah bahan baru langsung muncul di halaman stok kasir
+- [x] Export CSV mengandung data transaksi dan total (PDF/Excel tidak dipakai — tidak ada library, diganti CSV native PHP)
 
 ---
 
@@ -410,6 +410,7 @@ Setiap penyimpangan dari desain referensi wajib dicatat di sini:
 | 5      | K-01       | Area gambar kartu Habis | `bg-green-50` → `bg-gray-100` saat `tersedia=false` | Membedakan visual menu aktif vs habis sesuai referensi |
 | 5      | K-01       | Badge Habis posisi | Kanan atas → kiri atas, badge Terlaris disembunyikan jika menu Habis | Konsisten dengan desain referensi; menghindari overlap dua badge |
 | 5      | Seeder     | Data sample menu | Tambah Es Teh Melon, Keripik Pisang; Susu Coklat jadi `tersedia=false` | Grid K-01 perlu min 1 Habis dan min 8 item lintas kategori |
+| 5      | K-01       | Struktur layout POS | Hapus `height:calc+overflow-hidden`, ganti ke scroll halaman biasa; panel kanan `sticky top-16`; wrapper `flex-col lg:flex-row items-start gap-4 px-4 py-3` | Kelas arbitrary `w-[380px]` tidak ter-generate Tailwind sebelum build; `overflow-hidden` collapse panel kiri |
 
 ### Aturan Sesi
 

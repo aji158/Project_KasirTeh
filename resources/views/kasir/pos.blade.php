@@ -1,15 +1,14 @@
 @extends('layouts.app')
 @section('judul', 'Kasir · 3 Berkah Esteh')
-@section('main_class', 'flex-1 overflow-hidden')
 
 @section('konten')
-<div x-data="pos()" class="flex flex-col lg:flex-row overflow-hidden" style="height:calc(100vh - 112px)">
+<div x-data="pos()" class="flex flex-col lg:flex-row items-start gap-4 px-4 py-3">
 
   {{-- Kiri: Filter + Grid Menu --}}
-  <div class="flex-1 flex flex-col overflow-hidden bg-gray-100">
+  <div class="flex-1 min-w-0">
 
     {{-- Tab Filter --}}
-    <div class="flex gap-2 p-3 pb-2 flex-wrap">
+    <div class="flex gap-2 mb-4 flex-wrap">
       @foreach(['semua'=>'Semua','ES TEH'=>'Es Teh','KLETIKAN'=>'Kletikan','SUSU'=>'Susu','SNACK'=>'Snack'] as $key=>$label)
       <button @click="kategori='{{ $key }}'"
         :class="kategori==='{{ $key }}' ? 'bg-green-600 text-white' : 'bg-white text-gray-600 border border-gray-300'"
@@ -18,117 +17,119 @@
     </div>
 
     {{-- Grid Menu --}}
-    <div class="flex-1 overflow-y-auto p-3">
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-        @foreach($menu as $m)
-        <div x-show="kategori==='semua'||kategori==='{{ $m->kategori }}'"
-          class="bg-white rounded-2xl shadow-sm overflow-hidden relative {{ !$m->tersedia ? 'opacity-75' : '' }}">
-          @if($m->terlaris && $m->tersedia)
-          <span class="absolute top-2 left-2 z-10 bg-amber-400 text-white text-xs font-bold px-2 py-0.5 rounded-full">Terlaris</span>
+    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem">
+      @foreach($menu as $m)
+      <div x-show="kategori==='semua'||kategori==='{{ $m->kategori }}'"
+        class="bg-white rounded-2xl shadow-sm overflow-hidden relative {{ !$m->tersedia ? 'opacity-75' : '' }}">
+        @if($m->terlaris && $m->tersedia)
+        <span class="absolute top-2 right-2 z-10 bg-amber-400 text-white text-xs font-bold px-2 py-0.5 rounded-full">Terlaris</span>
+        @endif
+        @if(!$m->tersedia)
+        <span class="absolute top-2 right-2 z-10 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">Habis</span>
+        @endif
+        <div class="{{ $m->tersedia ? 'bg-green-50' : 'bg-gray-100' }} h-24 rounded-xl mx-2 mt-2 flex items-center justify-center">
+          @if($m->gambar)
+          <img src="{{ asset('storage/'.$m->gambar) }}" class="h-16 object-contain">
+          @else
+          <div class="w-12 h-12 rounded-full {{ $m->tersedia ? 'bg-green-200' : 'bg-gray-200' }} flex items-center justify-center">
+            <svg class="w-7 h-7 {{ $m->tersedia ? 'text-green-500' : 'text-gray-400' }}" fill="currentColor" viewBox="0 0 24 24"><path d="M18.5 3H6C4.9 3 4 3.9 4 5v2c0 1.1.9 2 2 2h12.5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 10H6c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h12.5c1.1 0 2-.9 2-2v-2c0-1.1-.9-2-2-2z"/></svg>
+          </div>
           @endif
-          @if(!$m->tersedia)
-          <span class="absolute top-2 left-2 z-10 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">Habis</span>
-          @endif
-          <div class="{{ $m->tersedia ? 'bg-green-50' : 'bg-gray-100' }} h-28 flex items-center justify-center">
-            @if($m->gambar)
-            <img src="{{ asset('storage/'.$m->gambar) }}" class="h-20 object-contain">
+        </div>
+        <div class="p-3">
+          <p class="font-semibold text-sm text-gray-800 leading-tight">{{ $m->nama }}</p>
+          <p class="text-xs text-gray-400 uppercase mt-0.5">{{ $m->kategori }}</p>
+          <div class="flex items-center justify-between mt-2">
+            <span class="text-green-600 font-bold text-sm">Rp{{ number_format($m->harga,0,',','.') }}</span>
+            @if($m->tersedia)
+            <button @click="tambah({{ $m->id }}, '{{ addslashes($m->nama) }}', {{ $m->harga }})"
+              class="w-9 h-9 rounded-full bg-green-600 text-white flex items-center justify-center text-xl font-bold hover:bg-green-700 transition">+</button>
             @else
-            <div class="w-16 h-16 rounded-full {{ $m->tersedia ? 'bg-green-200' : 'bg-gray-200' }} flex items-center justify-center">
-              <svg class="w-8 h-8 {{ $m->tersedia ? 'text-green-500' : 'text-gray-400' }}" fill="currentColor" viewBox="0 0 24 24"><path d="M18.5 3H6C4.9 3 4 3.9 4 5v2c0 1.1.9 2 2 2h12.5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 10H6c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h12.5c1.1 0 2-.9 2-2v-2c0-1.1-.9-2-2-2z"/></svg>
-            </div>
+            <button disabled class="w-9 h-9 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center text-xl font-bold cursor-not-allowed">+</button>
             @endif
           </div>
-          <div class="p-3">
-            <p class="font-semibold text-sm text-gray-800 leading-tight">{{ $m->nama }}</p>
-            <p class="text-xs text-gray-400 uppercase mt-0.5">{{ $m->kategori }}</p>
-            <div class="flex items-center justify-between mt-2">
-              <span class="text-green-600 font-bold text-sm">Rp{{ number_format($m->harga,0,',','.') }}</span>
-              @if($m->tersedia)
-              <button @click="tambah({{ $m->id }}, '{{ addslashes($m->nama) }}', {{ $m->harga }})"
-                class="w-10 h-10 rounded-full bg-green-600 text-white flex items-center justify-center text-xl font-bold hover:bg-green-700 transition">+</button>
-              @else
-              <button disabled class="w-10 h-10 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center text-xl font-bold cursor-not-allowed">+</button>
-              @endif
-            </div>
-          </div>
         </div>
-        @endforeach
       </div>
+      @endforeach
     </div>
   </div>
-
   {{-- Kanan: Panel Pesanan --}}
-  <div class="lg:w-[380px] xl:w-[410px] w-full bg-white flex flex-col shadow-lg border-t lg:border-t-0 lg:border-l border-gray-200">
-    <div class="p-4 border-b border-gray-100">
-      <h2 class="font-bold text-lg text-gray-800">Pesanan</h2>
+  <aside class="shrink-0 bg-white border-t lg:border-t-0 lg:border-l border-gray-200 flex flex-col justify-between p-4 rounded-none lg:rounded-2xl lg:border lg:sticky lg:top-20" style="width:380px;max-width:100%">
+
+    <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+      <h2 class="text-lg font-bold text-gray-900">Pesanan</h2>
+      <span class="text-xs font-medium text-gray-500" x-text="keranjang.reduce((s,i)=>s+i.jumlah,0) + ' item'"></span>
     </div>
 
-    {{-- Daftar Item --}}
-    <div class="flex-1 overflow-y-auto p-4 space-y-3">
+    <div class="flex-1 divide-y divide-gray-100 my-2" style="overflow-y:auto;max-height:calc(100vh - 380px);min-height:4rem">
       <template x-if="keranjang.length === 0">
-        <p class="text-gray-400 text-sm text-center mt-10">Keranjang kosong</p>
+        <div class="py-12 text-center text-sm text-gray-400">Keranjang masih kosong. Pilih menu di sebelah kiri.</div>
       </template>
       <template x-for="item in keranjang" :key="item.id">
-        <div>
+        <div class="py-3 flex flex-col gap-1.5">
           <div class="flex items-start justify-between gap-2">
-            <span class="text-sm font-medium text-gray-800 leading-tight flex-1" x-text="item.nama"></span>
-            <div class="flex items-center gap-1 shrink-0">
-              <button @click="kurang(item.id)"
-                class="w-9 h-9 rounded-full border border-gray-300 text-gray-600 flex items-center justify-center text-sm hover:bg-gray-100">−</button>
-              <span class="text-sm font-semibold w-5 text-center" x-text="item.jumlah"></span>
-              <button @click="tambah(item.id, item.nama, item.harga)"
-                class="w-9 h-9 rounded-full bg-green-600 text-white flex items-center justify-center text-sm hover:bg-green-700">+</button>
+            <div class="font-semibold text-sm text-gray-900 leading-snug" x-text="item.nama"></div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" @click="kurang(item.id)"
+                class="w-8 h-8 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 flex items-center justify-center font-semibold transition">−</button>
+              <span class="w-6 text-center text-sm font-semibold text-gray-900 tabular-nums" x-text="item.jumlah"></span>
+              <button type="button" @click="tambah(item.id, item.nama, item.harga)"
+                class="w-8 h-8 rounded-lg bg-green-600 text-white hover:bg-green-700 flex items-center justify-center font-semibold transition">+</button>
             </div>
           </div>
-          <div class="flex justify-between mt-0.5">
-            <span class="text-xs text-gray-400" x-text="`Rp${fmt(item.harga)} × ${item.jumlah}`"></span>
-            <span class="text-xs font-semibold text-green-600" x-text="`Rp${fmt(item.harga * item.jumlah)}`"></span>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-gray-500">
+              <span x-text="`Rp${fmt(item.harga)}`"></span> × <span x-text="item.jumlah"></span>
+              <template x-if="item.harga === 0">
+                <span class="ml-1 px-1.5 py-0.5 rounded bg-green-100 text-green-700 font-medium">Gratis</span>
+              </template>
+            </span>
+            <span class="font-semibold text-sm tabular-nums"
+              :class="item.harga === 0 ? 'text-green-600' : 'text-green-700'"
+              x-text="`Rp${fmt(item.harga * item.jumlah)}`"></span>
           </div>
         </div>
       </template>
     </div>
-    {{-- Promo Bar --}}
-    <div class="px-4 py-2 border-t border-gray-100">
-      <template x-if="promoTerpilih">
-        <div class="flex items-center justify-between bg-green-50 border border-green-200 rounded-xl px-3 py-2">
-          <span class="text-sm text-green-700 font-medium" x-text="`Promo: ${promoTerpilih.nama}`"></span>
-          <button @click="bukaModalPromo()" class="text-green-600 text-sm font-semibold">Ganti</button>
-        </div>
-      </template>
-      <template x-if="!promoTerpilih">
-        <button @click="bukaModalPromo()" :disabled="keranjang.length===0"
-          class="w-full text-sm text-green-600 border border-dashed border-green-400 rounded-xl py-2 hover:bg-green-50 disabled:opacity-40 disabled:cursor-not-allowed transition">
-          + Tambah Promo
-        </button>
-      </template>
-    </div>
 
-    {{-- Ringkasan Harga --}}
-    <div class="px-4 py-3 border-t border-gray-100 space-y-1">
-      <div class="flex justify-between text-sm text-gray-500">
-        <span>Subtotal</span>
-        <span x-text="`Rp${fmt(subtotal())}`"></span>
-      </div>
-      <template x-if="promoTerpilih">
-        <div class="flex justify-between text-sm">
-          <span class="text-gray-500">Diskon</span>
-          <span class="text-red-500 font-medium" x-text="`-Rp${fmt(diskon())}`"></span>
+    <div class="pt-3 border-t border-gray-100 space-y-3">
+      <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-green-50 border border-green-200">
+        <div class="text-xs sm:text-sm font-medium text-green-900 truncate pr-2">
+          <template x-if="promoTerpilih">
+            <span>Promo: <strong x-text="promoTerpilih.nama"></strong></span>
+          </template>
+          <template x-if="!promoTerpilih">
+            <span class="text-green-800">+ Pakai Promo</span>
+          </template>
         </div>
-      </template>
-      <div class="flex justify-between font-bold text-base pt-1">
-        <span>Total</span>
-        <span class="text-green-600 text-lg" x-text="`Rp${fmt(total())}`"></span>
+        <button type="button" @click="bukaModalPromo()"
+          class="text-xs sm:text-sm font-semibold text-green-700 hover:text-green-900 shrink-0"
+          x-text="promoTerpilih ? 'Ganti' : 'Pilih'"></button>
       </div>
-    </div>
 
-    {{-- Tombol Bayar --}}
-    <div class="p-4 border-t border-gray-100">
-      <button @click="bukaModalBayar()" :disabled="keranjang.length===0"
-        class="w-full bg-green-600 hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold py-3.5 rounded-2xl transition text-base">
+      <div class="space-y-1.5 text-sm">
+        <div class="flex items-center justify-between text-gray-600">
+          <span>Subtotal</span>
+          <span class="tabular-nums" x-text="`Rp${fmt(subtotal())}`"></span>
+        </div>
+        <template x-if="diskon() > 0">
+          <div class="flex items-center justify-between text-red-600 font-medium">
+            <span>Diskon</span>
+            <span class="tabular-nums" x-text="`-Rp${fmt(diskon())}`"></span>
+          </div>
+        </template>
+        <div class="flex items-center justify-between pt-2 border-t border-dashed border-gray-200">
+          <span class="text-base font-bold text-gray-900">Total</span>
+          <span class="text-xl font-extrabold text-green-700 tabular-nums" x-text="`Rp${fmt(total())}`"></span>
+        </div>
+      </div>
+
+      <button type="button" @click="bukaModalBayar()" :disabled="keranjang.length === 0"
+        class="w-full py-3 rounded-xl font-bold text-white bg-green-600 hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition">
         Bayar
       </button>
     </div>
-  </div>
+  </aside>
 </div>
 {{-- ===== MODAL PROMO ===== --}}
 <div x-show="modalPromo" x-cloak class="fixed inset-0 z-50 flex items-center justify-center">

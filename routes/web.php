@@ -8,6 +8,9 @@ use App\Http\Controllers\Kasir\RiwayatController;
 use App\Http\Controllers\Kasir\MenuKasirController;
 use App\Http\Controllers\Kasir\StokController;
 use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Admin\MenuAdminController;
+use App\Http\Controllers\Admin\StokAdminController;
+use App\Http\Controllers\Admin\TransaksiAdminController;
 use Illuminate\Support\Facades\Route;
 
 // Redirect root ke login
@@ -38,11 +41,18 @@ Route::prefix('kasir')->name('kasir.')->middleware(['auth', 'peran:kasir'])->gro
 // Route admin
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'peran:admin'])->group(function () {
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
+    Route::get('/laporan/export', [LaporanController::class, 'export'])->name('laporan.export');
     Route::get('/akun',    [AkunController::class, 'tampil'])->name('akun');
     Route::post('/akun/password', [AkunController::class, 'gantiPassword'])->name('akun.password');
 
-    // Placeholder routes Bagian 5
-    Route::get('/menu',      fn () => abort(404))->name('menu');
-    Route::get('/stok',      fn () => abort(404))->name('stok');
-    Route::get('/transaksi', fn () => abort(404))->name('transaksi');
+    Route::get('/menu',         [MenuAdminController::class, 'index'])->name('menu');
+    Route::post('/menu',        [MenuAdminController::class, 'store'])->name('menu.store');
+    Route::put('/menu/{menu}',  [MenuAdminController::class, 'update'])->name('menu.update');
+    Route::delete('/menu/{menu}', [MenuAdminController::class, 'destroy'])->name('menu.destroy');
+
+    Route::get('/stok',              [StokAdminController::class, 'index'])->name('stok');
+    Route::post('/stok',             [StokAdminController::class, 'store'])->name('stok.store');
+    Route::put('/stok/{bahan}',      [StokAdminController::class, 'update'])->name('stok.update');
+
+    Route::get('/transaksi', [TransaksiAdminController::class, 'index'])->name('transaksi');
 });
