@@ -405,6 +405,11 @@ Setiap penyimpangan dari desain referensi wajib dicatat di sini:
 | 3      | K-03b      | QRIS invoice ref | Hapus baris `invoiceTemp` yang selalu kosong | Invoice belum ada sebelum server respond |
 | 4      | K-05       | Panel detail | Klik baris tabel tampilkan detail di panel kanan (Alpine x-data), bukan halaman baru | Lebih cepat untuk kasir yang ingin cek riwayat |
 | 4      | K-07/08    | Tombol ±     | `w-9 h-9 rounded-xl` — ukuran tappable, sudut persegi panjang vs bulat di ref | Konsistensi dengan tombol keranjang POS |
+| 5      | K-01       | Layout POS breakpoint | `md:flex-row` → `lg:flex-row`, border panel kanan mobile: `border-t lg:border-t-0 lg:border-l` | Desain referensi dua kolom baru muat di tablet landscape ke atas |
+| 5      | K-01       | Panel pesanan lebar | `w-80` → `lg:w-[380px] xl:w-[410px]` | Sesuai referensi ~380px; tombol Bayar lebih lebar |
+| 5      | K-01       | Area gambar kartu Habis | `bg-green-50` → `bg-gray-100` saat `tersedia=false` | Membedakan visual menu aktif vs habis sesuai referensi |
+| 5      | K-01       | Badge Habis posisi | Kanan atas → kiri atas, badge Terlaris disembunyikan jika menu Habis | Konsisten dengan desain referensi; menghindari overlap dua badge |
+| 5      | Seeder     | Data sample menu | Tambah Es Teh Melon, Keripik Pisang; Susu Coklat jadi `tersedia=false` | Grid K-01 perlu min 1 Habis dan min 8 item lintas kategori |
 
 ### Aturan Sesi
 

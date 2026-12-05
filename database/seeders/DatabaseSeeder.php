@@ -36,6 +36,8 @@ class DatabaseSeeder extends Seeder
         $serbukMangga = Bahan::create(['nama' => 'Serbuk Mangga',    'jenis' => 'bahan_baku', 'satuan' => 'gr',  'stok' => 800,  'stok_minimum' => 80]);
         $serbukMatcha = Bahan::create(['nama' => 'Serbuk Matcha',    'jenis' => 'bahan_baku', 'satuan' => 'gr',  'stok' => 500,  'stok_minimum' => 50]);
         $kerupuk      = Bahan::create(['nama' => 'Kerupuk Udang',    'jenis' => 'bahan_baku', 'satuan' => 'pcs', 'stok' => 200,  'stok_minimum' => 20]);
+        $serbukMelon     = Bahan::create(['nama' => 'Serbuk Melon',     'jenis' => 'bahan_baku', 'satuan' => 'gr',  'stok' => 600,  'stok_minimum' => 60]);
+        $keripikPisangB  = Bahan::create(['nama' => 'Keripik Pisang',   'jenis' => 'bahan_baku', 'satuan' => 'pcs', 'stok' => 150,  'stok_minimum' => 15]);
 
         // Kemasan
         $cupPlastik = Bahan::create(['nama' => 'Cup Plastik 500ml', 'jenis' => 'kemasan', 'satuan' => 'pcs', 'stok' => 500, 'stok_minimum' => 50]);
@@ -46,10 +48,12 @@ class DatabaseSeeder extends Seeder
         $esTehOriginal   = Menu::create(['nama' => 'Es Teh Original',  'kategori' => 'ES TEH',   'harga' => 5000,  'terlaris' => true]);
         $esTehMangga     = Menu::create(['nama' => 'Es Teh Mangga',    'kategori' => 'ES TEH',   'harga' => 7000]);
         $esTehMatcha     = Menu::create(['nama' => 'Es Teh Matcha',    'kategori' => 'ES TEH',   'harga' => 8000]);
-        $susuCoklat      = Menu::create(['nama' => 'Susu Coklat',      'kategori' => 'SUSU',     'harga' => 8000]);
+        $esTehMelon      = Menu::create(['nama' => 'Es Teh Melon',     'kategori' => 'ES TEH',   'harga' => 7000]);
+        $susuCoklat      = Menu::create(['nama' => 'Susu Coklat',      'kategori' => 'SUSU',     'harga' => 8000,  'tersedia' => false]);
         $susuVanila      = Menu::create(['nama' => 'Susu Vanila',      'kategori' => 'SUSU',     'harga' => 8000]);
         $kletikanOriginal= Menu::create(['nama' => 'Kletikan Original','kategori' => 'KLETIKAN', 'harga' => 10000, 'terlaris' => true]);
         $snackKerupuk    = Menu::create(['nama' => 'Snack Kerupuk',    'kategori' => 'SNACK',    'harga' => 3000]);
+        $keripikPisang   = Menu::create(['nama' => 'Keripik Pisang',   'kategori' => 'SNACK',    'harga' => 4000]);
 
         // Komposisi menu (resep)
         KomposisiMenu::insert([
@@ -88,6 +92,15 @@ class DatabaseSeeder extends Seeder
 
             ['menu_id' => $snackKerupuk->id,     'bahan_id' => $kerupuk->id,      'jumlah' => 5],
             ['menu_id' => $snackKerupuk->id,     'bahan_id' => $kantong->id,      'jumlah' => 1],
+
+            ['menu_id' => $esTehMelon->id,       'bahan_id' => $serbukTeh->id,    'jumlah' => 15],
+            ['menu_id' => $esTehMelon->id,       'bahan_id' => $serbukMelon->id,  'jumlah' => 10],
+            ['menu_id' => $esTehMelon->id,       'bahan_id' => $gulaPasir->id,    'jumlah' => 15],
+            ['menu_id' => $esTehMelon->id,       'bahan_id' => $cupPlastik->id,   'jumlah' => 1],
+            ['menu_id' => $esTehMelon->id,       'bahan_id' => $sedotan->id,      'jumlah' => 1],
+
+            ['menu_id' => $keripikPisang->id,    'bahan_id' => $keripikPisangB->id,'jumlah' => 5],
+            ['menu_id' => $keripikPisang->id,    'bahan_id' => $kantong->id,      'jumlah' => 1],
         ]);
 
         // Promo aktif

@@ -3,7 +3,7 @@
 @section('main_class', 'flex-1 overflow-hidden')
 
 @section('konten')
-<div x-data="pos()" class="flex flex-col md:flex-row overflow-hidden" style="height:calc(100vh - 112px)">
+<div x-data="pos()" class="flex flex-col lg:flex-row overflow-hidden" style="height:calc(100vh - 112px)">
 
   {{-- Kiri: Filter + Grid Menu --}}
   <div class="flex-1 flex flex-col overflow-hidden bg-gray-100">
@@ -22,19 +22,19 @@
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
         @foreach($menu as $m)
         <div x-show="kategori==='semua'||kategori==='{{ $m->kategori }}'"
-          class="bg-white rounded-2xl shadow-sm overflow-hidden relative {{ !$m->tersedia ? 'opacity-70' : '' }}">
-          @if($m->terlaris)
+          class="bg-white rounded-2xl shadow-sm overflow-hidden relative {{ !$m->tersedia ? 'opacity-75' : '' }}">
+          @if($m->terlaris && $m->tersedia)
           <span class="absolute top-2 left-2 z-10 bg-amber-400 text-white text-xs font-bold px-2 py-0.5 rounded-full">Terlaris</span>
           @endif
           @if(!$m->tersedia)
-          <span class="absolute top-2 right-2 z-10 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">Habis</span>
+          <span class="absolute top-2 left-2 z-10 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">Habis</span>
           @endif
-          <div class="bg-green-50 h-28 flex items-center justify-center">
+          <div class="{{ $m->tersedia ? 'bg-green-50' : 'bg-gray-100' }} h-28 flex items-center justify-center">
             @if($m->gambar)
             <img src="{{ asset('storage/'.$m->gambar) }}" class="h-20 object-contain">
             @else
-            <div class="w-16 h-16 rounded-full bg-green-200 flex items-center justify-center">
-              <svg class="w-8 h-8 text-green-400" fill="currentColor" viewBox="0 0 24 24"><path d="M18.5 3H6C4.9 3 4 3.9 4 5v2c0 1.1.9 2 2 2h12.5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 10H6c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h12.5c1.1 0 2-.9 2-2v-2c0-1.1-.9-2-2-2z"/></svg>
+            <div class="w-16 h-16 rounded-full {{ $m->tersedia ? 'bg-green-200' : 'bg-gray-200' }} flex items-center justify-center">
+              <svg class="w-8 h-8 {{ $m->tersedia ? 'text-green-500' : 'text-gray-400' }}" fill="currentColor" viewBox="0 0 24 24"><path d="M18.5 3H6C4.9 3 4 3.9 4 5v2c0 1.1.9 2 2 2h12.5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 10H6c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h12.5c1.1 0 2-.9 2-2v-2c0-1.1-.9-2-2-2z"/></svg>
             </div>
             @endif
           </div>
@@ -58,7 +58,7 @@
   </div>
 
   {{-- Kanan: Panel Pesanan --}}
-  <div class="md:w-80 w-full bg-white flex flex-col shadow-lg border-l border-gray-200">
+  <div class="lg:w-[380px] xl:w-[410px] w-full bg-white flex flex-col shadow-lg border-t lg:border-t-0 lg:border-l border-gray-200">
     <div class="p-4 border-b border-gray-100">
       <h2 class="font-bold text-lg text-gray-800">Pesanan</h2>
     </div>
