@@ -397,7 +397,12 @@ Setiap penyimpangan dari desain referensi wajib dicatat di sini:
 
 | Bagian | Kode Layar | Komponen     | Penyesuaian                        | Alasan Teknis               |
 |--------|------------|--------------|------------------------------------|------------------------------|
-| —      | —          | —            | *(belum ada penyesuaian)*          | —                            |
+| 3      | K-01       | Layout POS   | `flex-col md:flex-row` — panel pesanan di bawah grid di mobile | Mencegah overflow horizontal di layar sempit |
+| 3      | K-01       | Panel pesanan | `w-full md:w-80` — full-width di mobile | Konsekuensi layout responsif |
+| 3      | K-01       | Tombol + menu kartu | `w-10 h-10` (dari `w-8 h-8`) | Min. tappable 40px untuk touchscreen |
+| 3      | K-01       | Tombol ±/+ keranjang | `w-9 h-9` (dari `w-6 h-6`) | Min. tappable 36px untuk jari kasir |
+| 3      | K-03a/b    | Modal bayar  | Tambah tombol ×, overlay `@click` tutup modal | Kasir bisa batal tanpa refresh |
+| 3      | K-03b      | QRIS invoice ref | Hapus baris `invoiceTemp` yang selalu kosong | Invoice belum ada sebelum server respond |
 
 ### Aturan Sesi
 

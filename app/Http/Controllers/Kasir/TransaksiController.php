@@ -119,10 +119,14 @@ class TransaksiController extends Controller
                 }
 
                 // Generate nomor invoice INV-YYMMDD-NNN
-                $prefix  = 'INV-' . now()->format('ymd') . '-';
-                $last    = Transaksi::where('nomor_invoice', 'like', $prefix . '%')
-                    ->lockForUpdate()->count();
-                $invoice = $prefix . str_pad($last + 1, 3, '0', STR_PAD_LEFT);
+                $prefix = 'INV-' . now()->format('ymd') . '-';
+                // Ambil nomor urut tertinggi (bukan count) agar aman jika ada invoice yang dihapus
+                $lastInvoice = Transaksi::where('nomor_invoice', 'like', $prefix . '%')
+                    ->lockForUpdate()
+                    ->orderByDesc('nomor_invoice')
+                    ->value('nomor_invoice');
+                $seq     = $lastInvoice ? ((int) substr($lastInvoice, -3)) + 1 : 1;
+                $invoice = $prefix . str_pad($seq, 3, '0', STR_PAD_LEFT);
 
                 $kembalian = $data['metode_pembayaran'] === 'tunai'
                     ? ($data['jumlah_dibayar'] - $totalBayar)

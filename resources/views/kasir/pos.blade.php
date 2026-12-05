@@ -3,7 +3,7 @@
 @section('main_class', 'flex-1 overflow-hidden')
 
 @section('konten')
-<div x-data="pos()" class="flex overflow-hidden" style="height:calc(100vh - 112px)">
+<div x-data="pos()" class="flex flex-col md:flex-row overflow-hidden" style="height:calc(100vh - 112px)">
 
   {{-- Kiri: Filter + Grid Menu --}}
   <div class="flex-1 flex flex-col overflow-hidden bg-gray-100">
@@ -45,9 +45,9 @@
               <span class="text-green-600 font-bold text-sm">Rp{{ number_format($m->harga,0,',','.') }}</span>
               @if($m->tersedia)
               <button @click="tambah({{ $m->id }}, '{{ addslashes($m->nama) }}', {{ $m->harga }})"
-                class="w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center text-xl font-bold hover:bg-green-700 transition">+</button>
+                class="w-10 h-10 rounded-full bg-green-600 text-white flex items-center justify-center text-xl font-bold hover:bg-green-700 transition">+</button>
               @else
-              <button disabled class="w-8 h-8 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center text-xl font-bold cursor-not-allowed">+</button>
+              <button disabled class="w-10 h-10 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center text-xl font-bold cursor-not-allowed">+</button>
               @endif
             </div>
           </div>
@@ -58,7 +58,7 @@
   </div>
 
   {{-- Kanan: Panel Pesanan --}}
-  <div class="w-80 bg-white flex flex-col shadow-lg border-l border-gray-200">
+  <div class="md:w-80 w-full bg-white flex flex-col shadow-lg border-l border-gray-200">
     <div class="p-4 border-b border-gray-100">
       <h2 class="font-bold text-lg text-gray-800">Pesanan</h2>
     </div>
@@ -74,10 +74,10 @@
             <span class="text-sm font-medium text-gray-800 leading-tight flex-1" x-text="item.nama"></span>
             <div class="flex items-center gap-1 shrink-0">
               <button @click="kurang(item.id)"
-                class="w-6 h-6 rounded-full border border-gray-300 text-gray-600 flex items-center justify-center text-sm hover:bg-gray-100">−</button>
+                class="w-9 h-9 rounded-full border border-gray-300 text-gray-600 flex items-center justify-center text-sm hover:bg-gray-100">−</button>
               <span class="text-sm font-semibold w-5 text-center" x-text="item.jumlah"></span>
               <button @click="tambah(item.id, item.nama, item.harga)"
-                class="w-6 h-6 rounded-full bg-green-600 text-white flex items-center justify-center text-sm hover:bg-green-700">+</button>
+                class="w-9 h-9 rounded-full bg-green-600 text-white flex items-center justify-center text-sm hover:bg-green-700">+</button>
             </div>
           </div>
           <div class="flex justify-between mt-0.5">
@@ -175,9 +175,12 @@
 </div>
 {{-- ===== MODAL BAYAR ===== --}}
 <div x-show="modalBayar" x-cloak class="fixed inset-0 z-50 flex items-center justify-center">
-  <div class="absolute inset-0 bg-black/40"></div>
+  <div class="absolute inset-0 bg-black/40" @click="tutupModalBayar()"></div>
   <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-6">
-    <h3 class="font-bold text-xl mb-1">Pembayaran</h3>
+    <div class="flex items-center justify-between mb-1">
+      <h3 class="font-bold text-xl">Pembayaran</h3>
+      <button @click="tutupModalBayar()" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+    </div>
     <p class="text-sm text-gray-500 mb-1">Total Pembayaran</p>
     <p class="text-3xl font-bold text-green-600 mb-4" x-text="`Rp${fmt(total())}`"></p>
 
@@ -223,7 +226,6 @@
             onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22144%22 height=%22144%22><rect width=%22144%22 height=%22144%22 fill=%22%23f3f4f6%22/><text x=%2272%22 y=%2272%22 font-size=%2212%22 text-anchor=%22middle%22 fill=%22%23999%22>QR Code</text></svg>'">
         </div>
         <p class="text-xs text-gray-400 mt-2">Merchant: 3 Berkah Esteh</p>
-        <p class="text-xs text-gray-400" x-text="invoiceTemp ? `#${invoiceTemp}` : ''"></p>
         <p class="text-xs text-gray-400 mt-1">Scan dengan aplikasi pembayaran, lalu tekan Selesai.</p>
       </div>
     </template>
@@ -365,8 +367,9 @@ function pos() {
 
     bukaModalBayar() {
       this.nominal = 0; this.errorPesan = ''; this.metode = 'tunai';
-      this.modalBayar = true;
+      this.invoiceTemp = ''; this.modalBayar = true;
     },
+    tutupModalBayar() { if (!this.prosesLoading) this.modalBayar = false; },
 
     async prosesTransaksi() {
       this.errorPesan = ''; this.prosesLoading = true;
