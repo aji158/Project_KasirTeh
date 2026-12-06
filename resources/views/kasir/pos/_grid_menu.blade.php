@@ -1,5 +1,5 @@
     {{-- Grid Menu --}}
-    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem">
+    <div class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4">
       @foreach($menu as $m)
       <div x-show="kategori==='semua'||kategori==='{{ $m->kategori }}'"
         class="bg-white rounded-2xl shadow-sm overflow-hidden relative {{ !$m->tersedia ? 'opacity-75' : '' }}">
@@ -25,9 +25,9 @@
             <span class="text-green-600 font-bold text-sm">Rp{{ number_format($m->harga,0,',','.') }}</span>
             @if($m->tersedia)
             <button @click="tambah({{ $m->id }}, '{{ addslashes($m->nama) }}', {{ $m->harga }})"
-              class="w-9 h-9 rounded-full bg-green-600 text-white flex items-center justify-center text-xl font-bold hover:bg-green-700 transition">+</button>
+              class="w-11 h-11 rounded-full bg-green-600 text-white flex items-center justify-center text-xl font-bold hover:bg-green-700 transition">+</button>
             @else
-            <button disabled class="w-9 h-9 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center text-xl font-bold cursor-not-allowed">+</button>
+            <button disabled class="w-11 h-11 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center text-xl font-bold cursor-not-allowed">+</button>
             @endif
           </div>
         </div>

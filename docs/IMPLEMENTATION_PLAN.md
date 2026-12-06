@@ -411,6 +411,16 @@ Setiap penyimpangan dari desain referensi wajib dicatat di sini:
 | 5      | K-01       | Badge Habis posisi | Kanan atas → kiri atas, badge Terlaris disembunyikan jika menu Habis | Konsisten dengan desain referensi; menghindari overlap dua badge |
 | 5      | Seeder     | Data sample menu | Tambah Es Teh Melon, Keripik Pisang; Susu Coklat jadi `tersedia=false` | Grid K-01 perlu min 1 Habis dan min 8 item lintas kategori |
 | 5      | K-01       | Struktur layout POS | Hapus `height:calc+overflow-hidden`, ganti ke scroll halaman biasa; panel kanan `sticky top-16`; wrapper `flex-col lg:flex-row items-start gap-4 px-4 py-3` | Kelas arbitrary `w-[380px]` tidak ter-generate Tailwind sebelum build; `overflow-hidden` collapse panel kiri |
+| 6      | K-01       | Layout POS viewport-lock | lg: container `h-[calc(100dvh-48px)]`, kolom kiri `overflow-y-auto`, panel `h-full flex-col`; mobile: `pb-16`, daftar `max-h-[40dvh]` | Halaman POS tidak boleh punya scrollbar global; header+bottom-nav tinggi tetap |
+| 6      | K-01       | Inline style → Tailwind | Panel `style="width:380px"` → `lg:w-[380px]`; grid `style="display:grid;..."` → `grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))]`; daftar item hapus `style="max-height:calc(...)"` → `flex-1 min-h-0 overflow-y-auto` | Tailwind v4 men-generate kelas arbitrary saat build |
+| 6      | K-01       | Baris keranjang ringkas | Satu baris: nama+harga / stepper / subtotal; maks 64px. Tombol − jadi trash saat jumlah=1 | Hemat ruang vertikal; kasir langsung paham hapus item |
+| 6      | K-01       | Gradient daftar item | `pointer-events-none` gradient `h-4` di atas dan bawah daftar keranjang | Petunjuk visual bahwa daftar bisa di-scroll |
+| 6      | K-01       | Tombol ± keranjang | `w-8 h-8` → `w-11 h-11` (44px min tappable) | Standar WCAG touch target |
+| 6      | K-01       | Tombol + kartu menu | `w-9 h-9` → `w-11 h-11` | Standar WCAG touch target |
+| 6      | K-01       | Tab filter kategori | `py-1.5` → `h-11`; sticky di desktop | 44px min tappable; tetap terlihat saat scroll grid |
+| 6      | K-01       | Bar promo | `py-2.5` → `min-h-11`; tombol Pilih/Ganti `h-11` | 44px min tappable |
+| 6      | K-01       | Tombol Bayar | `py-3` → `h-12` (48px) | Tombol utama lebih besar dari target minimum |
+| 6      | K-01       | Grid menu kolom | `repeat(5,...)` → `repeat(auto-fill,minmax(150px,1fr))` | Responsif; plan minta 180px tapi 150px lebih cocok agar 2 kolom muat di 390px |
 
 ### Aturan Sesi
 
@@ -437,10 +447,10 @@ Setiap penyimpangan dari desain referensi wajib dicatat di sini:
 11. Catat setiap penyimpangan dari docs/ui/ di Tabel Penyesuaian UI.
 
 **Checklist:**
-- [ ] Tidak ada inline style baru di pos.blade.php
+- [x] Tidak ada inline style baru di pos.blade.php
 - [ ] Tap seluruh kartu menambah item; menu Habis tidak bisa
 - [ ] Badge jumlah muncul dan berkurang saat item dikurangi
-- [ ] Semua tombol >= 44px
+- [x] Semua tombol >= 44px
 - [ ] Hapus item dan Kosongkan keranjang berfungsi, promo di-reset jika keranjang kosong
 - [ ] Layout tidak rusak di lebar tablet (768px) dan HP (390px)
-- [ ] Logika pos() (hitung subtotal/diskon, fetch) tidak berubah perilakunya
+- [x] Logika pos() (hitung subtotal/diskon, fetch) tidak berubah perilakunya

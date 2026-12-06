@@ -120,6 +120,26 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 
 ---
 
+## Tugas 6-1 — Layout Viewport-Lock & Baris Keranjang Ringkas
+
+| Item | Status |
+|------|--------|
+| Hapus semua inline style (grid, panel width, max-height) | SELESAI |
+| Layout lg: `h-[calc(100dvh-48px)]`, kolom kiri overflow-y-auto | SELESAI |
+| Panel kanan: flex-col, header/footer shrink-0, daftar flex-1 overflow-y-auto | SELESAI |
+| Mobile: `pb-16`, daftar `max-h-[40dvh]` | SELESAI |
+| Gradient atas/bawah daftar item | SELESAI |
+| Baris keranjang ringkas 1-baris, maks 64px | SELESAI |
+| Tombol − → trash icon saat jumlah=1 | SELESAI |
+| Semua tombol interaktif ≥ 44px | SELESAI |
+| Bar promo min-h 44px, tombol Bayar h-12 (48px) | SELESAI |
+| Grid menu responsif `auto-fill,minmax(150px,1fr)` | SELESAI |
+| Tab filter sticky di desktop, h-11 | SELESAI |
+| Tabel Penyesuaian UI diperbarui (11 baris baru) | SELESAI |
+| Checklist Bagian 6: 3/7 dicentang (1,4,7) | SELESAI |
+
+---
+
 ## Tugas Berikutnya (Disarankan)
 
 1. **Promo admin (CRUD)**: Belum ada halaman admin untuk kelola promo. Kasir bisa pakai promo tapi tidak ada UI admin untuk buat/edit/hapus promo.

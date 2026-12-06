@@ -3,10 +3,10 @@
 
 @section('konten')
 <div x-data="pos()">
-<div class="flex flex-col lg:flex-row items-start gap-4 px-4 py-3">
+<div class="flex flex-col lg:flex-row gap-4 px-4 py-3 pb-16 lg:h-[calc(100dvh-48px)] lg:min-h-0">
 
   {{-- Kiri: Filter + Grid Menu --}}
-  <div class="flex-1 min-w-0">
+  <div class="flex-1 min-w-0 lg:min-h-0 lg:overflow-y-auto">
     @include('kasir.pos._filter_menu')
     @include('kasir.pos._grid_menu')
   </div>
