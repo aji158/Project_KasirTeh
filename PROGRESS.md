@@ -110,6 +110,16 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 
 ---
 
+## Tugas 6-0 — Refactor POS ke Partials
+
+| Item | Status |
+|------|--------|
+| Langkah 1: Bug scope Alpine (modal di luar x-data) | SUDAH DIPERBAIKI (commit 25f3907) |
+| Langkah 2: Pecah pos.blade.php ke 7 partial di `kasir/pos/` | SELESAI |
+| Langkah 3: Update instruksi CLAUDE.md | SELESAI |
+
+---
+
 ## Tugas Berikutnya (Disarankan)
 
 1. **Promo admin (CRUD)**: Belum ada halaman admin untuk kelola promo. Kasir bisa pakai promo tapi tidak ada UI admin untuk buat/edit/hapus promo.

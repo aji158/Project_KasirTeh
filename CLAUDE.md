@@ -1,6 +1,6 @@
 ## Project KasirTeh — Instruksi Wajib
 
-**Setiap sesi dibuka, baca `docs/IMPLEMENTATION_PLAN.md` terlebih dahulu.**
+**Saat sesi dimulai, baca hanya Bagian yang diminta di `IMPLEMENTATION_PLAN.md`, bukan seluruh file.**
 Hanya kerjakan satu Bagian yang diminta pengguna. Jangan melompat ke Bagian lain.
 Tandai checklist (`[x]`) di `IMPLEMENTATION_PLAN.md` setiap item selesai dikerjakan.
 **Selalu perbarui `PROGRESS.md` setelah menyelesaikan tugas.**
