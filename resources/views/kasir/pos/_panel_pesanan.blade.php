@@ -1,13 +1,13 @@
-  <aside class="w-full lg:w-[380px] shrink-0 bg-white border-t lg:border-t-0 lg:border-l border-gray-200 flex flex-col p-4 rounded-none lg:rounded-2xl lg:border lg:pb-[68px]">
+  <aside class="w-full lg:w-[380px] shrink-0 bg-white border-t lg:border-t-0 lg:border-l border-gray-200 flex flex-col px-4 pt-3 pb-3 rounded-none lg:rounded-2xl lg:border lg:h-full">
 
     {{-- Header --}}
-    <div class="shrink-0 flex items-center justify-between pb-3 border-b border-gray-100">
+    <div class="shrink-0 flex items-center justify-between pb-2 border-b border-gray-100">
       <h2 class="text-lg font-bold text-gray-900">Pesanan</h2>
       <span class="text-xs font-medium text-gray-500" x-text="keranjang.reduce((s,i)=>s+i.jumlah,0) + ' item'"></span>
     </div>
 
     {{-- Daftar Item --}}
-    <div class="relative flex-1 min-h-0 max-h-[40dvh] lg:max-h-none my-2">
+    <div class="relative flex-1 min-h-0 max-h-[40dvh] lg:max-h-none mt-1 mb-1">
       <div class="pointer-events-none absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-white to-transparent z-10"></div>
       <div class="pointer-events-none absolute inset-x-0 bottom-0 h-4 bg-gradient-to-t from-white to-transparent z-10"></div>
       <div class="h-full overflow-y-auto divide-y divide-gray-100">
@@ -15,7 +15,7 @@
           <div class="py-12 text-center text-sm text-gray-400">Keranjang masih kosong. Pilih menu di sebelah kiri.</div>
         </template>
         <template x-for="item in keranjang" :key="item.id">
-          <div class="py-2 flex items-center gap-2 max-h-16">
+          <div class="py-1.5 flex items-center gap-2">
             {{-- Nama + harga satuan --}}
             <div class="flex-1 min-w-0">
               <p class="font-semibold text-sm text-gray-900 leading-tight truncate" x-text="item.nama"></p>
@@ -34,7 +34,7 @@
                 class="w-11 h-11 rounded-lg bg-green-600 text-white hover:bg-green-700 flex items-center justify-center font-semibold transition">+</button>
             </div>
             {{-- Subtotal --}}
-            <span class="shrink-0 font-semibold text-sm tabular-nums text-right w-20"
+            <span class="shrink-0 font-semibold text-sm tabular-nums text-right w-20 pr-2"
               :class="item.harga === 0 ? 'text-green-600' : 'text-green-700'"
               x-text="`Rp${fmt(item.harga * item.jumlah)}`"></span>
           </div>
@@ -43,7 +43,7 @@
     </div>
 
     {{-- Footer --}}
-    <div class="shrink-0 pt-3 border-t border-gray-100 space-y-3">
+    <div class="shrink-0 mt-auto pt-2 border-t border-gray-100 space-y-2">
       <div class="flex items-center justify-between px-3 min-h-11 rounded-xl bg-green-50 border border-green-200">
         <div class="text-xs sm:text-sm font-medium text-green-900 truncate pr-2">
           <template x-if="promoTerpilih">
@@ -58,7 +58,7 @@
           x-text="promoTerpilih ? 'Ganti' : 'Pilih'"></button>
       </div>
 
-      <div class="space-y-1.5 text-sm">
+      <div class="space-y-1 text-sm">
         <div class="flex items-center justify-between text-gray-600">
           <span>Subtotal</span>
           <span class="tabular-nums" x-text="`Rp${fmt(subtotal())}`"></span>

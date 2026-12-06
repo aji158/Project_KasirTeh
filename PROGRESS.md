@@ -125,7 +125,7 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 | Item | Status |
 |------|--------|
 | Hapus semua inline style (grid, panel width, max-height) | SELESAI |
-| Layout lg: `h-[calc(100dvh-48px)]`, kolom kiri overflow-y-auto | SELESAI |
+| Layout lg: `h-[calc(100dvh-108px)]` (header 48px + bottom nav 60px) | SELESAI |
 | Panel kanan: flex-col, header/footer shrink-0, daftar flex-1 overflow-y-auto | SELESAI |
 | Mobile: `pb-16`, daftar `max-h-[40dvh]` | SELESAI |
 | Gradient atas/bawah daftar item | SELESAI |
@@ -137,6 +137,15 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 | Tab filter sticky di desktop, h-11 | SELESAI |
 | Tabel Penyesuaian UI diperbarui (11 baris baru) | SELESAI |
 | Checklist Bagian 6: 3/7 dicentang (1,4,7) | SELESAI |
+
+## Tugas 6-1b — Poles Layout Panel Pesanan
+
+| Item | Status |
+|------|--------|
+| Container height: `100dvh-108px` (header+bottom nav) | SELESAI |
+| Panel: `lg:h-full flex-col`, footer `mt-auto shrink-0`, hapus `lg:pb-[68px]` | SELESAI |
+| Baris item lebih padat (py-1.5), subtotal `pr-2` | SELESAI |
+| Jarak vertikal header/footer dirapatkan | SELESAI |
 
 ---
 
