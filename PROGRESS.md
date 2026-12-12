@@ -162,6 +162,18 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 
 ---
 
+## Tugas 8 — Token Semantik Warna
+
+| Item | Status |
+|------|--------|
+| `@theme`: `primary`, `primary-hover`, `primary-soft`, `aksen`, `bahaya`, `ink`, `halaman` | SELESAI |
+| Verifikasi `bg-primary`, `text-primary`, `hover:bg-primary-hover`, `bg-aksen`, `bg-bahaya`, `text-ink`, `bg-halaman`, `bg-primary-soft` ada di CSS build | SELESAI |
+| CLAUDE.md "Token Desain": tabel semantik + aturan pakai (amber/merah/hex/kontras 4,5:1) | SELESAI |
+| Grep hex literal & kelas emerald/teal/lime/indigo/blue/purple/pink/orange di `resources/views` | SELESAI — 0 temuan di view aplikasi; hanya `welcome.blade.php` (view bawaan Laravel, tidak dipakai) |
+| `npm run build` + `php artisan view:clear` | SELESAI |
+
+---
+
 ## Tugas Berikutnya (Disarankan)
 
 1. **Promo admin (CRUD)**: Belum ada halaman admin untuk kelola promo. Kasir bisa pakai promo tapi tidak ada UI admin untuk buat/edit/hapus promo.

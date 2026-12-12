@@ -25,4 +25,12 @@
     --color-red-600: #9a2f25;
 
     --color-ink: #1f2a18;
+
+    /* Nama semantik — pakai ini di view, bukan hex. */
+    --color-primary: var(--color-green-600);
+    --color-primary-hover: var(--color-green-700);
+    --color-primary-soft: var(--color-green-50);
+    --color-aksen: var(--color-amber-400);
+    --color-bahaya: var(--color-red-500);
+    --color-halaman: #e8e8e8;
 }

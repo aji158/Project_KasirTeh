@@ -83,6 +83,26 @@ Aksen lain: `--color-amber-400` / `--color-amber-500` = `#D49837` (badge Terlari
 
 Latar halaman: `#E8E8E8` (kelas `bg-[#E8E8E8]` di `layouts/app.blade.php`); kartu tetap putih.
 
+### Nama semantik (pakai ini di view)
+
+| Kelas | Token | Hex |
+|-------|-------|-----|
+| `bg-primary` / `text-primary` | `--color-primary` | `#2E6B41` (= `green-600`) |
+| `bg-primary-hover` / `hover:bg-primary-hover` | `--color-primary-hover` | `#374A2B` (= `green-700`) |
+| `bg-primary-soft` | `--color-primary-soft` | `#F1F5EC` (= `green-50`) |
+| `bg-aksen` / `text-aksen` | `--color-aksen` | `#D49837` (= `amber-400`) |
+| `bg-bahaya` / `text-bahaya` | `--color-bahaya` | `#B3382C` (= `red-500`) |
+| `text-ink` | `--color-ink` | `#1F2A18` |
+| `bg-halaman` | `--color-halaman` | `#E8E8E8` |
+
+**Aturan pemakaian:**
+
+- Aksi utama (tombol primer, tombol Bayar, tab aktif) → `bg-primary` / `hover:bg-primary-hover`.
+- Amber **hanya** untuk: badge (teks `text-ink`), penanda aktif, dan ikon. Jangan untuk tombol aksi utama.
+- Merah **hanya** untuk: badge Habis, tombol hapus, badge diskon, dan pesan error.
+- **Dilarang** hex literal di view, dan dilarang warna di luar keluarga green, amber, red, gray, dan ink.
+- Kontras teks minimal **4,5:1** terhadap latarnya.
+
 ## Catatan Frontend
 
 - Tailwind CSS v4 hanya men-generate kelas yang ditemukan saat build. Kelas arbitrary (misal `w-[380px]`) tidak tersedia jika belum di-build.
