@@ -1,3 +1,6 @@
+@php
+  $menuTerkini = $menu->map(fn ($m) => ['id' => $m->id, 'nama' => $m->nama, 'harga' => $m->harga, 'tersedia' => (bool) $m->tersedia])->values();
+@endphp
 <script>
 function pos() {
   return {
@@ -19,8 +22,68 @@ function pos() {
     jamSekarang: '',
     konfirmasiKosong: false,
     daftarScrolled: false,
+    toast: null,
+    toastTimer: null,
+    menuTerkini: @json($menuTerkini),
 
     fmt(n) { return Number(n).toLocaleString('id-ID'); },
+
+    init() {
+      this.pulihkanKeranjang();
+      this.$watch('keranjang', () => this.simpanKeranjang());
+      this.$watch('promoTerpilih', () => this.simpanKeranjang());
+    },
+
+    kunciKeranjang() { return 'keranjang_' + {{ auth()->id() }}; },
+    simpanKeranjang() {
+      try {
+        if (this.keranjang.length === 0) { localStorage.removeItem(this.kunciKeranjang()); return; }
+        localStorage.setItem(this.kunciKeranjang(), JSON.stringify({
+          tanggal: new Date().toDateString(),
+          keranjang: this.keranjang,
+          promoId: this.promoTerpilih?.id ?? null,
+        }));
+      } catch (e) {}
+    },
+    hapusSimpanan() {
+      try { localStorage.removeItem(this.kunciKeranjang()); } catch (e) {}
+    },
+    async pulihkanKeranjang() {
+      let data = null;
+      try {
+        data = JSON.parse(localStorage.getItem(this.kunciKeranjang()) || 'null');
+      } catch (e) { return; }
+      if (!data || data.tanggal !== new Date().toDateString() || !Array.isArray(data.keranjang)) return;
+
+      this.keranjang = data.keranjang.map(i => {
+        const m = this.menuTerkini.find(x => x.id === i.id);
+        return m && m.tersedia ? { id: m.id, nama: m.nama, harga: m.harga, jumlah: i.jumlah } : null;
+      }).filter(Boolean);
+
+      if (data.promoId) {
+        try {
+          const r = await fetch('{{ route("kasir.promos") }}');
+          const daftar = await r.json();
+          const p = daftar.find(x => x.id === data.promoId);
+          if (p && !this.kekuranganPromo(p)) this.promoTerpilih = p;
+        } catch (e) {}
+      }
+      this.hitungDiskon();
+    },
+
+    tampilToast(pesan, jenis = 'sukses') {
+      clearTimeout(this.toastTimer);
+      this.toast = { pesan, jenis };
+      this.toastTimer = setTimeout(() => { this.toast = null; }, 3000);
+    },
+    kekuranganPromo(p) {
+      const totalItem = this.keranjang.reduce((s, i) => s + i.jumlah, 0);
+      if (p.min_total_belanja && this.subtotal() < p.min_total_belanja)
+        return `Kurang Rp${this.fmt(p.min_total_belanja - this.subtotal())} dari minimal belanja`;
+      if (p.min_jumlah_item && totalItem < p.min_jumlah_item)
+        return `Kurang ${p.min_jumlah_item - totalItem} item (minimal ${p.min_jumlah_item} item)`;
+      return null;
+    },
 
     jumlahDi(id) {
       const item = this.keranjang.find(i => i.id === id);
@@ -37,6 +100,7 @@ function pos() {
       this.promoTerpilih = null;
       this.promoTemp = null;
       this.konfirmasiKosong = false;
+      this.hapusSimpanan();
     },
 
     tambah(id, nama, harga) {
@@ -83,7 +147,14 @@ function pos() {
       }
     },
     tutupModalPromo() { this.modalPromo = false; },
-    terapkanPromo(p) { this.promoTerpilih = p; this.modalPromo = false; },
+    terapkanPromo(p) {
+      if (!p) { this.promoTerpilih = null; this.modalPromo = false; return; }
+      const kurang = this.kekuranganPromo(p);
+      if (kurang) { this.tampilToast(`Promo gagal dipasang: ${kurang}`, 'gagal'); return; }
+      this.promoTerpilih = p;
+      this.modalPromo = false;
+      this.tampilToast(`Promo dipasang: ${p.nama}`);
+    },
 
     syaratPromo(p) {
       let parts = [];
@@ -138,6 +209,7 @@ function pos() {
       this.keranjang = []; this.promoTerpilih = null; this.promoTemp = null;
       this.promoList = []; this.hasilTransaksi = null;
       this.modalSukses = false; this.nominal = 0; this.invoicePreview = '';
+      this.hapusSimpanan();
     },
   };
 }

@@ -478,3 +478,24 @@ Setiap penyimpangan dari desain referensi wajib dicatat di sini:
 - [x] Tombol Kosongkan dengan konfirmasi dua ketukan dan reset promo
 - [x] Tinggi area POS lg = `calc(100dvh-136px)` (header 56 + pb 80; nav 65)
 - [x] Gradient atas hanya tampil saat daftar digulir
+
+#### Bagian 6-2b — Keranjang Persisten, Toast, dan Validasi Promo
+
+**Cakupan:** `pos/_script`, `pos.blade.php` (markup toast), dokumen.
+**TIDAK termasuk:** modal, controller, route, layout, rumus subtotal/diskon/total.
+
+**Langkah:**
+1. Keranjang disimpan ke `localStorage` dengan kunci `keranjang_{auth()->id()}` berisi `{tanggal, keranjang, promoId}` lewat `$watch` pada `keranjang` dan `promoTerpilih`; semua akses `localStorage` dibungkus `try/catch`.
+2. Saat halaman dimuat (`init()`): simpanan dibuang bila `tanggal` bukan hari ini; item dicocokkan dengan data menu terkini yang dikirim via `@json` (item Habis atau sudah tidak ada dibuang, harga dan nama memakai data terbaru); promo hanya dipulihkan bila id-nya masih ada di `/kasir/promos` dan syaratnya terpenuhi; lalu `hitungDiskon()`.
+3. Penyimpanan dihapus di `transaksiBaruReset()` dan `kosongkan()`; keranjang kosong tidak menulis simpanan.
+4. Toast kecil `aria-live="polite"` di atas bottom nav, hilang sendiri setelah 3 detik, ada tombol tutup: sukses "Promo dipasang: <nama>", gagal menampilkan alasan.
+5. `terapkanPromo(p)`: syarat `min_total_belanja` dan `min_jumlah_item` dicek lebih dulu; bila belum terpenuhi promo tidak dipasang, modal tetap terbuka, dan toast gagal menyebut kekurangan (mis. "Kurang Rp5.000 dari minimal belanja").
+6. Temuan (tidak diubah): di frontend, promo `gratis_item` **tidak** menambahkan item ke keranjang; `diskon()` hanya mengembalikan `menu_gratis.harga` sehingga total berkurang dan tampil sebagai baris Diskon. Perlakuan sisi server tidak diperiksa pada tugas ini.
+
+**Checklist:**
+- [x] Keranjang + promo tersimpan dan dipulihkan hanya untuk hari yang sama
+- [x] Item Habis/hilang dibuang dan harga memakai data menu terkini saat dipulihkan
+- [x] Promo dipulihkan hanya bila id masih ada dan syarat terpenuhi
+- [x] Simpanan dihapus di `transaksiBaruReset()` dan `kosongkan()`
+- [x] Toast sukses/gagal dengan `aria-live`, auto-hilang 3 detik, tombol tutup
+- [x] Promo ditolak dengan alasan kekurangan bila syarat belum terpenuhi

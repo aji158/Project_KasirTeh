@@ -1,5 +1,5 @@
     {{-- Grid Menu --}}
-    <div class="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-6">
+    <div class="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-6">
       @foreach($menu as $m)
       <div x-show="kategori==='semua'||kategori==='{{ $m->kategori }}'"
         class="bg-white rounded-2xl shadow-sm overflow-hidden relative {{ !$m->tersedia ? 'opacity-65' : 'cursor-pointer' }}"

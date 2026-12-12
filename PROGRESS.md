@@ -190,6 +190,21 @@ Catatan: angka 48/60 pada Tugas 6-1/6-1b hanya perkiraan; hasil hitung kelas seb
 
 ---
 
+## Tugas 6-2b — Keranjang Persisten, Toast, Validasi Promo
+
+| Item | Status |
+|------|--------|
+| Simpan keranjang + promoId ke `localStorage` (`keranjang_{user_id}`) via `$watch`, try/catch | SELESAI |
+| Pulihkan saat load: buang beda tanggal, buang item Habis/hilang, harga terbaru via `@json`, promo dicek ke `/kasir/promos` + syarat, lalu `hitungDiskon()` | SELESAI |
+| Hapus simpanan di `transaksiBaruReset()` dan `kosongkan()` | SELESAI |
+| Toast `aria-live` (sukses/gagal), auto-hilang 3 detik, tombol tutup | SELESAI |
+| `terapkanPromo` menolak promo yang syaratnya belum terpenuhi + alasan kekurangan | SELESAI |
+| `php artisan view:clear` + render `/kasir` dicek via HTTP (200, menuTerkini terisi) | SELESAI |
+
+Catatan: `@json()` dengan arrow function ber-array gagal dikompilasi Blade (ParseError), jadi data menu dibentuk di blok `@php` lalu di-`@json`. Verifikasi tampilan di browser belum dilakukan.
+
+---
+
 ## Tugas Berikutnya (Disarankan)
 
 1. **Promo admin (CRUD)**: Belum ada halaman admin untuk kelola promo. Kasir bisa pakai promo tapi tidak ada UI admin untuk buat/edit/hapus promo.

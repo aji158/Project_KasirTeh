@@ -25,6 +25,15 @@
 @include('kasir.pos._modal_promo')
 @include('kasir.pos._modal_bayar')
 @include('kasir.pos._modal_sukses')
+
+{{-- Toast --}}
+<div x-show="toast" x-cloak aria-live="polite"
+  class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-2 rounded-xl pl-4 pr-1 py-1 shadow-lg max-w-[90vw] text-sm text-white"
+  :class="toast?.jenis === 'gagal' ? 'bg-bahaya' : 'bg-ink'">
+  <span x-text="toast?.pesan"></span>
+  <button type="button" @click="toast = null" aria-label="Tutup notifikasi"
+    class="w-11 h-11 flex items-center justify-center text-lg leading-none">&times;</button>
+</div>
 </div>{{-- tutup x-data root --}}
 @include('kasir.pos._script')
 @endsection
