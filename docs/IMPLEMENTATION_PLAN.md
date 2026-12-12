@@ -453,9 +453,28 @@ Setiap penyimpangan dari desain referensi wajib dicatat di sini:
 
 **Checklist:**
 - [x] Tidak ada inline style baru di pos.blade.php
-- [ ] Tap seluruh kartu menambah item; menu Habis tidak bisa
-- [ ] Badge jumlah muncul dan berkurang saat item dikurangi
+- [x] Tap seluruh kartu menambah item; menu Habis tidak bisa
+- [x] Badge jumlah muncul dan berkurang saat item dikurangi
 - [x] Semua tombol >= 44px
-- [ ] Hapus item dan Kosongkan keranjang berfungsi, promo di-reset jika keranjang kosong
+- [x] Hapus item dan Kosongkan keranjang berfungsi, promo di-reset jika keranjang kosong
 - [ ] Layout tidak rusak di lebar tablet (768px) dan HP (390px)
 - [x] Logika pos() (hitung subtotal/diskon, fetch) tidak berubah perilakunya
+
+#### Bagian 6-2a — Kartu Menu, Badge Jumlah, Kosongkan, dan Tinggi POS
+
+**Cakupan:** `pos/_grid_menu`, `pos/_panel_pesanan`, `pos/_script` (hanya menambah state/fungsi), `pos.blade.php`.
+**TIDAK termasuk:** modal, controller, route, layout, rumus subtotal/diskon/total, fungsi tambah/kurang yang ada.
+
+**Langkah:**
+1. Seluruh permukaan kartu menu dapat diketuk untuk menambah item (`role="button"`, `tabindex="0"`, `@keydown.enter`); menu Habis tidak dapat diketuk. Tombol `+` dijadikan elemen visual (tanpa handler) agar satu ketukan hanya menambah satu item. Nama menu dikirim dengan `@js($m->nama)`, bukan `addslashes()`.
+2. Badge jumlah di pojok kiri atas kartu (`bg-primary`) dan ring `ring-primary` selama item ada di keranjang; helper `jumlahDi(id)` mengembalikan jumlah item (0 bila tidak ada).
+3. Tombol "Kosongkan" di header panel, hanya tampil bila keranjang terisi, tinggi `h-11`. Konfirmasi dua ketukan tanpa `alert`: ketukan pertama mengubah label menjadi "Yakin?" dan kembali normal setelah 3 detik; `kosongkan()` ikut mereset `promoTerpilih` dan `promoTemp`.
+4. Hasil ukur: header = **56px** (py-3 24 + tombol h-8 32), bottom nav = **65px** (py-2 16 + ikon 24 + gap 4 + label 16 + indikator 4 + border 1); `main` layout memakai `pb-20` (80px). Calc lg diubah dari `100dvh-108px` ke `calc(100dvh-136px)` (56 + 80) sehingga halaman POS tidak punya scrollbar dan tombol Bayar tidak terpotong bottom nav. Layout tidak diubah.
+5. Gradient tepi atas daftar item hanya tampil saat daftar digulir (`daftarScrolled` diisi dari `@scroll` saat `scrollTop > 0`), sehingga tidak menutupi tombol baris pertama saat daftar di posisi atas.
+
+**Checklist:**
+- [x] Kartu menu bisa diketuk; Habis tidak; tombol `+` tidak menambah ganda
+- [x] Badge jumlah + ring primary pada kartu yang ada di keranjang
+- [x] Tombol Kosongkan dengan konfirmasi dua ketukan dan reset promo
+- [x] Tinggi area POS lg = `calc(100dvh-136px)` (header 56 + pb 80; nav 65)
+- [x] Gradient atas hanya tampil saat daftar digulir

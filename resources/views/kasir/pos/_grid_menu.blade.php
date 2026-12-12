@@ -2,7 +2,16 @@
     <div class="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-6">
       @foreach($menu as $m)
       <div x-show="kategori==='semua'||kategori==='{{ $m->kategori }}'"
-        class="bg-white rounded-2xl shadow-sm overflow-hidden relative {{ !$m->tersedia ? 'opacity-65' : '' }}">
+        class="bg-white rounded-2xl shadow-sm overflow-hidden relative {{ !$m->tersedia ? 'opacity-65' : 'cursor-pointer' }}"
+        @if($m->tersedia)
+        role="button" tabindex="0"
+        @click="tambah({{ $m->id }}, @js($m->nama), {{ $m->harga }})"
+        @keydown.enter="tambah({{ $m->id }}, @js($m->nama), {{ $m->harga }})"
+        :class="jumlahDi({{ $m->id }}) ? 'ring-2 ring-primary' : ''"
+        @endif>
+        <span x-show="jumlahDi({{ $m->id }}) > 0" x-cloak
+          class="absolute top-2 left-2 z-10 min-w-[22px] h-[22px] px-1.5 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center tabular-nums"
+          x-text="jumlahDi({{ $m->id }})"></span>
         @if($m->terlaris && $m->tersedia)
         <span class="absolute top-2 right-2 z-10 bg-amber-400 text-ink text-xs font-bold px-2 py-0.5 rounded-full">Terlaris</span>
         @endif
@@ -24,8 +33,7 @@
           <div class="flex items-center justify-between mt-2">
             <span class="text-green-600 font-bold text-sm">Rp{{ number_format($m->harga,0,',','.') }}</span>
             @if($m->tersedia)
-            <button @click="tambah({{ $m->id }}, '{{ addslashes($m->nama) }}', {{ $m->harga }})"
-              class="w-11 h-11 rounded-full bg-green-600 text-white flex items-center justify-center text-xl font-bold hover:bg-green-700 transition">+</button>
+            <span class="w-11 h-11 rounded-full bg-primary text-white flex items-center justify-center text-xl font-bold">+</span>
             @else
             <button disabled class="w-11 h-11 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center text-xl font-bold cursor-not-allowed">+</button>
             @endif

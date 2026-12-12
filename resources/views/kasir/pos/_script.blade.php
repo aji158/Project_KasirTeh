@@ -17,8 +17,27 @@ function pos() {
     hasilTransaksi: null,
     invoicePreview: '',
     jamSekarang: '',
+    konfirmasiKosong: false,
+    daftarScrolled: false,
 
     fmt(n) { return Number(n).toLocaleString('id-ID'); },
+
+    jumlahDi(id) {
+      const item = this.keranjang.find(i => i.id === id);
+      return item ? item.jumlah : 0;
+    },
+    kosongkan() {
+      // konfirmasi dua ketukan tanpa alert; label "Yakin?" kembali normal setelah 3 detik
+      if (!this.konfirmasiKosong) {
+        this.konfirmasiKosong = true;
+        setTimeout(() => { this.konfirmasiKosong = false; }, 3000);
+        return;
+      }
+      this.keranjang = [];
+      this.promoTerpilih = null;
+      this.promoTemp = null;
+      this.konfirmasiKosong = false;
+    },
 
     tambah(id, nama, harga) {
       const ada = this.keranjang.find(i => i.id === id);

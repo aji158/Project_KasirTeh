@@ -174,6 +174,22 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 
 ---
 
+## Tugas 6-2a — Kartu Menu, Badge Jumlah, Kosongkan, Tinggi POS
+
+| Item | Status |
+|------|--------|
+| Kartu menu utuh bisa diketuk (`role="button"`, `tabindex="0"`, `@keydown.enter`); Habis nonaktif; tombol `+` hanya visual | SELESAI |
+| Nama menu pakai `@js()` (bukan `addslashes()`) | SELESAI |
+| Badge jumlah di pojok kiri kartu + ring primary saat ada di keranjang; helper `jumlahDi(id)` | SELESAI |
+| Tombol "Kosongkan" di header panel (hanya saat keranjang terisi, `h-11`), konfirmasi 2 ketukan "Yakin?" auto-reset 3 detik, reset `promoTerpilih`/`promoTemp` | SELESAI |
+| Tinggi header terukur 56px, bottom nav 65px (`main` pb-20 = 80px); calc lg `100dvh-136px` | SELESAI |
+| Gradient atas daftar hanya saat digulir (`daftarScrolled`) | SELESAI |
+| `php artisan view:clear` + checklist Bagian 6 diperbarui | SELESAI |
+
+Catatan: angka 48/60 pada Tugas 6-1/6-1b hanya perkiraan; hasil hitung kelas sebenarnya 56/65. Verifikasi visual di browser belum dilakukan (Chromium WSL gagal load `libnspr4.so`).
+
+---
+
 ## Tugas Berikutnya (Disarankan)
 
 1. **Promo admin (CRUD)**: Belum ada halaman admin untuk kelola promo. Kasir bisa pakai promo tapi tidak ada UI admin untuk buat/edit/hapus promo.

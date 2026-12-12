@@ -3,14 +3,20 @@
     {{-- Header --}}
     <div class="shrink-0 flex items-center justify-between pb-2 border-b border-gray-100">
       <h2 class="text-lg font-bold text-gray-900">Pesanan</h2>
-      <span class="text-xs font-medium text-gray-500" x-text="keranjang.reduce((s,i)=>s+i.jumlah,0) + ' item'"></span>
+      <div class="flex items-center gap-2">
+        <button type="button" x-show="keranjang.length > 0" x-cloak @click="kosongkan()"
+          class="h-11 min-w-[44px] px-2 text-xs font-semibold rounded-lg text-bahaya hover:bg-red-50 transition"
+          x-text="konfirmasiKosong ? 'Yakin?' : 'Kosongkan'"></button>
+        <span class="text-xs font-medium text-gray-500" x-text="keranjang.reduce((s,i)=>s+i.jumlah,0) + ' item'"></span>
+      </div>
     </div>
 
     {{-- Daftar Item --}}
     <div class="relative flex-1 min-h-0 max-h-[40dvh] lg:max-h-none mt-1 mb-1">
-      <div class="pointer-events-none absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-white to-transparent z-10"></div>
+      <div x-show="daftarScrolled" x-cloak class="pointer-events-none absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-white to-transparent z-10"></div>
       <div class="pointer-events-none absolute inset-x-0 bottom-0 h-4 bg-gradient-to-t from-white to-transparent z-10"></div>
-      <div class="h-full overflow-y-auto divide-y divide-gray-100">
+      <div class="h-full overflow-y-auto divide-y divide-gray-100"
+        @scroll="daftarScrolled = $event.target.scrollTop > 0">
         <template x-if="keranjang.length === 0">
           <div class="py-12 text-center text-sm text-gray-400">Keranjang masih kosong. Pilih menu di sebelah kiri.</div>
         </template>
