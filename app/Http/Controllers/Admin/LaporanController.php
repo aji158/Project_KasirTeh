@@ -29,17 +29,17 @@ class LaporanController extends Controller
         $item_terjual = DetailTransaksi::whereIn('transaksi_id', $transaksi->pluck('id'))->sum('jumlah');
         $rata_rata   = $jumlah_trx ? intval($omzet / $jumlah_trx) : 0;
 
-        // Bar chart 7 hari
-        $chart = collect(range(6, 0))->map(function ($i) {
-            $d = Carbon::today()->subDays($i);
-            return [
-                'label'  => $d->format('d/m'),
-                'total'  => Transaksi::whereDate('created_at', $d)->sum('total_bayar'),
-            ];
-        });
+        // Grafik mengikuti filter: harian per jam, mingguan/bulanan per hari
+        [$chart, $judul_chart] = match ($period) {
+            'mingguan' => [$this->chartPerHari($today->copy()->subDays(6), 7), 'Omzet 7 Hari Terakhir'],
+            'bulanan'  => [$this->chartPerHari($today->copy()->subDays(29), 30), 'Omzet 30 Hari Terakhir'],
+            default    => [$this->chartPerJam($today), 'Omzet Hari Ini per Jam'],
+        };
 
         // Metode bayar
-        $metode = $transaksi->groupBy('metode_pembayaran')->map->sum('total_bayar');
+        $metode        = $transaksi->groupBy('metode_pembayaran')->map->sum('total_bayar');
+        $metode_jumlah = $transaksi->groupBy('metode_pembayaran')->map->count();
+        $metode_persen = $this->persenBulat($metode);
 
         // Menu terlaris
         $terlaris = DetailTransaksi::whereIn('transaksi_id', $transaksi->pluck('id'))
@@ -51,8 +51,78 @@ class LaporanController extends Controller
 
         return view('admin.laporan', compact(
             'omzet', 'jumlah_trx', 'item_terjual', 'rata_rata',
-            'chart', 'metode', 'terlaris', 'period'
+            'chart', 'judul_chart', 'metode', 'metode_jumlah', 'metode_persen',
+            'terlaris', 'period'
         ));
+    }
+
+    /** Omzet per jam untuk satu hari. */
+    private function chartPerJam(Carbon $hari): \Illuminate\Support\Collection
+    {
+        $perJam = Transaksi::whereBetween('created_at', [$hari->copy()->startOfDay(), Carbon::now()])
+            ->get(['created_at', 'total_bayar'])
+            ->groupBy(fn ($t) => $t->created_at->format('H'))
+            ->map(fn ($g) => (int) $g->sum('total_bayar'));
+
+        return collect(range(0, 23))->map(function ($jam) use ($perJam) {
+            $kunci = sprintf('%02d', $jam);
+
+            return [
+                'label' => $kunci.':00',
+                'total' => $perJam[$kunci] ?? 0,
+            ];
+        });
+    }
+
+    /** Omzet per hari, termasuk hari tanpa transaksi (0). */
+    private function chartPerHari(Carbon $mulai, int $jumlah): \Illuminate\Support\Collection
+    {
+        $perHari = Transaksi::whereBetween('created_at', [$mulai->copy()->startOfDay(), Carbon::now()])
+            ->get(['created_at', 'total_bayar'])
+            ->groupBy(fn ($t) => $t->created_at->format('Y-m-d'))
+            ->map(fn ($g) => (int) $g->sum('total_bayar'));
+
+        return collect(range(0, $jumlah - 1))->map(function ($i) use ($mulai, $perHari) {
+            $tanggal = $mulai->copy()->addDays($i);
+
+            return [
+                'label' => $tanggal->format('d/m'),
+                'total' => $perHari[$tanggal->format('Y-m-d')] ?? 0,
+            ];
+        });
+    }
+
+    /**
+     * Persentase dibulatkan dengan largest remainder agar jumlahnya tepat 100%.
+     * Kunci mengikuti enum metode_pembayaran: tunai, qris.
+     */
+    private function persenBulat(\Illuminate\Support\Collection $metode): array
+    {
+        $persen  = ['tunai' => 0, 'qris' => 0];
+        $total   = $metode->sum();
+        if ($total <= 0) {
+            return $persen;
+        }
+
+        $sisa    = 100;
+        $pecahan = [];
+        foreach (array_keys($persen) as $k) {
+            $nilai = (float) ($metode[$k] ?? 0);
+            $persen[$k] = (int) floor($nilai * 100 / $total);
+            $pecahan[$k] = ($nilai * 100 / $total) - $persen[$k];
+            $sisa -= $persen[$k];
+        }
+
+        arsort($pecahan);
+        foreach (array_keys($pecahan) as $k) {
+            if ($sisa <= 0) {
+                break;
+            }
+            $persen[$k]++;
+            $sisa--;
+        }
+
+        return $persen;
     }
 
     public function export()

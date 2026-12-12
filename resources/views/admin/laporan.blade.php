@@ -32,14 +32,31 @@
   <div class="grid lg:grid-cols-3 gap-4 mb-4">
     {{-- Bar chart --}}
     <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm p-5">
-      <h2 class="font-semibold text-gray-700 mb-4 text-sm">Omzet 7 Hari Terakhir</h2>
-      @php $maxBar = $chart->max('total') ?: 1; @endphp
-      <div class="flex items-end gap-2 h-32">
-        @foreach($chart as $c)
-        <div class="flex-1 flex flex-col items-center gap-1">
-          <div class="w-full bg-green-500 rounded-t-md" style="height:{{ max(4, intval($c['total']/$maxBar*100)) }}%"></div>
-          <span class="text-xs text-gray-400">{{ $c['label'] }}</span>
-        </div>
+      <h2 class="font-semibold text-gray-700 mb-4 text-sm">{{ $judul_chart }}</h2>
+      @php
+        $maxBar = max(1, (int) $chart->max('total'));
+        $n      = $chart->count();
+        $slot   = 1000 / $n;
+        $step   = max(1, (int) ceil($n / 7));
+      @endphp
+      <svg viewBox="0 0 1000 100" preserveAspectRatio="none" class="w-full h-32" role="img" aria-label="{{ $judul_chart }}">
+        <line x1="0" y1="99.5" x2="1000" y2="99.5" class="stroke-gray-200" stroke-width="1" vector-effect="non-scaling-stroke"/>
+        @foreach($chart as $i => $c)
+          @php
+            $tinggi = $c['total'] > 0 ? max(2, round($c['total'] / $maxBar * 100, 2)) : 1.5;
+          @endphp
+          <rect x="{{ round($i * $slot + $slot * 0.15, 2) }}" y="{{ round(100 - $tinggi, 2) }}"
+            width="{{ round($slot * 0.7, 2) }}" height="{{ $tinggi }}"
+            class="{{ $c['total'] > 0 ? 'fill-green-500' : 'fill-gray-200' }}">
+            <title>{{ $c['label'] }}: Rp{{ number_format($c['total'], 0, ',', '.') }}</title>
+          </rect>
+        @endforeach
+      </svg>
+      <div class="flex justify-between mt-2 text-xs text-gray-400">
+        @foreach($chart as $i => $c)
+          @if($i % $step === 0 || $i === $n - 1)
+            <span>{{ $c['label'] }}</span>
+          @endif
         @endforeach
       </div>
     </div>
@@ -49,13 +66,16 @@
       <h2 class="font-semibold text-gray-700 mb-4 text-sm">Metode Pembayaran</h2>
       <div class="space-y-3">
         @foreach(['tunai'=>'Tunai','qris'=>'QRIS'] as $k=>$l)
-        @php $val = $metode[$k] ?? 0; $pct = $omzet ? intval($val/$omzet*100) : 0; @endphp
+        @php $pct = $metode_persen[$k] ?? 0; $jml = $metode_jumlah[$k] ?? 0; @endphp
         <div>
           <div class="flex justify-between text-sm mb-1">
             <span class="text-gray-600">{{ $l }}</span>
-            <span class="font-semibold text-gray-800">{{ $pct }}%</span>
+            <span class="font-semibold text-gray-800">{{ $pct }}% · {{ $jml }} trx</span>
           </div>
-          <div class="h-2 bg-gray-100 rounded-full"><div class="h-2 bg-green-500 rounded-full" style="width:{{ $pct }}%"></div></div>
+          <svg viewBox="0 0 100 4" preserveAspectRatio="none" class="w-full h-2" aria-hidden="true">
+            <rect width="100" height="4" class="fill-gray-100"/>
+            <rect width="{{ $pct }}" height="4" class="fill-green-500"/>
+          </svg>
         </div>
         @endforeach
       </div>

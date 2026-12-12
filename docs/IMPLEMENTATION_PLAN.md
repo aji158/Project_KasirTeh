@@ -561,3 +561,27 @@ admin.akun.kasir.toggle     POST  /admin/akun/kasir/{pengguna}/toggle
 - [x] Login akun nonaktif ditolak, sesi aktifnya diputus di `PastikanPeran`
 - [x] Admin tidak bisa menonaktifkan akunnya sendiri; hanya peran kasir yang dikelola
 - [x] Test `KasirAdminTest`: akses kasir ditolak, login nonaktif gagal, sesi diputus, CRUD admin, validasi Indonesia
+
+### Bagian 11 — Grafik Laporan 1
+
+**Cakupan:** `Admin/LaporanController`, `admin/laporan.blade.php`, satu file test.
+**TIDAK termasuk:** skema database, konversi data lama, `Kasir/*`, library/CDN baru.
+
+**Diagnosa awal:** grafik kosong karena tinggi batang ditulis `style="height:X%"` pada elemen yang parent-nya tidak bertinggi pasti, sehingga persentase diresolusi ke `auto` dan batang menjadi 0 px. Data dan pembagi maksimum aman; semua transaksi berstatus `lunas` sehingga tidak ada filter status yang diperlukan.
+
+**Langkah:**
+1. Grafik mengikuti filter: `harian` = 24 batang per jam hari ini; `mingguan` = 7 batang per hari; `bulanan` = 30 batang per hari. Judul kartu menyesuaikan filter.
+2. Batang dirender server sebagai SVG (`viewBox` + `preserveAspectRatio="none"`), tanpa library dan tanpa style inline; nilai ditampilkan lewat `<title>` saat disorot. Hari tanpa transaksi tetap jadi batang 0 (warna abu) dengan nilai `Rp0`.
+3. Pembagi tinggi maksimum dijaga `max(1, ...)` sehingga tidak ada pembagian nol.
+4. Label sumbu dipangkas otomatis (`step = ceil(n/7)`) agar muat sampai lebar 390px.
+5. Metode pembayaran memakai largest remainder sehingga total persentase tepat 100%, dan menampilkan jumlah transaksi per metode.
+6. Data lama tidak diubah; `whereDate` diganti pengelompokan di PHP agar konsisten lintas driver.
+
+**Checklist:**
+- [x] Grafik mengikuti filter dan judul dinamis
+- [x] Batang SVG server-rendered, tanpa library dan tanpa style inline
+- [x] Hari/jam tanpa transaksi bernilai 0 dan tetap terlihat sebagai batang nol
+- [x] Nilai tampil saat disorot (`<title>`)
+- [x] Label sumbu tidak meluber di 390px
+- [x] Persentase metode bayar berjumlah tepat 100% + jumlah transaksi
+- [x] Test `LaporanGrafikTest`: omzet per hari, filter per jam/30 hari, hari kosong 0, persentase 100

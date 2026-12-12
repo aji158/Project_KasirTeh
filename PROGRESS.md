@@ -112,6 +112,7 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 
 1. ~~**`riwayat_stok.dibuat_pada` tidak pernah terisi (selalu NULL)**~~ — **DIPERBAIKI**: hapus `$timestamps = false` di model `RiwayatStok`, sehingga `CREATED_AT = 'dibuat_pada'` aktif dan Eloquent mengisi otomatis. Record lama yang sudah NULL tidak ikut terisi.
 2. ~~**Modal POS tidak muncul (promo, bayar, sukses)**~~ — **DIPERBAIKI**: ketiga modal berada di luar scope `<div x-data="pos()">` karena root ditutup tepat setelah `</aside>`. Fix: pisahkan root `x-data` dari flex container, pindahkan penutup root ke setelah modal terakhir. Juga tambahkan guard `nominal < total()` pada tombol Selesai tunai.
+3. ~~**Grafik "Omzet 7 Hari Terakhir" kosong padahal KPI berisi**~~ — **DIPERBAIKI**: tinggi batang memakai `style="height:X%"` pada div yang parent-nya tidak bertinggi pasti, sehingga persentase diresolusi ke `auto` dan batang 0 px. Data, status (`lunas`), dan pembagi maksimum bukan penyebabnya.
 
 ---
 
@@ -286,6 +287,23 @@ Catatan: kolom Min. Belanja dan Min. Jumlah Item tetap tampil untuk semua jenis 
 | `php artisan migrate` (tanpa fresh/rollback) + `php artisan view:clear` | SELESAI |
 
 Catatan: `admin/akun.blade.php` baru dibuat karena view admin sebelumnya memakai view bersama `akun.blade.php` (dipakai kasir juga dan tidak boleh diubah); tab Profil saya menyalin markup profil admin ke view baru.
+
+---
+
+## Bagian 11 — Grafik Laporan 1
+
+| Item | Status |
+|------|--------|
+| Diagnosa: batang 0 px karena `height:%` pada parent tanpa tinggi pasti; bukan masalah data/status/pembagi | SELESAI |
+| Grafik harian = 24 batang per jam, mingguan = 7 hari, bulanan = 30 hari; judul dinamis | SELESAI |
+| Batang SVG server-rendered, tanpa library, tanpa style inline; nilai lewat `<title>` saat disorot | SELESAI |
+| Hari/jam tanpa transaksi = 0 (batang abu `Rp0`); pembagi dijaga `max(1, ...)` | SELESAI |
+| Label sumbu dipangkas `ceil(n/7)` agar muat di 390px | SELESAI |
+| Metode bayar: largest remainder (jumlah 100%) + jumlah transaksi per metode | SELESAI |
+| Test `LaporanGrafikTest` (4 test) | SELESAI — 27 test lulus total |
+| `npm run build` untuk kelas `fill-*`/`stroke-*` + `php artisan view:clear` | SELESAI |
+
+Catatan: data lama tidak diubah; tanggal dikelompokkan di PHP dari `created_at`, jadi data UTC lama hanya bergeser hari, tidak hilang dari grafik.
 
 ## Tugas Berikutnya (Disarankan)
 
