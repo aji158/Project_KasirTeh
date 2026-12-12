@@ -1,5 +1,13 @@
 @extends('layouts.app')
-@section('judul', 'Kasir · 3 Berkah Esteh')
+@section('judul', 'Menu · 3 Berkah Esteh')
+
+@section('tombol_kembali')
+<a href="{{ route('login') }}" class="w-8 h-8 flex items-center justify-center rounded-full bg-white/20 hover:bg-white/30 transition">
+  <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+  </svg>
+</a>
+@endsection
 
 @section('konten')
 <div x-data="pos()">

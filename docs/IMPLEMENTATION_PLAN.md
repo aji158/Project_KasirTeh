@@ -421,6 +421,11 @@ Setiap penyimpangan dari desain referensi wajib dicatat di sini:
 | 6      | K-01       | Bar promo | `py-2.5` → `min-h-11`; tombol Pilih/Ganti `h-11` | 44px min tappable |
 | 6      | K-01       | Tombol Bayar | `py-3` → `h-12` (48px) | Tombol utama lebih besar dari target minimum |
 | 6      | K-01       | Grid menu kolom | `repeat(5,...)` → `repeat(auto-fill,minmax(150px,1fr))` | Responsif; plan minta 180px tapi 150px lebih cocok agar 2 kolom muat di 390px |
+| 7      | Semua      | Palet warna | Skala `green-*` ditimpa zaitun lewat `@theme` (50 `#F1F5EC` … 900 `#212B1A`), nama kelas di view tidak diubah | Ganti tema cukup di satu file CSS, 122 pemakaian `green-*` ikut berubah |
+| 7      | Semua      | Warna aksen | `amber-400` & `amber-500` `#D49837`, `red-500` `#B3382C`, `red-600` `#9A2F25` | Menyamakan aksen dengan tema zaitun |
+| 7      | Semua      | Token teks | Tambah `--color-ink` `#1F2A18` (kelas `text-ink`) | Teks gelap yang menyatu dengan latar zaitun |
+| 7      | K-01       | Badge Terlaris | `text-white` → `text-ink` | Kontras teks di atas amber `#D49837` lebih baik dari putih |
+| 7      | Semua      | Latar halaman | `bg-gray-100` → `bg-[#E8E8E8]` di `layouts/app.blade.php`; kartu tetap `bg-white` | Latar netral sesuai tema; abu-abu Tailwind terlalu kebiruan |
 
 ### Aturan Sesi
 

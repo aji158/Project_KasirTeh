@@ -6,4 +6,23 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Tema zaitun: kelas green-* di view tetap dipakai, nilainya ditimpa di sini. */
+    --color-green-50: #f1f5ec;
+    --color-green-100: #e1ead6;
+    --color-green-200: #c5d5b0;
+    --color-green-300: #a3bb88;
+    --color-green-400: #7f9c60;
+    --color-green-500: #5e7d44;
+    --color-green-600: #2e6b41;
+    --color-green-700: #374a2b;
+    --color-green-800: #2c3a22;
+    --color-green-900: #212b1a;
+
+    --color-amber-400: #d49837;
+    --color-amber-500: #d49837;
+    --color-red-500: #b3382c;
+    --color-red-600: #9a2f25;
+
+    --color-ink: #1f2a18;
 }

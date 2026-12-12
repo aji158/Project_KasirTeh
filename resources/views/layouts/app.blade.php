@@ -9,7 +9,7 @@
     <style>[x-cloak]{display:none!important}</style>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 </head>
-<body class="bg-gray-100 min-h-screen flex flex-col">
+<body class="bg-[#E8E8E8] min-h-screen flex flex-col">
 
     {{-- Topbar --}}
     <header class="bg-green-600 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-50 shadow">

@@ -1,17 +1,17 @@
     {{-- Grid Menu --}}
-    <div class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4">
+    <div class="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-6">
       @foreach($menu as $m)
       <div x-show="kategori==='semua'||kategori==='{{ $m->kategori }}'"
-        class="bg-white rounded-2xl shadow-sm overflow-hidden relative {{ !$m->tersedia ? 'opacity-75' : '' }}">
+        class="bg-white rounded-2xl shadow-sm overflow-hidden relative {{ !$m->tersedia ? 'opacity-65' : '' }}">
         @if($m->terlaris && $m->tersedia)
-        <span class="absolute top-2 right-2 z-10 bg-amber-400 text-white text-xs font-bold px-2 py-0.5 rounded-full">Terlaris</span>
+        <span class="absolute top-2 right-2 z-10 bg-amber-400 text-ink text-xs font-bold px-2 py-0.5 rounded-full">Terlaris</span>
         @endif
         @if(!$m->tersedia)
         <span class="absolute top-2 right-2 z-10 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">Habis</span>
         @endif
-        <div class="{{ $m->tersedia ? 'bg-green-50' : 'bg-gray-100' }} h-24 rounded-xl mx-2 mt-2 flex items-center justify-center">
+        <div class="{{ $m->tersedia ? 'bg-green-50' : 'bg-gray-100' }} h-36 mx-2 mt-2 rounded-xl overflow-hidden flex items-center justify-center">
           @if($m->gambar)
-          <img src="{{ asset('storage/'.$m->gambar) }}" class="h-16 object-contain">
+          <img src="{{ asset('storage/'.$m->gambar) }}" class="w-full h-full object-cover">
           @else
           <div class="w-12 h-12 rounded-full {{ $m->tersedia ? 'bg-green-200' : 'bg-gray-200' }} flex items-center justify-center">
             <svg class="w-7 h-7 {{ $m->tersedia ? 'text-green-500' : 'text-gray-400' }}" fill="currentColor" viewBox="0 0 24 24"><path d="M18.5 3H6C4.9 3 4 3.9 4 5v2c0 1.1.9 2 2 2h12.5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 10H6c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h12.5c1.1 0 2-.9 2-2v-2c0-1.1-.9-2-2-2z"/></svg>

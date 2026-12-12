@@ -149,6 +149,19 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 
 ---
 
+## Tugas 7 — Tema Warna Zaitun
+
+| Item | Status |
+|------|--------|
+| Skala `green-*` 50–900 ditimpa zaitun di `@theme` (`app.css`) | SELESAI |
+| `amber-400`/`amber-500` `#D49837`, `red-500` `#B3382C`, `red-600` `#9A2F25` | SELESAI |
+| Token `--color-ink` `#1F2A18` + badge Terlaris `text-ink` | SELESAI |
+| Latar halaman `bg-[#E8E8E8]` di `layouts/app.blade.php`, kartu tetap putih | SELESAI |
+| Palet dicatat di CLAUDE.md (Token Desain) & Tabel Penyesuaian UI | SELESAI |
+| `npm run build` + `php artisan view:clear` | SELESAI |
+
+---
+
 ## Tugas Berikutnya (Disarankan)
 
 1. **Promo admin (CRUD)**: Belum ada halaman admin untuk kelola promo. Kasir bisa pakai promo tapi tidak ada UI admin untuk buat/edit/hapus promo.

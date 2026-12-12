@@ -56,13 +56,32 @@ docs/                  — IMPLEMENTATION_PLAN.md (wajib baca), koreksi_rancanga
 ## Aturan UI
 
 - **Framework**: Tailwind CSS v4 (tidak ada `tailwind.config.js` — konfigurasi via CSS)
-- **Warna utama**: hijau — gunakan kelas `green-600` / `green-700` untuk aksi utama
+- **Warna utama**: zaitun — gunakan kelas `green-600` / `green-700` untuk aksi utama (nama kelas tetap `green`, nilainya ditimpa lewat token di bawah)
 - **Target sentuh minimal 44 × 44 px** untuk semua tombol interaktif (class `h-11 min-w-[44px]` atau lebih besar)
 - **Interaktivitas**: Alpine.js (`x-data`, `@click`, `:class`) — tidak ada Vue/React
 - **Layout kasir**: bottom nav sticky (`resources/views/layouts/bottom_nav_kasir.blade.php`)
 - **Layout admin**: bottom nav sticky (`resources/views/layouts/bottom_nav_admin.blade.php`)
 - **Modal**: Alpine.js show/hide, selalu ada tombol tutup dan overlay klik-tutup
 - **Pesan sukses/error**: session flash `pesan_sukses` / `pesan_error`, ditampilkan di layout
+
+## Token Desain
+
+Semua warna tema didefinisikan di blok `@theme` `resources/css/app.css`. **Jangan** menambah kelas warna baru di view — ubah token di sini.
+
+Skala `green-*` ditimpa menjadi zaitun (nama kelas tetap `green`, supaya view tidak perlu diubah):
+
+| Token | Hex | | Token | Hex |
+|-------|-----|-|-------|-----|
+| `--color-green-50` | `#F1F5EC` | | `--color-green-600` | `#2E6B41` |
+| `--color-green-100` | `#E1EAD6` | | `--color-green-700` | `#374A2B` |
+| `--color-green-200` | `#C5D5B0` | | `--color-green-800` | `#2C3A22` |
+| `--color-green-300` | `#A3BB88` | | `--color-green-900` | `#212B1A` |
+| `--color-green-400` | `#7F9C60` | | `--color-ink` | `#1F2A18` (teks di atas aksen terang) |
+| `--color-green-500` | `#5E7D44` | | | |
+
+Aksen lain: `--color-amber-400` / `--color-amber-500` = `#D49837` (badge Terlaris, promo), `--color-red-500` = `#B3382C`, `--color-red-600` = `#9A2F25` (badge Habis, error).
+
+Latar halaman: `#E8E8E8` (kelas `bg-[#E8E8E8]` di `layouts/app.blade.php`); kartu tetap putih.
 
 ## Catatan Frontend
 
