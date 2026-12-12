@@ -9,6 +9,7 @@ use App\Http\Controllers\Kasir\MenuKasirController;
 use App\Http\Controllers\Kasir\StokController;
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\MenuAdminController;
+use App\Http\Controllers\Admin\PromoAdminController;
 use App\Http\Controllers\Admin\StokAdminController;
 use App\Http\Controllers\Admin\TransaksiAdminController;
 use Illuminate\Support\Facades\Route;
@@ -55,4 +56,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'peran:admin'])->gro
     Route::put('/stok/{bahan}',      [StokAdminController::class, 'update'])->name('stok.update');
 
     Route::get('/transaksi', [TransaksiAdminController::class, 'index'])->name('transaksi');
+
+    Route::get('/promo',                [PromoAdminController::class, 'index'])->name('promo');
+    Route::post('/promo',               [PromoAdminController::class, 'store'])->name('promo.store');
+    Route::put('/promo/{promo}',        [PromoAdminController::class, 'update'])->name('promo.update');
+    Route::post('/promo/{promo}/nonaktifkan', [PromoAdminController::class, 'nonaktifkan'])->name('promo.nonaktifkan');
 });

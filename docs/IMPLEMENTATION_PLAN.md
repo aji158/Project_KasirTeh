@@ -499,3 +499,32 @@ Setiap penyimpangan dari desain referensi wajib dicatat di sini:
 - [x] Simpanan dihapus di `transaksiBaruReset()` dan `kosongkan()`
 - [x] Toast sukses/gagal dengan `aria-live`, auto-hilang 3 detik, tombol tutup
 - [x] Promo ditolak dengan alasan kekurangan bila syarat belum terpenuhi
+
+### Bagian 9 — Admin Kelola Promo
+
+**Cakupan:** `Admin/PromoAdminController`, `admin/promo.blade.php`, tab Menu | Promo, route grup admin, satu test.
+**TIDAK termasuk:** kasir/POS, `TransaksiController`, migrasi lama, bottom nav, hapus promo.
+
+**Langkah:**
+1. Ikuti pola `MenuAdminController` dan `admin/menu.blade.php`: daftar promo + modal tambah/edit. Tidak ada hapus karena promo bisa sudah dipakai transaksi; status nonaktif lewat toggle.
+2. Validasi per jenis dengan pesan Bahasa Indonesia: `persentase` nilai 1–100; `nominal` nilai > 0 dan `min_total_belanja` opsional; `gratis_item` wajib `menu_gratis_id` dan `min_jumlah_item` ≥ 1; `berlaku_hingga` tidak boleh sebelum `berlaku_dari`.
+3. Daftar menampilkan status (Aktif / Nonaktif / Kedaluwarsa) dan syarat ringkas (potongan, minimal belanja, minimal item).
+4. Tab "Menu | Promo" di halaman admin menu dan promo.
+5. Satu test: kasir tidak bisa membuka `/admin/promo` (dialihkan), admin bisa (200).
+6. Kelas semantik (`bg-primary`, `text-bahaya`, `text-ink`), tombol minimal 44px, tanpa hex dan tanpa style inline.
+
+**Kontrak route (grup admin):**
+```
+admin.promo               GET   /admin/promo
+admin.promo.store         POST  /admin/promo
+admin.promo.update        PUT   /admin/promo/{promo}
+admin.promo.nonaktifkan   POST  /admin/promo/{promo}/nonaktifkan   (toggle aktif)
+```
+
+**Checklist:**
+- [x] Halaman `/admin/promo` menampilkan daftar + modal tambah/edit
+- [x] Validasi per jenis dengan pesan Bahasa Indonesia
+- [x] Status Aktif / Nonaktif / Kedaluwarsa + syarat ringkas tampil
+- [x] Toggle aktif/nonaktif tanpa hapus data
+- [x] Test: kasir ditolak, admin 200 (`PromoAdminTest`)
+- [x] Tab Menu | Promo di kedua halaman admin

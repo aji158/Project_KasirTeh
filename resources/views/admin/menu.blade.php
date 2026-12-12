@@ -2,6 +2,13 @@
 @section('judul', 'Kelola Menu · 3 Berkah Esteh')
 @section('konten')
 <div x-data="menuAdmin()" class="p-4 max-w-6xl mx-auto">
+  <div class="flex gap-2 mb-4">
+    <a href="{{ route('admin.menu') }}"
+      class="h-11 px-4 flex items-center rounded-xl bg-primary text-white text-sm font-semibold">Menu</a>
+    <a href="{{ route('admin.promo') }}"
+      class="h-11 px-4 flex items-center rounded-xl bg-white border border-gray-200 text-gray-600 text-sm font-semibold hover:bg-gray-50 transition">Promo</a>
+  </div>
+
   <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
     <h1 class="text-xl font-bold text-gray-800">Kelola Menu</h1>
     <button @click="bukaForm(null)"

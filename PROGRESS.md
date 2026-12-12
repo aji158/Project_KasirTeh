@@ -205,6 +205,22 @@ Catatan: `@json()` dengan arrow function ber-array gagal dikompilasi Blade (Pars
 
 ---
 
+## Tugas 9 — Admin Kelola Promo
+
+| Item | Status |
+|------|--------|
+| `PromoAdminController`: index, store, update, nonaktifkan (toggle) | SELESAI |
+| Route `admin.promo`, `.store`, `.update`, `.nonaktifkan` di grup admin | SELESAI |
+| View `admin/promo.blade.php`: tabel + modal tambah/edit, status Aktif/Nonaktif/Kedaluwarsa, syarat ringkas | SELESAI |
+| Validasi per jenis (persentase 1–100, nominal > 0, gratis_item wajib menu + min item, tanggal) dengan pesan Indonesia | SELESAI |
+| Tab Menu | Promo di `admin/menu.blade.php` dan `admin/promo.blade.php`; tanpa tombol hapus | SELESAI |
+| Test `PromoAdminTest`: kasir dialihkan, admin 200 | SELESAI — 4 test lulus total |
+| `php artisan view:clear` + `npm run build` | SELESAI |
+
+Catatan: `menu.blade.php` yang lama memakai `x-show` pada input hidden `_method`, sehingga `_method=PUT` tetap terkirim saat tambah; form promo memakai `<template x-if>` agar tidak meniru bug itu (halaman menu tidak diubah).
+
+---
+
 ## Tugas Berikutnya (Disarankan)
 
 1. **Promo admin (CRUD)**: Belum ada halaman admin untuk kelola promo. Kasir bisa pakai promo tapi tidak ada UI admin untuk buat/edit/hapus promo.
