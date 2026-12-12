@@ -41,6 +41,8 @@
         @foreach($promo as $p)
         @php
           $kedaluwarsa = $p->berlaku_hingga && $p->berlaku_hingga->lt(now()->startOfDay());
+          $bulanId = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+          $fmtTanggal = fn ($t) => $t ? $t->day.' '.$bulanId[$t->month - 1].' '.$t->year : null;
           $dataForm = [
             'id' => $p->id,
             'nama' => $p->nama,
@@ -80,7 +82,7 @@
             @endif
           </td>
           <td class="px-3 py-3 text-xs text-gray-500 hidden md:table-cell">
-            {{ $p->berlaku_dari?->format('d/m/Y') }} – {{ $p->berlaku_hingga?->format('d/m/Y') }}
+            {{ $fmtTanggal($p->berlaku_dari) }} – {{ $fmtTanggal($p->berlaku_hingga) }}
           </td>
           <td class="px-3 py-3 text-center">
             @if(!$p->aktif)

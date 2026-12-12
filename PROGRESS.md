@@ -221,6 +221,20 @@ Catatan: `menu.blade.php` yang lama memakai `x-show` pada input hidden `_method`
 
 ---
 
+---
+
+## Perbaikan Kecil — Tanggal Promo & `_method` Form Menu
+
+| Item | Status |
+|------|--------|
+| `Promo`: cast `berlaku_dari`/`berlaku_hingga` jadi `date:Y-m-d` agar JSON tidak terkonversi ke UTC | SELESAI |
+| `pos/_script.blade.php`: `syaratPromo()` format tanggal via `fmtTanggal()` (pecah string Y-m-d) | SELESAI |
+| `admin/promo.blade.php`: kolom Periode pakai `$fmtTanggal` lokal (PHP, Y-m-d → "31 Des 2026") | SELESAI |
+| `admin/menu.blade.php`: input hidden `_method=PUT` dipindah ke `<template x-if="form.id">` agar tidak terkirim saat Tambah | SELESAI |
+| `php artisan view:clear` + `php artisan test` | SELESAI — 4 test lulus |
+
+Catatan: bug lama di `menu.blade.php` yang disebut di catatan Tugas 9 (sebelumnya pakai `x-show`) sudah diperbaiki di sesi ini.
+
 ## Tugas Berikutnya (Disarankan)
 
 1. **Promo admin (CRUD)**: Belum ada halaman admin untuk kelola promo. Kasir bisa pakai promo tapi tidak ada UI admin untuk buat/edit/hapus promo.

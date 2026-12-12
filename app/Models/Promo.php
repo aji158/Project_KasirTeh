@@ -21,8 +21,8 @@ class Promo extends Model
         return [
             'nilai' => 'decimal:2',
             'aktif' => 'boolean',
-            'berlaku_dari' => 'date',
-            'berlaku_hingga' => 'date',
+            'berlaku_dari' => 'date:Y-m-d',
+            'berlaku_hingga' => 'date:Y-m-d',
         ];
     }
 

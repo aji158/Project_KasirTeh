@@ -27,6 +27,11 @@ function pos() {
     menuTerkini: @json($menuTerkini),
 
     fmt(n) { return Number(n).toLocaleString('id-ID'); },
+    fmtTanggal(s) {
+      const bulan = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+      const [y, m, d] = s.split('-');
+      return `${parseInt(d)} ${bulan[parseInt(m) - 1]} ${y}`;
+    },
 
     init() {
       this.pulihkanKeranjang();
@@ -158,7 +163,7 @@ function pos() {
 
     syaratPromo(p) {
       let parts = [];
-      if (p.berlaku_hingga) parts.push(`s.d. ${p.berlaku_hingga}`);
+      if (p.berlaku_hingga) parts.push(`s.d. ${this.fmtTanggal(p.berlaku_hingga)}`);
       if (p.min_total_belanja) parts.push(`Min. belanja Rp${this.fmt(p.min_total_belanja)}`);
       if (p.min_jumlah_item) parts.push(`Min. ${p.min_jumlah_item} item`);
       return parts.join(' · ') || 'Semua menu';

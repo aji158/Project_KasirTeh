@@ -82,7 +82,9 @@
       <form :action="form.id ? `/admin/menu/${form.id}` : '{{ route('admin.menu.store') }}'"
             method="POST" enctype="multipart/form-data" class="p-6">
         @csrf
-        <input x-show="form.id" type="hidden" name="_method" value="PUT">
+        <template x-if="form.id">
+          <input type="hidden" name="_method" value="PUT">
+        </template>
         <h3 class="font-bold text-xl mb-5" x-text="form.id ? 'Edit Menu' : 'Tambah Menu'"></h3>
 
         <div class="grid grid-cols-2 gap-3 mb-3">
