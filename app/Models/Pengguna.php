@@ -12,14 +12,17 @@ class Pengguna extends Authenticatable
 
     protected $table = 'pengguna';
 
-    protected $fillable = ['nama', 'username', 'peran', 'password'];
+    protected $fillable = ['nama', 'username', 'peran', 'password', 'aktif'];
 
     protected $hidden = ['password', 'remember_token'];
+
+    protected $attributes = ['aktif' => true];
 
     protected function casts(): array
     {
         return [
             'password' => 'hashed',
+            'aktif'    => 'boolean',
         ];
     }
 

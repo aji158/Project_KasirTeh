@@ -30,6 +30,14 @@ class AuthController extends Controller
             ]);
         }
 
+        if (! Auth::user()->aktif) {
+            Auth::logout();
+
+            throw ValidationException::withMessages([
+                'username' => 'Akun ini dinonaktifkan. Hubungi admin.',
+            ]);
+        }
+
         $request->session()->regenerate();
 
         return $this->redirectSesuaiPeran();

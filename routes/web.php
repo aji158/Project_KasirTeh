@@ -7,6 +7,7 @@ use App\Http\Controllers\Kasir\TransaksiController;
 use App\Http\Controllers\Kasir\RiwayatController;
 use App\Http\Controllers\Kasir\MenuKasirController;
 use App\Http\Controllers\Kasir\StokController;
+use App\Http\Controllers\Admin\KasirAdminController;
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\MenuAdminController;
 use App\Http\Controllers\Admin\PromoAdminController;
@@ -43,8 +44,13 @@ Route::prefix('kasir')->name('kasir.')->middleware(['auth', 'peran:kasir'])->gro
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'peran:admin'])->group(function () {
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
     Route::get('/laporan/export', [LaporanController::class, 'export'])->name('laporan.export');
-    Route::get('/akun',    [AkunController::class, 'tampil'])->name('akun');
+    Route::get('/akun',    [KasirAdminController::class, 'index'])->name('akun');
     Route::post('/akun/password', [AkunController::class, 'gantiPassword'])->name('akun.password');
+
+    Route::post('/akun/kasir',                   [KasirAdminController::class, 'store'])->name('akun.kasir.store');
+    Route::put('/akun/kasir/{pengguna}',         [KasirAdminController::class, 'update'])->name('akun.kasir.update');
+    Route::post('/akun/kasir/{pengguna}/reset',  [KasirAdminController::class, 'reset'])->name('akun.kasir.reset');
+    Route::post('/akun/kasir/{pengguna}/toggle', [KasirAdminController::class, 'toggle'])->name('akun.kasir.toggle');
 
     Route::get('/menu',         [MenuAdminController::class, 'index'])->name('menu');
     Route::post('/menu',        [MenuAdminController::class, 'store'])->name('menu.store');

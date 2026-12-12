@@ -31,6 +31,7 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 | A-02 | Stok Admin                   | SELESAI    | sama K-07 + edit per item + tombol Tambah Bahan |
 | A-03 | Menu & Resep Admin           | SELESAI    | CRUD menu, upload foto, sync komposisi bahan |
 | A-04 | Semua Transaksi              | SELESAI    | seluruh kasir, semua hari, detail panel kanan |
+| A-05 | Akun Kasir                   | SELESAI    | tab Kasir di akun admin: tambah, ubah nama, reset password, aktif/nonaktif |
 
 ---
 
@@ -38,7 +39,7 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 
 | Tabel           | Kolom Penting |
 |-----------------|---------------|
-| `pengguna`      | id, nama, username, peran (enum admin/kasir), password |
+| `pengguna`      | id, nama, username, peran (enum admin/kasir), password, aktif (boolean, default true) |
 | `menu`          | id, nama, kategori (ES TEH/KLETIKAN/SUSU/SNACK), harga, gambar, terlaris, tersedia |
 | `bahan`         | id, nama, jenis (bahan_baku/kemasan), satuan, stok, stok_minimum |
 | `komposisi_menu`| id, menu_id FK, bahan_id FK, jumlah (pivot resep) |
@@ -84,8 +85,12 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 | POST | `/admin/stok` | Tambah bahan |
 | PUT | `/admin/stok/{bahan}` | Edit bahan |
 | GET | `/admin/transaksi` | Semua transaksi |
-| GET | `/admin/akun` | Halaman akun admin |
+| GET | `/admin/akun` | Halaman akun admin (tab Profil saya \| Kasir) |
 | POST | `/admin/akun/password` | Ganti password admin |
+| POST | `/admin/akun/kasir` | Tambah akun kasir |
+| PUT | `/admin/akun/kasir/{pengguna}` | Ubah nama kasir |
+| POST | `/admin/akun/kasir/{pengguna}/reset` | Reset password kasir |
+| POST | `/admin/akun/kasir/{pengguna}/toggle` | Aktifkan/nonaktifkan kasir |
 
 ---
 
@@ -264,8 +269,26 @@ Catatan: rumus diskon dan modal bayar/sukses tidak disentuh.
 
 Catatan: kolom Min. Belanja dan Min. Jumlah Item tetap tampil untuk semua jenis (opsional, kecuali min item wajib untuk gratis_item) — server sudah menerimanya untuk semua jenis.
 
+---
+
+## Bagian 10 — Admin Kelola Akun Kasir
+
+| Item | Status |
+|------|--------|
+| Migrasi baru `pengguna.aktif` boolean default true; akun lama otomatis aktif | SELESAI |
+| `KasirAdminController`: index, store, update (nama), reset password, toggle | SELESAI |
+| Route `admin.akun.kasir.store/update/reset/toggle`; GET `admin.akun` kini ke `KasirAdminController@index` | SELESAI |
+| `admin/akun.blade.php` (baru): tab Profil saya \| Kasir, daftar kasir + modal tambah/ubah/reset | SELESAI |
+| Validasi Indonesia: username unik, password min 8, hanya `peran=kasir` yang dikelola (404 selain itu) | SELESAI |
+| Login akun nonaktif ditolak; sesi berjalan diputus di `PastikanPeran` (logout + invalidate) | SELESAI |
+| `Pengguna`: `aktif` di fillable, cast boolean, default atribut true | SELESAI |
+| Test `KasirAdminTest` (9 test) | SELESAI — 23 test lulus total |
+| `php artisan migrate` (tanpa fresh/rollback) + `php artisan view:clear` | SELESAI |
+
+Catatan: `admin/akun.blade.php` baru dibuat karena view admin sebelumnya memakai view bersama `akun.blade.php` (dipakai kasir juga dan tidak boleh diubah); tab Profil saya menyalin markup profil admin ke view baru.
+
 ## Tugas Berikutnya (Disarankan)
 
 1. **Promo admin (CRUD)**: Belum ada halaman admin untuk kelola promo. Kasir bisa pakai promo tapi tidak ada UI admin untuk buat/edit/hapus promo.
-2. **Halaman manajemen pengguna (admin)**: Tidak ada UI untuk tambah/nonaktifkan akun kasir.
+2. ~~**Halaman manajemen pengguna (admin)**: Tidak ada UI untuk tambah/nonaktifkan akun kasir.~~ **SELESAI** di Bagian 10.
 3. **Filter tanggal di riwayat kasir**: Saat ini hanya tampil hari ini. Bisa ditambahkan filter tanggal.

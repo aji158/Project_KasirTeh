@@ -528,3 +528,36 @@ admin.promo.nonaktifkan   POST  /admin/promo/{promo}/nonaktifkan   (toggle aktif
 - [x] Toggle aktif/nonaktif tanpa hapus data
 - [x] Test: kasir ditolak, admin 200 (`PromoAdminTest`)
 - [x] Tab Menu | Promo di kedua halaman admin
+
+### Bagian 10 — Admin Kelola Akun Kasir
+
+**Cakupan:** migrasi baru (`pengguna.aktif`), `Admin/KasirAdminController`, `admin/akun.blade.php` (tab Profil saya | Kasir), `Pengguna`, `PastikanPeran`, `AuthController`, route grup admin, satu file test.
+**TIDAK termasuk:** `AkunController` (dipakai bersama kasir), view `akun.blade.php` bersama, `Kasir/*`, bottom nav, hapus akun.
+
+**Langkah:**
+1. Migrasi baru menambah `pengguna.aktif` boolean default `true`; akun lama otomatis aktif. Tanpa mengubah migrasi lama.
+2. `admin/akun` dirender `KasirAdminController@index` dengan dua tab Alpine: Profil saya dan Kasir. Tab Kasir: daftar kasir (nama, username, status Aktif/Nonaktif), tombol Tambah, Ubah nama, Reset password, Aktifkan/Nonaktifkan.
+3. Tambah kasir: nama wajib, username unik, password awal minimal 8 karakter. Password di-hash lewat `Hash::make`, sama seperti `AkunController::gantiPassword`; tidak pernah ditampilkan.
+4. Reset password: admin mengisi password baru (minimal 8), disimpan ter-hash.
+5. Nonaktif: login ditolak dengan pesan "Akun ini dinonaktifkan. Hubungi admin."; sesi yang sedang berjalan diputus di `PastikanPeran` (logout + invalidate) pada permintaan berikutnya.
+6. Hanya `peran = kasir` yang dikelola; id admin lain menghasilkan 404 sehingga admin tidak bisa menonaktifkan dirinya sendiri. Tidak ada hapus.
+7. Kolom tambah (username, password awal) dibungkus `<template x-if="!form.id">` agar tidak ikut DOM saat mode ubah.
+8. Kelas semantik (`bg-primary`, `text-bahaya`), tombol minimal 44px, tanpa hex dan tanpa style inline.
+
+**Kontrak route (grup admin):**
+```
+admin.akun                  GET   /admin/akun                        (view admin/akun)
+admin.akun.kasir.store      POST  /admin/akun/kasir
+admin.akun.kasir.update     PUT   /admin/akun/kasir/{pengguna}       (ubah nama)
+admin.akun.kasir.reset      POST  /admin/akun/kasir/{pengguna}/reset
+admin.akun.kasir.toggle     POST  /admin/akun/kasir/{pengguna}/toggle
+```
+
+**Checklist:**
+- [x] Migrasi `pengguna.aktif` default true, akun lama aktif
+- [x] Tab Profil saya | Kasir di `admin/akun.blade.php`
+- [x] Daftar kasir + tambah + ubah nama + reset password + toggle aktif
+- [x] Username unik, password awal minimal 8 karakter, tersimpan ter-hash
+- [x] Login akun nonaktif ditolak, sesi aktifnya diputus di `PastikanPeran`
+- [x] Admin tidak bisa menonaktifkan akunnya sendiri; hanya peran kasir yang dikelola
+- [x] Test `KasirAdminTest`: akses kasir ditolak, login nonaktif gagal, sesi diputus, CRUD admin, validasi Indonesia
