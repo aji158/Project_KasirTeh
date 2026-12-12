@@ -47,10 +47,14 @@ class PromoAdminController extends Controller
             'min_total_belanja' => 'nullable|numeric|min:0',
             'min_jumlah_item'   => 'nullable|integer|min:1',
             'menu_gratis_id'    => 'nullable|exists:menu,id',
-            'berlaku_dari'      => 'required|date',
-            'berlaku_hingga'    => 'required|date|after_or_equal:berlaku_dari',
+            'berlaku_dari'      => 'nullable|date',
+            'berlaku_hingga'    => 'nullable|date',
             'aktif'             => 'boolean',
         ];
+
+        if ($request->filled('berlaku_dari') && $request->filled('berlaku_hingga')) {
+            $rules['berlaku_hingga'] = 'nullable|date|after_or_equal:berlaku_dari';
+        }
 
         $jenis = $request->input('jenis');
         if ($jenis === 'persentase') {
@@ -89,6 +93,8 @@ class PromoAdminController extends Controller
         $data['aktif']            = $request->boolean('aktif');
         $data['min_total_belanja'] = $data['min_total_belanja'] ?? null;
         $data['min_jumlah_item']   = $data['min_jumlah_item'] ?? null;
+        $data['berlaku_dari']      = $data['berlaku_dari'] ?? null;
+        $data['berlaku_hingga']    = $data['berlaku_hingga'] ?? null;
 
         if ($jenis === 'gratis_item') {
             $data['nilai'] = 0;

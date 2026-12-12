@@ -11,8 +11,9 @@
         <p class="text-sm text-gray-400 text-center py-4">Memuat promo...</p>
       </template>
       <template x-for="p in promoList" :key="p.id">
-        <label :class="promoTemp?.id===p.id ? 'border-green-500 bg-green-50' : 'border-gray-200'"
-          class="flex items-center justify-between border rounded-xl px-4 py-3 cursor-pointer hover:border-green-400 transition">
+        <button type="button" role="radio" :aria-checked="promoTemp?.id===p.id" @click="promoTemp = p"
+          :class="promoTemp?.id===p.id ? 'border-green-500 bg-green-50' : 'border-gray-200'"
+          class="w-full flex items-center justify-between border rounded-xl px-4 py-3 min-h-[44px] cursor-pointer hover:border-green-400 transition text-left">
           <div>
             <p class="font-semibold text-sm" x-text="p.nama"></p>
             <p class="text-xs text-gray-400" x-text="syaratPromo(p)"></p>
@@ -23,8 +24,7 @@
               <div class="w-2.5 h-2.5 rounded-full bg-white"></div>
             </template>
           </div>
-          <input type="radio" class="hidden" :value="p.id" @change="promoTemp=p">
-        </label>
+        </button>
       </template>
       <template x-if="!loadingPromo && promoList.length===0">
         <p class="text-sm text-gray-400 text-center py-4">Tidak ada promo aktif.</p>

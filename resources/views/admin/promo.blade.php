@@ -82,7 +82,11 @@
             @endif
           </td>
           <td class="px-3 py-3 text-xs text-gray-500 hidden md:table-cell">
-            {{ $fmtTanggal($p->berlaku_dari) }} – {{ $fmtTanggal($p->berlaku_hingga) }}
+            @if(!$p->berlaku_dari && !$p->berlaku_hingga)
+              Tanpa batas waktu
+            @else
+              {{ $fmtTanggal($p->berlaku_dari) ?? 'Sejak awal' }} – {{ $fmtTanggal($p->berlaku_hingga) ?? 'tanpa batas' }}
+            @endif
           </td>
           <td class="px-3 py-3 text-center">
             @if(!$p->aktif)
@@ -173,13 +177,13 @@
               class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Berlaku Dari</label>
-            <input type="date" name="berlaku_dari" x-model="form.berlaku_dari" required
+            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Berlaku Dari (opsional)</label>
+            <input type="date" name="berlaku_dari" x-model="form.berlaku_dari"
               class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Berlaku Hingga</label>
-            <input type="date" name="berlaku_hingga" x-model="form.berlaku_hingga" required
+            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Berlaku Hingga (opsional)</label>
+            <input type="date" name="berlaku_hingga" x-model="form.berlaku_hingga"
               class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
           </div>
         </div>

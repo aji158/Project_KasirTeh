@@ -235,6 +235,22 @@ Catatan: `menu.blade.php` yang lama memakai `x-show` pada input hidden `_method`
 
 Catatan: bug lama di `menu.blade.php` yang disebut di catatan Tugas 9 (sebelumnya pakai `x-show`) sudah diperbaiki di sesi ini.
 
+---
+
+## Perbaikan Kecil — Bug Radio Promo & Tanggal Promo Opsional
+
+| Item | Status |
+|------|--------|
+| Bug dikonfirmasi: `<input type="radio" class="hidden">` tanpa `name`, klik ulang radio yang sudah tercentang tidak memicu `@change` | VERIFIKASI |
+| `_modal_promo.blade.php`: radio diganti `<button type="button" role="radio" aria-checked @click="promoTemp=p">`, tinggi min 44px, bisa fokus/klik keyboard | SELESAI |
+| `PromoAdminController`: `berlaku_dari`/`berlaku_hingga` jadi `nullable`; `after_or_equal` hanya diterapkan bila keduanya terisi | SELESAI |
+| Kolom `promo.berlaku_dari`/`berlaku_hingga` sudah nullable di DB — tidak perlu migrasi baru | DICEK |
+| `admin/promo.blade.php`: label "(opsional)", kolom Periode tampil "Tanpa batas waktu"; badge Kedaluwarsa tetap hanya bila `berlaku_hingga` terisi dan lewat (logika lama sudah benar) | SELESAI |
+| `PosController::promos` dan validasi promo di `TransaksiController` sudah menangani null sebagai tanpa batas — tidak diubah | DICEK |
+| Test baru `PromoTanpaTanggalTest`: promo tanpa tanggal muncul di `/kasir/promos`; transaksi dengan promo tanpa tanggal diterima | SELESAI — 6 test lulus total |
+
+Catatan: rumus diskon dan modal bayar/sukses tidak disentuh.
+
 ## Tugas Berikutnya (Disarankan)
 
 1. **Promo admin (CRUD)**: Belum ada halaman admin untuk kelola promo. Kasir bisa pakai promo tapi tidak ada UI admin untuk buat/edit/hapus promo.
