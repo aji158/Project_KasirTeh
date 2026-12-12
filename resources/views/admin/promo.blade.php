@@ -148,23 +148,27 @@
               <option value="gratis_item">Gratis item</option>
             </select>
           </div>
-          <div x-show="form.jenis !== 'gratis_item'">
-            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1"
-              x-text="form.jenis === 'persentase' ? 'Nilai (%)' : 'Nilai (Rp)'"></label>
-            <input type="number" name="nilai" x-model="form.nilai" min="1" :max="form.jenis === 'persentase' ? 100 : null"
-              :required="form.jenis !== 'gratis_item'"
-              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
-          </div>
-          <div x-show="form.jenis === 'gratis_item'" class="col-span-2">
-            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Menu Gratis</label>
-            <select name="menu_gratis_id" x-model="form.menu_gratis_id" :required="form.jenis === 'gratis_item'"
-              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
-              <option value="">— Pilih menu —</option>
-              @foreach($menu as $m)
-              <option value="{{ $m->id }}">{{ $m->nama }}</option>
-              @endforeach
-            </select>
-          </div>
+          <template x-if="form.jenis !== 'gratis_item'">
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 uppercase mb-1"
+                x-text="form.jenis === 'persentase' ? 'Nilai (%)' : 'Nilai (Rp)'"></label>
+              <input type="number" name="nilai" x-model="form.nilai" min="1" :max="form.jenis === 'persentase' ? 100 : null"
+                required
+                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+            </div>
+          </template>
+          <template x-if="form.jenis === 'gratis_item'">
+            <div class="col-span-2">
+              <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Menu Gratis</label>
+              <select name="menu_gratis_id" x-model="form.menu_gratis_id" required
+                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                <option value="">— Pilih menu —</option>
+                @foreach($menu as $m)
+                <option value="{{ $m->id }}">{{ $m->nama }}</option>
+                @endforeach
+              </select>
+            </div>
+          </template>
           <div>
             <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Min. Belanja (Rp)</label>
             <input type="number" name="min_total_belanja" x-model="form.min_total_belanja" min="0"

@@ -251,6 +251,19 @@ Catatan: bug lama di `menu.blade.php` yang disebut di catatan Tugas 9 (sebelumny
 
 Catatan: rumus diskon dan modal bayar/sukses tidak disentuh.
 
+---
+
+## Perbaikan — Form Promo `gratis_item` Tidak Bisa Disimpan
+
+| Item | Status |
+|------|--------|
+| Bug: input `nilai` hanya `x-show` (tetap di DOM) dengan `min="1"`; saat edit promo gratis_item nilainya `0` → `rangeUnderflow` pada kontrol tersembunyi → browser memblokir submit tanpa pesan | SELESAI |
+| `admin/promo.blade.php`: kolom Nilai dan Menu Gratis dibungkus `<template x-if>` sesuai `form.jenis`, jadi node tidak dirender/divalidasi/dikirim saat tidak relevan | SELESAI |
+| Test baru `PromoJenisTest`: store & update persentase/nominal/gratis_item berhasil; persentase >100, nominal 0, gratis_item tanpa menu/min item ditolak dengan pesan Indonesia | SELESAI — 14 test lulus |
+| `php artisan view:clear` + `php artisan test` | SELESAI |
+
+Catatan: kolom Min. Belanja dan Min. Jumlah Item tetap tampil untuk semua jenis (opsional, kecuali min item wajib untuk gratis_item) — server sudah menerimanya untuk semua jenis.
+
 ## Tugas Berikutnya (Disarankan)
 
 1. **Promo admin (CRUD)**: Belum ada halaman admin untuk kelola promo. Kasir bisa pakai promo tapi tidak ada UI admin untuk buat/edit/hapus promo.
