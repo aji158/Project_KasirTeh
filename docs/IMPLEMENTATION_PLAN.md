@@ -585,3 +585,31 @@ admin.akun.kasir.toggle     POST  /admin/akun/kasir/{pengguna}/toggle
 - [x] Label sumbu tidak meluber di 390px
 - [x] Persentase metode bayar berjumlah tepat 100% + jumlah transaksi
 - [x] Test `LaporanGrafikTest`: omzet per hari, filter per jam/30 hari, hari kosong 0, persentase 100
+
+### Bagian 12 — Laporan 2: Tampilan dan Ringkasan
+
+**Cakupan:** `Admin/LaporanController`, `admin/laporan.blade.php`, satu file test.
+**TIDAK termasuk:** skema database, konversi data lama, `Kasir/*`, library/CDN baru.
+
+**Langkah:**
+1. Perbandingan periode sebelumnya dengan panjang sama: `harian` vs kemarin, `mingguan` vs 7 hari sebelumnya, `bulanan` vs 30 hari sebelumnya. Bila periode sebelumnya 0, tampilkan "baru" tanpa pembagian nol.
+2. Kartu Omzet berlatar `bg-primary` dengan badge `bg-aksen text-ink`; tiga kartu lain memakai badge kecil (`naik` hijau, `turun` merah, `baru`/`tetap` abu).
+3. Grafik omzet: tiga label sumbu (0, tengah, maks), gridline tipis, batang tertinggi `bg-primary` + badge nilai, batang lain `bg-green-200`, hari kosong garis tipis, keterangan "Hari tertinggi: ..." (atau "Jam tertinggi" untuk filter harian).
+4. Metode bayar berbentuk donut SVG dengan jumlah transaksi di tengah + legenda; persentase tetap largest remainder (tepat 100%).
+5. Menu terlaris menjadi batang horizontal top 5 (nama, batang, pcs), bukan tabel.
+6. Jam ramai: batang per jam pada rentang jam yang ada data, memakai jam lokal Asia/Jakarta, jam tersibuk disorot + keterangan "Tersibuk HH.00 sampai HH.00".
+7. Kartu "Stok menipis": `stok <= stok_minimum`, maksimal 5, tautan ke `admin.stok`; kosong tampil "Semua stok aman".
+8. Satu kalimat ringkasan otomatis (arah omzet, hari/jam tersibuk, menu terlaris); tanpa transaksi menampilkan kalimat netral tanpa tebakan.
+9. Tata letak: 4 kartu sejajar (tumpuk 2 kolom di mobile), grafik + donut satu baris di `lg`, kartu bawah 2 kolom; tinggi kartu sejajar; tanpa hex; style inline hanya untuk lebar/tinggi batang yang dinamis.
+
+**Checklist:**
+- [x] Selisih periode sebelumnya (panjang sama), "baru" saat pembanding 0
+- [x] Kartu Omzet `bg-primary` + badge `bg-aksen`; tiga kartu lain badge naik/turun
+- [x] Grafik: 3 label sumbu, gridline, batang tertinggi primary + nilai, hari kosong garis tipis, keterangan tertinggi
+- [x] Donut metode bayar + jumlah transaksi di tengah + legenda, total persen 100%
+- [x] Menu terlaris batang horizontal top 5
+- [x] Jam ramai + jam tersibuk disorot + keterangan rentang jam
+- [x] Kartu stok menipis + tautan `admin.stok` + empty state
+- [x] Ringkasan otomatis aman saat data kosong
+- [x] Tata letak responsif, tanpa hex, style inline hanya nilai dinamis
+- [x] Test `LaporanRingkasanTest`: selisih, pembanding 0, jam tersibuk, stok menipis, ringkasan tanpa transaksi

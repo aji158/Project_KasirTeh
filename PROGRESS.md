@@ -305,6 +305,25 @@ Catatan: `admin/akun.blade.php` baru dibuat karena view admin sebelumnya memakai
 
 Catatan: data lama tidak diubah; tanggal dikelompokkan di PHP dari `created_at`, jadi data UTC lama hanya bergeser hari, tidak hilang dari grafik.
 
+---
+
+## Bagian 12 — Laporan 2: Tampilan dan Ringkasan
+
+| Item | Status |
+|------|--------|
+| Selisih vs periode sebelumnya (kemarin / 7 hari / 30 hari sebelumnya); pembanding 0 → "baru" tanpa bagi nol | SELESAI |
+| Kartu Omzet `bg-primary` + badge `bg-aksen text-ink`; Transaksi/Item/Rata-rata badge naik (hijau) / turun (merah) / baru (abu) | SELESAI |
+| Grafik: 3 label sumbu, gridline, batang tertinggi primary + badge nilai, lainnya `bg-green-200`, hari kosong garis tipis, keterangan tertinggi | SELESAI |
+| Donut SVG metode bayar + jumlah transaksi di tengah + legenda; persentase largest remainder | SELESAI |
+| Menu terlaris batang horizontal top 5 (bukan tabel) | SELESAI |
+| Jam ramai + jam tersibuk disorot + keterangan rentang jam | SELESAI |
+| Kartu stok menipis (`stok <= stok_minimum`, maks 5, tautan `admin.stok`, empty state) | SELESAI |
+| Ringkasan otomatis satu kalimat; aman saat tidak ada transaksi | SELESAI |
+| Test `LaporanRingkasanTest` (5 test) | SELESAI — 32 test lulus total |
+| `npm run build` (kelas `stroke-primary`/`stroke-aksen`/`stroke-gray-100`) + `view:clear` | SELESAI |
+
+Catatan: kartu "Pemakaian promo" pada referensi desain tidak dibuat karena tidak diminta di tugas. Style inline hanya dipakai untuk tinggi/lebar batang yang nilainya dinamis.
+
 ## Tugas Berikutnya (Disarankan)
 
 1. **Promo admin (CRUD)**: Belum ada halaman admin untuk kelola promo. Kasir bisa pakai promo tapi tidak ada UI admin untuk buat/edit/hapus promo.
