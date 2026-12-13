@@ -19,9 +19,9 @@ class LaporanGrafikTest extends TestCase
     private function pengguna(string $peran): Pengguna
     {
         return Pengguna::create([
-            'nama'     => ucfirst($peran),
+            'nama' => ucfirst($peran),
             'username' => $peran.'.uji',
-            'peran'    => $peran,
+            'peran' => $peran,
             'password' => Hash::make('rahasia123'),
         ]);
     }
@@ -31,15 +31,15 @@ class LaporanGrafikTest extends TestCase
         $this->kasir ??= $this->pengguna('kasir');
 
         $transaksi = Transaksi::create([
-            'nomor_invoice'     => 'INV-'.uniqid(),
-            'pengguna_id'       => $this->kasir->id,
-            'subtotal'          => $total,
-            'total_diskon'      => 0,
-            'total_bayar'       => $total,
+            'nomor_invoice' => 'INV-'.uniqid(),
+            'pengguna_id' => $this->kasir->id,
+            'subtotal' => $total,
+            'total_diskon' => 0,
+            'total_bayar' => $total,
             'metode_pembayaran' => $metode,
-            'jumlah_dibayar'    => $total,
-            'kembalian'         => 0,
-            'status'            => 'lunas',
+            'jumlah_dibayar' => $total,
+            'kembalian' => 0,
+            'status' => 'lunas',
         ]);
 
         $transaksi->forceFill(['created_at' => $waktu])->save();
@@ -119,5 +119,27 @@ class LaporanGrafikTest extends TestCase
                 && $persen['tunai'] === 33
                 && $persen['qris'] === 67)
             ->assertViewHas('metode_jumlah', fn ($jumlah) => $jumlah['tunai'] === 1 && $jumlah['qris'] === 1);
+    }
+
+    public function test_tooltip_chart_benar_untuk_hari_dengan_dan_tanpa_transaksi(): void
+    {
+        $this->travelTo(Carbon::today()->setTime(23, 0));
+        $hariIni = Carbon::today();
+
+        $this->buatTransaksi($hariIni->copy()->subDays(2)->setTime(9, 0), 10000);
+        $this->buatTransaksi($hariIni->copy()->subDays(2)->setTime(10, 0), 10000);
+
+        $this->actingAs($this->pengguna('admin'))
+            ->get('/admin/laporan?period=mingguan')
+            ->assertOk()
+            ->assertViewHas('chart', function ($chart) {
+                $terisi = $chart[4];
+                $kosong = $chart[0];
+
+                return str_contains($terisi['tooltip'], 'Rp20.000')
+                    && str_contains($terisi['tooltip'], '2 trx')
+                    && str_contains($terisi['tooltip'], 'rata Rp10.000')
+                    && str_contains($kosong['tooltip'], 'Tidak ada transaksi');
+            });
     }
 }

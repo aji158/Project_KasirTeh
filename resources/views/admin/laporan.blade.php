@@ -16,6 +16,54 @@
   $donutQris = round(($metode_persen['qris'] ?? 0) / 100 * $donutC, 2);
 @endphp
 
+<script>
+  // Data tooltip masih dikirim controller sebagai satu string "judul · a · b · c";
+  // dipecah di sini supaya controller tidak perlu diubah untuk bug tampilan ini.
+  function uraikanTip(teks) {
+    const bagian = teks.split(' · ');
+    const baris = bagian.slice(1).map((b) => {
+      if (b.startsWith('rata Rp')) return ['Rata-rata', b.slice(5)];
+      if (b.startsWith('Rp')) return ['Omzet', b];
+      if (b.endsWith(' trx')) return ['Transaksi', b.slice(0, -4)];
+      if (b.endsWith(' pcs')) return ['Pcs', b.slice(0, -4)];
+      if (b.includes('dari total item')) return ['Porsi', b.split(' ')[0]];
+      if (b.endsWith('%')) return ['Persen', b];
+      return ['', b];
+    });
+    return { judul: bagian[0], baris };
+  }
+
+  function tooltipKartu() {
+    return {
+      terbuka: false,
+      judul: '',
+      baris: [],
+      gaya: '',
+      tampilkan(e) {
+        const el = e.currentTarget;
+        const uraian = uraikanTip(el.dataset.tip);
+        this.judul = uraian.judul;
+        this.baris = uraian.baris;
+        this.terbuka = true;
+        this.$nextTick(() => this.posisikan(el));
+      },
+      sembunyikan() { this.terbuka = false; },
+      posisikan(el) {
+        const tip = this.$refs.tip;
+        const r = el.getBoundingClientRect();
+        const w = tip.offsetWidth;
+        const h = tip.offsetHeight;
+        let kiri = r.left + r.width / 2 - w / 2;
+        kiri = Math.max(8, Math.min(kiri, window.innerWidth - w - 8));
+        let atas = r.top - h - 8;
+        if (atas < 8) atas = r.bottom + 8;
+        atas = Math.min(atas, window.innerHeight - h - 8);
+        this.gaya = 'left:' + Math.round(kiri) + 'px; top:' + Math.round(atas) + 'px;';
+      },
+    };
+  }
+</script>
+
 <div class="p-4 max-w-6xl mx-auto">
   <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
     <h1 class="text-xl font-bold text-gray-800">Laporan</h1>
@@ -61,7 +109,7 @@
 
   <div class="grid lg:grid-cols-3 gap-4 mb-4 items-stretch">
     {{-- Grafik omzet --}}
-    <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm p-5 h-full flex flex-col">
+    <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm p-5 h-full flex flex-col relative" x-data="tooltipKartu()" @keydown.escape.window="sembunyikan()" @click.outside="sembunyikan()" @scroll.window.capture="sembunyikan()" @resize.window="sembunyikan()">
       <div class="flex items-center justify-between gap-2 mb-4">
         <h2 class="font-semibold text-gray-700 text-sm">{{ $judul_chart }}</h2>
         @if($chart_idx_max !== null)
@@ -89,8 +137,11 @@
                 $warna = $i === $chart_idx_max ? 'bg-primary' : ($c['total'] > 0 ? 'bg-green-200' : 'bg-gray-200');
               @endphp
               <div class="flex-1 h-full flex items-end">
-                <div class="w-full rounded-t-md {{ $warna }}" style="height: {{ $tinggi }}%"
-                  title="{{ $c['label'] }}: Rp{{ number_format($c['total'], 0, ',', '.') }}"></div>
+                <div class="w-full rounded-t-md {{ $warna }} hover:brightness-90 cursor-pointer transition" style="height: {{ $tinggi }}%"
+                  tabindex="0" data-tip="{{ $c['tooltip'] }}" aria-label="{{ $c['tooltip'] }}"
+                  @mouseenter="tampilkan($event)" @mouseleave="sembunyikan()"
+                  @focus="tampilkan($event)" @blur="sembunyikan()"
+                  @click="tampilkan($event)"></div>
               </div>
               @endforeach
             </div>
@@ -106,10 +157,21 @@
       </div>
 
       <p class="text-xs text-gray-500 mt-3">{{ $chart_catatan }}</p>
+
+      <div x-ref="tip" x-show="terbuka" x-cloak :style="gaya"
+        class="fixed z-50 w-max max-w-56 bg-ink text-white text-xs rounded-lg px-3 py-2 shadow-lg pointer-events-none">
+        <p class="font-semibold" x-text="judul"></p>
+        <template x-for="(b, i) in baris" :key="i">
+          <div class="flex gap-4 tabular-nums" :class="b[0] ? 'justify-between' : 'justify-end text-gray-300'">
+            <span class="text-gray-300" x-show="b[0]" x-text="b[0]"></span>
+            <span class="font-medium" x-text="b[1]"></span>
+          </div>
+        </template>
+      </div>
     </div>
 
     {{-- Metode bayar --}}
-    <div class="bg-white rounded-2xl shadow-sm p-5 h-full flex flex-col">
+    <div class="bg-white rounded-2xl shadow-sm p-5 h-full flex flex-col relative" x-data="tooltipKartu()" @keydown.escape.window="sembunyikan()" @click.outside="sembunyikan()" @scroll.window.capture="sembunyikan()" @resize.window="sembunyikan()">
       <h2 class="font-semibold text-gray-700 mb-4 text-sm">Metode bayar</h2>
       <div class="flex items-center gap-4 flex-wrap">
         <div class="relative w-32 h-32 shrink-0">
@@ -117,15 +179,19 @@
             <circle cx="50" cy="50" r="40" fill="none" stroke-width="16" class="stroke-gray-100"/>
             @if($donutTunai > 0)
             <circle cx="50" cy="50" r="40" fill="none" stroke-width="16"
-              stroke-dasharray="{{ $donutTunai }} {{ $donutC }}" transform="rotate(-90 50 50)" class="stroke-primary"/>
+              stroke-dasharray="{{ $donutTunai }} {{ $donutC }}" transform="rotate(-90 50 50)" class="stroke-primary hover:brightness-90 cursor-pointer transition"
+              tabindex="0" data-tip="{{ $metode_tooltip['tunai'] }}" aria-label="{{ $metode_tooltip['tunai'] }}"
+              @mouseenter="tampilkan($event)" @mouseleave="sembunyikan()" @focus="tampilkan($event)" @blur="sembunyikan()" @click="tampilkan($event)"/>
             @endif
             @if($donutQris > 0)
             <circle cx="50" cy="50" r="40" fill="none" stroke-width="16"
               stroke-dasharray="{{ $donutQris }} {{ $donutC }}" stroke-dashoffset="{{ -$donutTunai }}"
-              transform="rotate(-90 50 50)" class="stroke-aksen"/>
+              transform="rotate(-90 50 50)" class="stroke-aksen hover:brightness-90 cursor-pointer transition"
+              tabindex="0" data-tip="{{ $metode_tooltip['qris'] }}" aria-label="{{ $metode_tooltip['qris'] }}"
+              @mouseenter="tampilkan($event)" @mouseleave="sembunyikan()" @focus="tampilkan($event)" @blur="sembunyikan()" @click="tampilkan($event)"/>
             @endif
           </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center">
+          <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
             <span class="text-2xl font-bold text-gray-800">{{ $kpi['jumlah'] }}</span>
             <span class="text-xs text-gray-400">trx</span>
           </div>
@@ -141,12 +207,23 @@
           </div>
         </div>
       </div>
+
+      <div x-ref="tip" x-show="terbuka" x-cloak :style="gaya"
+        class="fixed z-50 w-max max-w-56 bg-ink text-white text-xs rounded-lg px-3 py-2 shadow-lg pointer-events-none">
+        <p class="font-semibold" x-text="judul"></p>
+        <template x-for="(b, i) in baris" :key="i">
+          <div class="flex gap-4 tabular-nums" :class="b[0] ? 'justify-between' : 'justify-end text-gray-300'">
+            <span class="text-gray-300" x-show="b[0]" x-text="b[0]"></span>
+            <span class="font-medium" x-text="b[1]"></span>
+          </div>
+        </template>
+      </div>
     </div>
   </div>
 
-  <div class="grid lg:grid-cols-2 gap-4 items-stretch">
+  <div class="grid lg:grid-cols-2 gap-4 items-stretch mb-4">
     {{-- Jam ramai --}}
-    <div class="bg-white rounded-2xl shadow-sm p-5 h-full flex flex-col">
+    <div class="bg-white rounded-2xl shadow-sm p-5 h-full flex flex-col relative" x-data="tooltipKartu()" @keydown.escape.window="sembunyikan()" @click.outside="sembunyikan()" @scroll.window.capture="sembunyikan()" @resize.window="sembunyikan()">
       <h2 class="font-semibold text-gray-700 mb-4 text-sm">Jam ramai</h2>
       @if($jam->isEmpty())
         <p class="text-sm text-gray-400 py-6">Belum ada data transaksi.</p>
@@ -154,9 +231,12 @@
         <div class="flex items-end gap-1 h-24">
           @foreach($jam as $j)
           <div class="flex-1 h-full flex items-end">
-            <div class="w-full rounded-t-md {{ $j['label'] === sprintf('%02d', $jam_tersibuk) ? 'bg-primary' : 'bg-green-200' }}"
+            <div class="w-full rounded-t-md {{ $j['label'] === sprintf('%02d', $jam_tersibuk) ? 'bg-primary' : 'bg-green-200' }} hover:brightness-90 cursor-pointer transition"
               style="height: {{ max(2, round($j['jumlah'] / max(1, $jam_max) * 100)) }}%"
-              title="{{ $j['label'] }}.00: {{ $j['jumlah'] }} trx"></div>
+              tabindex="0" data-tip="{{ $j['tooltip'] }}" aria-label="{{ $j['tooltip'] }}"
+              @mouseenter="tampilkan($event)" @mouseleave="sembunyikan()"
+              @focus="tampilkan($event)" @blur="sembunyikan()"
+              @click="tampilkan($event)"></div>
           </div>
           @endforeach
         </div>
@@ -171,17 +251,32 @@
         </span>
         @endif
       @endif
+
+      <div x-ref="tip" x-show="terbuka" x-cloak :style="gaya"
+        class="fixed z-50 w-max max-w-56 bg-ink text-white text-xs rounded-lg px-3 py-2 shadow-lg pointer-events-none">
+        <p class="font-semibold" x-text="judul"></p>
+        <template x-for="(b, i) in baris" :key="i">
+          <div class="flex gap-4 tabular-nums" :class="b[0] ? 'justify-between' : 'justify-end text-gray-300'">
+            <span class="text-gray-300" x-show="b[0]" x-text="b[0]"></span>
+            <span class="font-medium" x-text="b[1]"></span>
+          </div>
+        </template>
+      </div>
     </div>
 
     {{-- Menu terlaris --}}
-    <div class="bg-white rounded-2xl shadow-sm p-5 h-full flex flex-col">
+    <div class="bg-white rounded-2xl shadow-sm p-5 h-full flex flex-col relative" x-data="tooltipKartu()" @keydown.escape.window="sembunyikan()" @click.outside="sembunyikan()" @scroll.window.capture="sembunyikan()" @resize.window="sembunyikan()">
       <h2 class="font-semibold text-gray-700 mb-4 text-sm">Menu terlaris</h2>
       @if($terlaris->isEmpty())
         <p class="text-sm text-gray-400 py-6">Belum ada data transaksi.</p>
       @else
         <div class="space-y-3">
           @foreach($terlaris as $t)
-          <div class="flex items-center gap-3 text-sm">
+          <div class="flex items-center gap-3 text-sm hover:brightness-95 cursor-pointer transition rounded-md"
+            tabindex="0" data-tip="{{ $t->tooltip }}" aria-label="{{ $t->tooltip }}"
+            @mouseenter="tampilkan($event)" @mouseleave="sembunyikan()"
+            @focus="tampilkan($event)" @blur="sembunyikan()"
+            @click="tampilkan($event)">
             <span class="w-28 shrink-0 truncate text-gray-700">{{ $t->nama_menu }}</span>
             <div class="flex-1 h-2.5 bg-primary-soft rounded-full overflow-hidden">
               <div class="h-full bg-primary rounded-full" style="width: {{ round($t->total_qty / max(1, $terlaris_max) * 100) }}%"></div>
@@ -191,6 +286,17 @@
           @endforeach
         </div>
       @endif
+
+      <div x-ref="tip" x-show="terbuka" x-cloak :style="gaya"
+        class="fixed z-50 w-max max-w-56 bg-ink text-white text-xs rounded-lg px-3 py-2 shadow-lg pointer-events-none">
+        <p class="font-semibold" x-text="judul"></p>
+        <template x-for="(b, i) in baris" :key="i">
+          <div class="flex gap-4 tabular-nums" :class="b[0] ? 'justify-between' : 'justify-end text-gray-300'">
+            <span class="text-gray-300" x-show="b[0]" x-text="b[0]"></span>
+            <span class="font-medium" x-text="b[1]"></span>
+          </div>
+        </template>
+      </div>
     </div>
 
     {{-- Stok menipis --}}
@@ -210,6 +316,16 @@
         <p class="text-sm text-gray-400 py-4">Semua stok aman.</p>
       @endforelse
     </div>
+  </div>
+
+  {{-- Pemakaian promo --}}
+  <div class="bg-white rounded-2xl shadow-sm p-5 flex items-center justify-between gap-4 flex-wrap">
+    <h2 class="font-semibold text-gray-700 text-sm">Pemakaian promo</h2>
+    <p class="text-sm text-gray-600">
+      <span class="font-semibold text-gray-800">{{ $promo_jumlah }}</span> dari
+      <span class="font-semibold text-gray-800">{{ $kpi['jumlah'] }}</span> transaksi memakai promo,
+      total potongan <span class="font-semibold text-gray-800">Rp{{ number_format($promo_diskon, 0, ',', '.') }}</span>
+    </p>
   </div>
 </div>
 @endsection

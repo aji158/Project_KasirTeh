@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Bahan;
 use App\Models\Pengguna;
+use App\Models\Promo;
 use App\Models\Transaksi;
 use Carbon\CarbonInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -20,27 +21,28 @@ class LaporanRingkasanTest extends TestCase
     private function pengguna(string $peran): Pengguna
     {
         return Pengguna::create([
-            'nama'     => ucfirst($peran),
+            'nama' => ucfirst($peran),
             'username' => $peran.'.uji',
-            'peran'    => $peran,
+            'peran' => $peran,
             'password' => Hash::make('rahasia123'),
         ]);
     }
 
-    private function buatTransaksi(CarbonInterface $waktu, int $total, string $metode = 'tunai'): void
+    private function buatTransaksi(CarbonInterface $waktu, int $total, string $metode = 'tunai', ?int $promoId = null, int $diskon = 0): void
     {
         $this->kasir ??= $this->pengguna('kasir');
 
         $transaksi = Transaksi::create([
-            'nomor_invoice'     => 'INV-'.uniqid(),
-            'pengguna_id'       => $this->kasir->id,
-            'subtotal'          => $total,
-            'total_diskon'      => 0,
-            'total_bayar'       => $total,
+            'nomor_invoice' => 'INV-'.uniqid(),
+            'pengguna_id' => $this->kasir->id,
+            'promo_id' => $promoId,
+            'subtotal' => $total + $diskon,
+            'total_diskon' => $diskon,
+            'total_bayar' => $total,
             'metode_pembayaran' => $metode,
-            'jumlah_dibayar'    => $total,
-            'kembalian'         => 0,
-            'status'            => 'lunas',
+            'jumlah_dibayar' => $total,
+            'kembalian' => 0,
+            'status' => 'lunas',
         ]);
 
         $transaksi->forceFill(['created_at' => $waktu])->save();
@@ -49,10 +51,10 @@ class LaporanRingkasanTest extends TestCase
     private function buatBahan(string $nama, float $stok, float $min): void
     {
         Bahan::create([
-            'nama'         => $nama,
-            'jenis'        => 'bahan_baku',
-            'satuan'       => 'gr',
-            'stok'         => $stok,
+            'nama' => $nama,
+            'jenis' => 'bahan_baku',
+            'satuan' => 'gr',
+            'stok' => $stok,
             'stok_minimum' => $min,
         ]);
     }
@@ -111,6 +113,24 @@ class LaporanRingkasanTest extends TestCase
             ->assertViewHas('stok_menipis', fn ($stok) => $stok->count() === 1
                 && $stok->first()->nama === 'Serbuk Matcha')
             ->assertSee('Kelola stok');
+    }
+
+    public function test_pemakaian_promo_dihitung_dari_transaksi_berpromo(): void
+    {
+        $this->travelTo(Carbon::today()->setTime(23, 0));
+
+        $promo = Promo::create([
+            'nama' => 'Diskon Uji', 'jenis' => 'persentase', 'nilai' => 10, 'aktif' => true,
+        ]);
+
+        $this->buatTransaksi(Carbon::today()->setTime(10, 0), 9000, 'tunai', $promo->id, 1000);
+        $this->buatTransaksi(Carbon::today()->setTime(11, 0), 5000);
+
+        $this->actingAs($this->pengguna('admin'))
+            ->get('/admin/laporan')
+            ->assertOk()
+            ->assertViewHas('promo_jumlah', 1)
+            ->assertViewHas('promo_diskon', 1000);
     }
 
     public function test_ringkasan_aman_tanpa_transaksi(): void

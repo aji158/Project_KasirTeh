@@ -613,3 +613,28 @@ admin.akun.kasir.toggle     POST  /admin/akun/kasir/{pengguna}/toggle
 - [x] Ringkasan otomatis aman saat data kosong
 - [x] Tata letak responsif, tanpa hex, style inline hanya nilai dinamis
 - [x] Test `LaporanRingkasanTest`: selisih, pembanding 0, jam tersibuk, stok menipis, ringkasan tanpa transaksi
+
+### Bagian 13 — Laporan 3: tooltip grafik
+
+**Cakupan:** `Admin/LaporanController`, `admin/laporan.blade.php`, satu file test.
+**TIDAK termasuk:** skema database, library/CDN baru, `Kasir/*`.
+
+**Langkah:**
+1. Tooltip Alpine lokal (tanpa library) pada komponen `laporanTooltip()`: tampil saat hover, fokus keyboard, dan tap di layar sentuh; tutup saat mouseleave, klik di luar, atau Esc. Posisi mengikuti elemen pemicu dan diklem agar tidak keluar kartu.
+2. Teks tooltip disiapkan di controller dan dikirim lewat `@js` per elemen (bukan dihitung ulang di klien):
+   - batang omzet: hari+tanggal lengkap, omzet, jumlah transaksi, rata-rata per transaksi
+   - jam ramai: rentang jam, jumlah transaksi, omzet
+   - donut metode bayar: nama metode, jumlah transaksi, persen, omzet
+   - menu terlaris: nama menu, pcs, persen dari total item periode
+3. Elemen interaktif: `tabindex="0"`, `aria-label` berisi teks tooltip yang sama, hover sedikit menggelap + `cursor-pointer`.
+4. Hari/jam tanpa transaksi tetap bisa difokus dan menampilkan "Tidak ada transaksi".
+5. Kartu opsional "Pemakaian promo": jumlah transaksi memakai promo dari total transaksi periode, dan total potongan (`total_diskon`).
+
+**Checklist:**
+- [x] Tooltip Alpine lokal: hover/fokus/tap, tutup leave/klik luar/Esc, posisi diklem dalam kartu
+- [x] Data tooltip dari controller via `@js`, bukan dihitung ulang di klien
+- [x] Tooltip batang omzet, jam ramai, donut metode, menu terlaris sesuai spesifikasi
+- [x] `tabindex="0"` + `aria-label` pada semua elemen interaktif, hover menggelap
+- [x] Hari/jam kosong tetap menampilkan "Tidak ada transaksi"
+- [x] Kartu "Pemakaian promo" (jumlah transaksi promo + total potongan)
+- [x] Test: data tooltip benar untuk satu hari contoh, aman tanpa transaksi

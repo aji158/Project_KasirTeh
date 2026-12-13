@@ -27,7 +27,7 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 
 | Kode | Halaman / Fitur              | Status     | Catatan |
 |------|------------------------------|------------|---------|
-| A-01 | Laporan                      | SELESAI    | 4 KPI, bar chart 7 hari, metode bayar, terlaris, export CSV |
+| A-01 | Laporan                      | SELESAI    | 4 KPI, grafik + donut + jam ramai + terlaris dengan tooltip, pemakaian promo, stok menipis, export CSV |
 | A-02 | Stok Admin                   | SELESAI    | sama K-07 + edit per item + tombol Tambah Bahan |
 | A-03 | Menu & Resep Admin           | SELESAI    | CRUD menu, upload foto, sync komposisi bahan |
 | A-04 | Semua Transaksi              | SELESAI    | seluruh kasir, semua hari, detail panel kanan |
@@ -323,6 +323,38 @@ Catatan: data lama tidak diubah; tanggal dikelompokkan di PHP dari `created_at`,
 | `npm run build` (kelas `stroke-primary`/`stroke-aksen`/`stroke-gray-100`) + `view:clear` | SELESAI |
 
 Catatan: kartu "Pemakaian promo" pada referensi desain tidak dibuat karena tidak diminta di tugas. Style inline hanya dipakai untuk tinggi/lebar batang yang nilainya dinamis.
+
+---
+
+## Bagian 13 — Laporan 3: Tooltip Grafik
+
+| Item | Status |
+|------|--------|
+| Tooltip Alpine lokal `tooltipKartu()`: hover/fokus/tap, tutup mouseleave/blur/`@click.outside`/Esc, posisi diklem dalam kartu (`posisikan()`) | SELESAI |
+| Teks tooltip dihitung di controller (`tooltip` per item chart/jam/terlaris, `metode_tooltip` untuk donut), dikirim lewat `data-tip`/`aria-label`, tidak dihitung ulang di klien | SELESAI |
+| Batang omzet: hari+tanggal, omzet, jumlah transaksi, rata-rata; jam ramai: rentang jam, jumlah, omzet; donut: metode, jumlah, persen, omzet; menu terlaris: nama, pcs, persen dari total item | SELESAI |
+| `tabindex="0"` + `aria-label` pada semua elemen interaktif; hover `brightness-90`/`brightness-95` + `cursor-pointer` | SELESAI |
+| Hari/jam kosong tetap fokus-able, tooltip "Tidak ada transaksi" | SELESAI |
+| Kartu "Pemakaian promo" (jumlah transaksi berpromo dari total + total `total_diskon`) di bawah grid Jam ramai/Menu terlaris/Stok menipis | SELESAI |
+| Test tooltip chart (`LaporanGrafikTest`) + test pemakaian promo (`LaporanRingkasanTest`) | SELESAI — 34 test lulus total |
+| `npm run build` + `php artisan view:clear` + `php artisan test` | SELESAI |
+
+Catatan: bug ditemukan saat implementasi — akses `$per_jam[$h]` langsung melempar "Undefined array key" untuk jam yang tidak ada transaksi di rentang `$perJam->keys()->first()`–`last()`; diperbaiki pakai `->get($h, 0)`. Posisi tooltip dihitung relatif ke kartu pembungkus (`$el`), bukan viewport, agar tetap benar saat discroll.
+
+---
+
+## Perbaikan — Tooltip Grafik Meleset dari Elemen
+
+| Item | Status |
+|------|--------|
+| Penyebab: posisi dihitung relatif kartu (`target.left - kartu.left`) lalu dipasang `absolute` + `-translate-x-1/2`, sementara lebar tooltip hanya ditebak 180px saat elemen masih `display:none` — teks `whitespace-nowrap` yang panjang membuat kotak melar jauh dan melewati kartu lain | SELESAI |
+| Tooltip kini `position: fixed`, koordinat viewport dari `getBoundingClientRect()` elemen pemicu; diukur setelah tampil (`x-ref="tip"` + `$nextTick`), lalu diklem 8px; balik ke bawah elemen bila tidak muat di atas | SELESAI |
+| Isi: judul tebal baris pertama + baris "label … nilai" rata kanan, `max-w-56` (14rem) | SELESAI |
+| Tutup saat scroll (capture) dan resize; ketuk di luar dan Esc tetap berlaku; hover/fokus/tap tetap | SELESAI |
+| Tidak ada leluhur ber-`transform`/`filter` di view ini; tooltip tetap di dalam kartu karena `fixed` tidak terpengaruh | SELESAI |
+| `npm run build` + `php artisan view:clear` + `php artisan test` | SELESAI — 34 test lulus |
+
+Catatan: tooltip masih dipecah dari string controller (`judul · a · b · c`) di klien karena perbaikan dibatasi ke satu file view; bila format string controller berubah, `uraikanTip()` ikut perlu disesuaikan.
 
 ## Tugas Berikutnya (Disarankan)
 
