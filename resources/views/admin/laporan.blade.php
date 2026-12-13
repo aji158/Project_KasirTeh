@@ -1,108 +1,215 @@
 @extends('layouts.app')
 @section('judul', 'Laporan · 3 Berkah Esteh')
 @section('konten')
+@php
+  $warnaBanding = [
+    'naik'  => 'bg-primary-soft text-primary',
+    'turun' => 'bg-red-50 text-bahaya',
+    'baru'  => 'bg-gray-100 text-gray-500',
+    'sama'  => 'bg-gray-100 text-gray-500',
+  ];
+  $ribu = fn ($v) => $v >= 1000 ? round($v / 1000).'rb' : (string) $v;
+  $angka = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, ',', '.'), '0'), ',');
+  $step = max(1, (int) ceil($chart->count() / 7));
+  $donutC = 251.33;
+  $donutTunai = round(($metode_persen['tunai'] ?? 0) / 100 * $donutC, 2);
+  $donutQris = round(($metode_persen['qris'] ?? 0) / 100 * $donutC, 2);
+@endphp
+
 <div class="p-4 max-w-6xl mx-auto">
-  <div class="flex items-center justify-between mb-5 flex-wrap gap-3">
+  <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
     <h1 class="text-xl font-bold text-gray-800">Laporan</h1>
     <div class="flex gap-2 flex-wrap">
       @foreach(['harian'=>'Hari Ini','mingguan'=>'7 Hari','bulanan'=>'30 Hari'] as $k=>$l)
       <a href="?period={{ $k }}"
-        class="px-4 py-1.5 rounded-full text-sm font-medium transition {{ $period===$k ? 'bg-green-600 text-white' : 'bg-white border border-gray-300 text-gray-600' }}">{{ $l }}</a>
+        class="px-4 h-11 flex items-center rounded-full text-sm font-medium transition {{ $period===$k ? 'bg-primary text-white' : 'bg-white border border-gray-300 text-gray-600' }}">{{ $l }}</a>
       @endforeach
       <a href="{{ route('admin.laporan.export', ['period'=>$period]) }}"
-        class="px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-gray-300 text-gray-600 hover:bg-gray-50 transition">↓ CSV</a>
+        class="px-4 h-11 flex items-center rounded-full text-sm font-medium bg-white border border-gray-300 text-gray-600 hover:bg-gray-50 transition">↓ CSV</a>
     </div>
   </div>
 
+  {{-- Ringkasan otomatis --}}
+  <div class="mb-4 px-4 py-3 bg-primary-soft border border-green-200 text-gray-700 text-sm rounded-2xl">
+    {{ $ringkasan }}
+  </div>
+
   {{-- KPI --}}
-  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4 items-stretch">
+    <div class="bg-primary text-white rounded-2xl shadow-sm px-5 py-4 h-full flex flex-col">
+      <p class="text-sm text-green-100 mb-1">Omzet</p>
+      <p class="text-2xl font-bold">Rp{{ number_format($kpi['omzet'], 0, ',', '.') }}</p>
+      <span class="mt-auto pt-3">
+        <span class="inline-block bg-aksen text-ink text-xs font-semibold px-2.5 py-1 rounded-full">{{ $banding['omzet']['teks'] }}</span>
+      </span>
+    </div>
+
     @foreach([
-      ['label'=>'Omzet','value'=>'Rp'.number_format($omzet,0,',','.'),'color'=>'text-green-600'],
-      ['label'=>'Transaksi','value'=>$jumlah_trx,'color'=>'text-gray-800'],
-      ['label'=>'Item Terjual','value'=>$item_terjual,'color'=>'text-gray-800'],
-      ['label'=>'Rata-rata','value'=>'Rp'.number_format($rata_rata,0,',','.'),'color'=>'text-gray-800'],
+      ['label'=>'Transaksi','value'=>$kpi['jumlah'],'banding'=>$banding['jumlah']],
+      ['label'=>'Item terjual','value'=>$kpi['item'],'banding'=>$banding['item']],
+      ['label'=>'Rata-rata','value'=>'Rp'.number_format($kpi['rata'], 0, ',', '.'),'banding'=>$banding['rata']],
     ] as $k)
-    <div class="bg-white rounded-2xl shadow-sm px-5 py-4">
-      <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">{{ $k['label'] }}</p>
-      <p class="text-2xl font-bold {{ $k['color'] }}">{{ $k['value'] }}</p>
+    <div class="bg-white rounded-2xl shadow-sm px-5 py-4 h-full flex flex-col">
+      <p class="text-sm text-gray-500 mb-1">{{ $k['label'] }}</p>
+      <p class="text-2xl font-bold text-gray-800">{{ $k['value'] }}</p>
+      <span class="mt-auto pt-3">
+        <span class="inline-block text-xs font-semibold px-2.5 py-1 rounded-full {{ $warnaBanding[$k['banding']['arah']] }}">{{ $k['banding']['teks'] }}</span>
+      </span>
     </div>
     @endforeach
   </div>
 
-  <div class="grid lg:grid-cols-3 gap-4 mb-4">
-    {{-- Bar chart --}}
-    <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm p-5">
-      <h2 class="font-semibold text-gray-700 mb-4 text-sm">{{ $judul_chart }}</h2>
-      @php
-        $maxBar = max(1, (int) $chart->max('total'));
-        $n      = $chart->count();
-        $slot   = 1000 / $n;
-        $step   = max(1, (int) ceil($n / 7));
-      @endphp
-      <svg viewBox="0 0 1000 100" preserveAspectRatio="none" class="w-full h-32" role="img" aria-label="{{ $judul_chart }}">
-        <line x1="0" y1="99.5" x2="1000" y2="99.5" class="stroke-gray-200" stroke-width="1" vector-effect="non-scaling-stroke"/>
-        @foreach($chart as $i => $c)
-          @php
-            $tinggi = $c['total'] > 0 ? max(2, round($c['total'] / $maxBar * 100, 2)) : 1.5;
-          @endphp
-          <rect x="{{ round($i * $slot + $slot * 0.15, 2) }}" y="{{ round(100 - $tinggi, 2) }}"
-            width="{{ round($slot * 0.7, 2) }}" height="{{ $tinggi }}"
-            class="{{ $c['total'] > 0 ? 'fill-green-500' : 'fill-gray-200' }}">
-            <title>{{ $c['label'] }}: Rp{{ number_format($c['total'], 0, ',', '.') }}</title>
-          </rect>
-        @endforeach
-      </svg>
-      <div class="flex justify-between mt-2 text-xs text-gray-400">
-        @foreach($chart as $i => $c)
-          @if($i % $step === 0 || $i === $n - 1)
-            <span>{{ $c['label'] }}</span>
-          @endif
-        @endforeach
+  <div class="grid lg:grid-cols-3 gap-4 mb-4 items-stretch">
+    {{-- Grafik omzet --}}
+    <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm p-5 h-full flex flex-col">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <h2 class="font-semibold text-gray-700 text-sm">{{ $judul_chart }}</h2>
+        @if($chart_idx_max !== null)
+        <span class="bg-aksen text-ink text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap">
+          Tertinggi Rp{{ number_format($chart_max, 0, ',', '.') }}
+        </span>
+        @endif
       </div>
+
+      <div class="flex gap-2 flex-1">
+        <div class="flex flex-col justify-between h-32 text-xs text-gray-400 shrink-0 text-right">
+          <span>{{ $ribu($chart_max) }}</span>
+          <span>{{ $ribu((int) round($chart_max / 2)) }}</span>
+          <span>0</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="relative h-32">
+            <div class="absolute inset-x-0 top-0 border-t border-gray-100"></div>
+            <div class="absolute inset-x-0 top-1/2 border-t border-gray-100"></div>
+            <div class="absolute inset-x-0 bottom-0 border-t border-gray-200"></div>
+            <div class="absolute inset-0 flex items-end gap-1">
+              @foreach($chart as $i => $c)
+              @php
+                $tinggi = $c['total'] > 0 ? max(2, round($c['total'] / max(1, $chart_max) * 100)) : 2;
+                $warna = $i === $chart_idx_max ? 'bg-primary' : ($c['total'] > 0 ? 'bg-green-200' : 'bg-gray-200');
+              @endphp
+              <div class="flex-1 h-full flex items-end">
+                <div class="w-full rounded-t-md {{ $warna }}" style="height: {{ $tinggi }}%"
+                  title="{{ $c['label'] }}: Rp{{ number_format($c['total'], 0, ',', '.') }}"></div>
+              </div>
+              @endforeach
+            </div>
+          </div>
+          <div class="flex justify-between mt-2 text-xs text-gray-400">
+            @foreach($chart as $i => $c)
+              @if($i % $step === 0 || $i === $chart->count() - 1)
+                <span>{{ $c['label'] }}</span>
+              @endif
+            @endforeach
+          </div>
+        </div>
+      </div>
+
+      <p class="text-xs text-gray-500 mt-3">{{ $chart_catatan }}</p>
     </div>
 
     {{-- Metode bayar --}}
-    <div class="bg-white rounded-2xl shadow-sm p-5">
-      <h2 class="font-semibold text-gray-700 mb-4 text-sm">Metode Pembayaran</h2>
-      <div class="space-y-3">
-        @foreach(['tunai'=>'Tunai','qris'=>'QRIS'] as $k=>$l)
-        @php $pct = $metode_persen[$k] ?? 0; $jml = $metode_jumlah[$k] ?? 0; @endphp
-        <div>
-          <div class="flex justify-between text-sm mb-1">
-            <span class="text-gray-600">{{ $l }}</span>
-            <span class="font-semibold text-gray-800">{{ $pct }}% · {{ $jml }} trx</span>
-          </div>
-          <svg viewBox="0 0 100 4" preserveAspectRatio="none" class="w-full h-2" aria-hidden="true">
-            <rect width="100" height="4" class="fill-gray-100"/>
-            <rect width="{{ $pct }}" height="4" class="fill-green-500"/>
+    <div class="bg-white rounded-2xl shadow-sm p-5 h-full flex flex-col">
+      <h2 class="font-semibold text-gray-700 mb-4 text-sm">Metode bayar</h2>
+      <div class="flex items-center gap-4 flex-wrap">
+        <div class="relative w-32 h-32 shrink-0">
+          <svg viewBox="0 0 100 100" class="w-32 h-32" role="img" aria-label="Metode pembayaran">
+            <circle cx="50" cy="50" r="40" fill="none" stroke-width="16" class="stroke-gray-100"/>
+            @if($donutTunai > 0)
+            <circle cx="50" cy="50" r="40" fill="none" stroke-width="16"
+              stroke-dasharray="{{ $donutTunai }} {{ $donutC }}" transform="rotate(-90 50 50)" class="stroke-primary"/>
+            @endif
+            @if($donutQris > 0)
+            <circle cx="50" cy="50" r="40" fill="none" stroke-width="16"
+              stroke-dasharray="{{ $donutQris }} {{ $donutC }}" stroke-dashoffset="{{ -$donutTunai }}"
+              transform="rotate(-90 50 50)" class="stroke-aksen"/>
+            @endif
           </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span class="text-2xl font-bold text-gray-800">{{ $kpi['jumlah'] }}</span>
+            <span class="text-xs text-gray-400">trx</span>
+          </div>
         </div>
-        @endforeach
+        <div class="space-y-2 text-sm">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-sm bg-primary shrink-0"></span>
+            <span class="text-gray-700">Tunai {{ $metode_persen['tunai'] }}%, {{ $metode_jumlah['tunai'] ?? 0 }} trx</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-sm bg-aksen shrink-0"></span>
+            <span class="text-gray-700">QRIS {{ $metode_persen['qris'] }}%, {{ $metode_jumlah['qris'] ?? 0 }} trx</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  {{-- Menu terlaris --}}
-  <div class="bg-white rounded-2xl shadow-sm p-5">
-    <h2 class="font-semibold text-gray-700 mb-3 text-sm">Menu Terlaris</h2>
-    @if($terlaris->isEmpty())
-      <p class="text-sm text-gray-400 text-center py-6">Belum ada data transaksi.</p>
-    @else
-    <table class="w-full text-sm">
-      <thead><tr class="border-b border-gray-100">
-        <th class="text-left py-2 text-xs font-semibold text-gray-400 uppercase">Menu</th>
-        <th class="text-right py-2 text-xs font-semibold text-gray-400 uppercase">Terjual</th>
-      </tr></thead>
-      <tbody>
-        @foreach($terlaris as $i=>$t)
-        <tr class="border-b border-gray-50">
-          <td class="py-2.5 text-gray-800">{{ $i+1 }}. {{ $t->nama_menu }}</td>
-          <td class="py-2.5 text-right font-semibold text-green-600">{{ $t->total_qty }} pcs</td>
-        </tr>
-        @endforeach
-      </tbody>
-    </table>
-    @endif
+  <div class="grid lg:grid-cols-2 gap-4 items-stretch">
+    {{-- Jam ramai --}}
+    <div class="bg-white rounded-2xl shadow-sm p-5 h-full flex flex-col">
+      <h2 class="font-semibold text-gray-700 mb-4 text-sm">Jam ramai</h2>
+      @if($jam->isEmpty())
+        <p class="text-sm text-gray-400 py-6">Belum ada data transaksi.</p>
+      @else
+        <div class="flex items-end gap-1 h-24">
+          @foreach($jam as $j)
+          <div class="flex-1 h-full flex items-end">
+            <div class="w-full rounded-t-md {{ $j['label'] === sprintf('%02d', $jam_tersibuk) ? 'bg-primary' : 'bg-green-200' }}"
+              style="height: {{ max(2, round($j['jumlah'] / max(1, $jam_max) * 100)) }}%"
+              title="{{ $j['label'] }}.00: {{ $j['jumlah'] }} trx"></div>
+          </div>
+          @endforeach
+        </div>
+        <div class="flex gap-1 mt-2 text-xs text-gray-400">
+          @foreach($jam as $j)
+          <span class="flex-1 text-center">{{ $j['label'] }}</span>
+          @endforeach
+        </div>
+        @if($jam_tersibuk !== null)
+        <span class="inline-block mt-3 mr-auto bg-aksen text-ink text-xs font-semibold px-2.5 py-1 rounded-full">
+          Tersibuk {{ sprintf('%02d.00', $jam_tersibuk) }} sampai {{ sprintf('%02d.00', $jam_tersibuk + 1) }}
+        </span>
+        @endif
+      @endif
+    </div>
+
+    {{-- Menu terlaris --}}
+    <div class="bg-white rounded-2xl shadow-sm p-5 h-full flex flex-col">
+      <h2 class="font-semibold text-gray-700 mb-4 text-sm">Menu terlaris</h2>
+      @if($terlaris->isEmpty())
+        <p class="text-sm text-gray-400 py-6">Belum ada data transaksi.</p>
+      @else
+        <div class="space-y-3">
+          @foreach($terlaris as $t)
+          <div class="flex items-center gap-3 text-sm">
+            <span class="w-28 shrink-0 truncate text-gray-700">{{ $t->nama_menu }}</span>
+            <div class="flex-1 h-2.5 bg-primary-soft rounded-full overflow-hidden">
+              <div class="h-full bg-primary rounded-full" style="width: {{ round($t->total_qty / max(1, $terlaris_max) * 100) }}%"></div>
+            </div>
+            <span class="w-8 text-right font-semibold text-gray-800">{{ $t->total_qty }}</span>
+          </div>
+          @endforeach
+        </div>
+      @endif
+    </div>
+
+    {{-- Stok menipis --}}
+    <div class="bg-white rounded-2xl shadow-sm p-5 h-full flex flex-col">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <h2 class="font-semibold text-gray-700 text-sm">Stok menipis</h2>
+        <a href="{{ route('admin.stok') }}" class="text-xs font-semibold text-primary hover:underline">Kelola stok</a>
+      </div>
+      @forelse($stok_menipis as $b)
+        <div class="flex items-center justify-between gap-2 py-1.5 text-sm">
+          <span class="text-gray-700 truncate">{{ $b->nama }}</span>
+          <span class="bg-amber-100 text-ink text-xs font-semibold px-2.5 py-0.5 rounded-full whitespace-nowrap">
+            {{ $angka($b->stok) }} {{ $b->satuan }}, min {{ $angka($b->stok_minimum) }}
+          </span>
+        </div>
+      @empty
+        <p class="text-sm text-gray-400 py-4">Semua stok aman.</p>
+      @endforelse
+    </div>
   </div>
 </div>
 @endsection
