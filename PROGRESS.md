@@ -438,6 +438,20 @@ Catatan: Penukaran poin (redeem) dan OTP belum termasuk tahap ini. Verifikasi ta
 
 Catatan: `public/images/hero-esteh.jpg` masih opsional sehingga panel kiri halaman login otomatis menampilkan komposisi editorial zaitun gelap yang aman bila file foto belum tersedia. Verifikasi tampilan visual langsung di browser belum dilakukan.
 
+---
+
+## Polesan UI POS Kasir (`/kasir`)
+
+| Item | Status |
+|------|--------|
+| `_grid_menu.blade.php`: tombol kurang (`-` / ikon hapus saat jumlah = 1, `44x44px`) dengan `@click.stop="kurang(id)"` & `@keydown.enter.stop` / `@keydown.space.stop` pada kartu menu yang sudah masuk keranjang, tanpa menabrak label harga | SELESAI |
+| Nuansa zaitun kontras tinggi (`bg-primary-soft/70` + `border-primary` pada kartu aktif, border zaitun halus pada kartu & panel pesanan, header panel `bg-primary-soft`, latar sticky filter `lg:bg-halaman`) tanpa menggelapkan area baca menu | SELESAI |
+| Transisi mikro ringan (`transition duration-150`, `motion-safe:active:scale-[0.98]`, `motion-safe:group-hover:scale-[1.03]` pada gambar dalam `overflow-hidden`) yang menghormati `prefers-reduced-motion` dan aman dari tabrakan grid | SELESAI |
+| Logika keranjang, promo, `localStorage`, modal bayar/sukses, mutasi stok/poin, dan route tidak diubah | SELESAI |
+| `wsl npm run build`, `wsl php artisan view:clear`, `wsl php artisan test` | SELESAI |
+
+Catatan: Verifikasi tampilan visual dan rasa interaksi langsung di browser belum dilakukan.
+
 ## Tugas Berikutnya (Disarankan)
 
 1. ~~**Halaman manajemen pengguna (admin)**: Tidak ada UI untuk tambah/nonaktifkan akun kasir.~~ **SELESAI** di Bagian 10.
