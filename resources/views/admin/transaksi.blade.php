@@ -1,5 +1,6 @@
-@extends('layouts.app')
-@section('judul', 'Semua Transaksi · 3 Berkah Esteh')
+@extends('layouts.admin')
+@section('judul', 'Semua Transaksi | 3 Berkah Esteh')
+@section('judul_topbar', 'Operasional · Transaksi')
 @section('konten')
 <div x-data="{ pilihan: null }" class="p-4 max-w-6xl mx-auto">
   <h1 class="text-xl font-bold text-gray-800 mb-4">Semua Transaksi</h1>
@@ -71,7 +72,4 @@
     </div>
   </div>
 </div>
-@endsection
-@section('bottom_nav')
-  @include('layouts.bottom_nav_admin')
 @endsection

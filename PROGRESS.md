@@ -422,6 +422,22 @@ Catatan: Integrasi input member pada modal bayar POS kasir serta penukaran poin 
 
 Catatan: Penukaran poin (redeem) dan OTP belum termasuk tahap ini. Verifikasi tampilan visual langsung di browser belum dilakukan.
 
+---
+
+## Bagian 17 — Redesign Shell & Dashboard Admin + Halaman Login
+
+| Item | Status |
+|------|--------|
+| Redesign `auth/login.blade.php`: split-screen desktop (kiri hero hangat 3 Berkah Esteh Desa & Kletikan + fallback aman; kanan form `username`+`password` + toggle lihat password + tombol `Masuk` `bg-primary` + tautan kembali ke `/`); mobile `< lg` form di posisi utama; tanpa tombol Google/SaaS | SELESAI |
+| Layout shell admin baru `layouts/admin.blade.php` (tanpa menyentuh `layouts/app.blade.php` & POS `/kasir/*`): sidebar kiri desktop (`lg+`) 3 kelompok (`OPERASIONAL`, `KATALOG`, `PENGGUNA & LOYALITAS`) + drawer mobile berlabel "Menu" & bottom nav mobile (`>= 44px`), patuh token zaitun/amber/merah tanpa hex literal | SELESAI |
+| Semua halaman admin (`laporan`, `transaksi`, `stok`, `menu`, `promo`, `akun`, `member`) bermigrasi ke `layouts.admin` | SELESAI |
+| Dashboard `admin/laporan.blade.php` & `LaporanController`: 4 KPI (Omzet `bg-primary`), grafik omzet + donut metode bayar + jam ramai, kartu bawah 5 Menu Terlaris, Stok Menipis, serta Pemakaian Promo & Aktivitas Member real | SELESAI |
+| Pemisahan bersih tampilan `Akun Kasir` (`/admin/akun` & `?tab=kasir`), `Profil Admin` (`?tab=profil`), dan `Member` (`/admin/member`) sambil menjaga kompatibilitas route | SELESAI |
+| `AdminShellDanLoginTest` (5 test): login view & redirect peran, sidebar 3 kelompok & metrik member di dashboard, pemisahan Akun Kasir / Profil Admin / Member, dan keutuhan POS Kasir | SELESAI — 59 test lulus (301 assertions) |
+| `wsl npm run build`, `wsl php artisan view:clear`, `wsl php artisan test` | SELESAI |
+
+Catatan: `public/images/hero-esteh.jpg` masih opsional sehingga panel kiri halaman login otomatis menampilkan komposisi editorial zaitun gelap yang aman bila file foto belum tersedia. Verifikasi tampilan visual langsung di browser belum dilakukan.
+
 ## Tugas Berikutnya (Disarankan)
 
 1. ~~**Halaman manajemen pengguna (admin)**: Tidak ada UI untuk tambah/nonaktifkan akun kasir.~~ **SELESAI** di Bagian 10.

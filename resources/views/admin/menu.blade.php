@@ -1,5 +1,6 @@
-@extends('layouts.app')
-@section('judul', 'Kelola Menu · 3 Berkah Esteh')
+@extends('layouts.admin')
+@section('judul', 'Kelola Menu | 3 Berkah Esteh')
+@section('judul_topbar', 'Katalog · Menu & Resep')
 @section('konten')
 <div x-data="menuAdmin()" class="p-4 max-w-6xl mx-auto">
   <div class="flex gap-2 mb-4">
@@ -185,7 +186,4 @@ function menuAdmin() {
   };
 }
 </script>
-@endsection
-@section('bottom_nav')
-  @include('layouts.bottom_nav_admin')
 @endsection

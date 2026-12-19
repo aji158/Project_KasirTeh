@@ -731,3 +731,27 @@ admin.akun.kasir.toggle     POST  /admin/akun/kasir/{pengguna}/toggle
 - [x] Halaman kelola member ringkas `/admin/member` + toggle aktif/nonaktif (akses khusus admin)
 - [x] Feature test Bagian 16 lulus via `wsl php artisan test`
 - [x] `wsl npm run build`, `wsl php artisan view:clear`, dan pembaruan `PROGRESS.md` selesai
+
+### Bagian 17 — Redesign Shell & Dashboard Admin + Halaman Login
+
+**Cakupan:** redesign halaman login (`resources/views/auth/login.blade.php`); layout shell admin baru (`resources/views/layouts/admin.blade.php`) dengan sidebar kiri terkelompok di desktop (`lg+`) dan drawer + bottom nav mobile (`< lg`); pembaruan semua halaman admin (`laporan`, `transaksi`, `stok`, `menu`, `promo`, `akun`, `member`) ke shell baru; penyelarasan grid dashboard `admin/laporan.blade.php` + metrik aktivitas member real di `LaporanController`; pemisahan tampilan `Akun Kasir` vs `Profil Admin` di `KasirAdminController`/`admin/akun.blade.php`; serta feature test (`tests/Feature/AdminShellDanLoginTest.php`).
+**TIDAK termasuk:** perubahan apa pun pada POS Kasir (`/kasir/*`), `layouts/app.blade.php`, route name, middleware `peran`, maupun alur auth `username` + `password`.
+
+**Langkah:**
+1. Redesign `resources/views/auth/login.blade.php`: layout split-screen (desktop kiri hero hangat bertema 3 Berkah Esteh Desa & Kletikan dengan dukungan opsional `public/images/hero-esteh.jpg` + fallback aman; kanan kartu form `username` + `password`, toggle lihat/sembunyi password Alpine.js, tombol `Masuk` `bg-primary`, tautan kembali ke `/`); mobile (`< lg`) menempatkan kartu login di posisi utama tanpa overflow horizontal; tanpa tombol login Google/elemen SaaS.
+2. Buat `resources/views/layouts/admin.blade.php` memakai token warna zaitun/amber/merah/ink/halaman tanpa hex literal:
+   - Sidebar kiri desktop (`lg+`) dengan kelompok `OPERASIONAL` (Laporan, Transaksi, Stok), `KATALOG` (Menu & Resep, Promo), dan `PENGGUNA & LOYALITAS` (Akun Kasir, Member, Profil Admin), indikator aktif jelas, info admin, tautan ke `/`, dan tombol Keluar.
+   - Mobile (`< lg`): topbar ringkas dengan tombol drawer berlabel ("Menu", target sentuh >= 44px, tutup Esc/overlay) serta bottom nav utama (>= 44px).
+   - Terapkan `@extends('layouts.admin')` ke semua view admin tanpa menyentuh `layouts/app.blade.php` maupun `/kasir/*`.
+3. Perbarui `LaporanController::index()` (tambah metrik real aktivitas member pada periode terpilih tanpa mengubah variabel lama) dan selaraskan `resources/views/admin/laporan.blade.php`: 4 KPI (Omzet `bg-primary`), grafik omzet + donut metode bayar + jam ramai, serta baris kartu bawah 5 Menu Terlaris, Stok Menipis, dan Pemakaian Promo & Aktivitas Member.
+4. Rapikan `KasirAdminController::index()` dan `resources/views/admin/akun.blade.php` agar tampilan `Akun Kasir` (`/admin/akun` & `?tab=kasir`), `Profil Admin` (`?tab=profil`), dan `Member` (`/admin/member`) terpisah fokus tanpa menumpuk di satu halaman panjang, sambil menjaga kompatibilitas route `admin.akun` dan `admin.member`.
+5. Tambah feature test `tests/Feature/AdminShellDanLoginTest.php`, jalankan `wsl npm run build`, `wsl php artisan view:clear`, `wsl php artisan test`, dan perbarui `PROGRESS.md`.
+
+**Checklist:**
+- [x] Spesifikasi & checklist Bagian 17 tercatat di `docs/IMPLEMENTATION_PLAN.md`
+- [x] Redesign halaman login split-screen & mobile-first di `resources/views/auth/login.blade.php`
+- [x] Layout shell admin (`resources/views/layouts/admin.blade.php`) dengan sidebar terkelompok desktop + drawer/bottom nav mobile (>= 44px), tanpa mengubah `/kasir/*`
+- [x] Semua halaman admin memakai `layouts.admin` dan grid dashboard `admin/laporan.blade.php` selaras (4 KPI, grafik, donut, jam ramai, 5 menu terlaris, stok menipis, pemakaian promo & aktivitas member)
+- [x] Akses Akun Kasir, Profil Admin, dan Member terpisah rapi dengan kompatibilitas route `admin.akun` & `admin.member`
+- [x] Feature test `/login`, `/admin/laporan`, `/admin/akun`, `/admin/member` + seluruh test lama lulus via `wsl php artisan test`
+- [x] `wsl npm run build`, `wsl php artisan view:clear`, dan pembaruan `PROGRESS.md` selesai

@@ -1,5 +1,6 @@
-@extends('layouts.app')
-@section('judul', 'Kelola Promo · 3 Berkah Esteh')
+@extends('layouts.admin')
+@section('judul', 'Kelola Promo | 3 Berkah Esteh')
+@section('judul_topbar', 'Katalog · Promo')
 @section('konten')
 <div x-data="promoAdmin()" class="p-4 max-w-6xl mx-auto">
   <div class="flex gap-2 mb-4">
@@ -221,7 +222,4 @@ function promoAdmin() {
   };
 }
 </script>
-@endsection
-@section('bottom_nav')
-  @include('layouts.bottom_nav_admin')
 @endsection

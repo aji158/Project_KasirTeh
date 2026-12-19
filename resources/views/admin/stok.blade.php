@@ -1,5 +1,6 @@
-@extends('layouts.app')
-@section('judul', 'Stok · Admin · 3 Berkah Esteh')
+@extends('layouts.admin')
+@section('judul', 'Kelola Stok | 3 Berkah Esteh')
+@section('judul_topbar', 'Operasional · Stok')
 @section('konten')
 <div x-data="stokAdmin()" class="p-4 max-w-6xl mx-auto">
   <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
@@ -173,7 +174,4 @@ function stokAdmin() {
   };
 }
 </script>
-@endsection
-@section('bottom_nav')
-  @include('layouts.bottom_nav_admin')
 @endsection

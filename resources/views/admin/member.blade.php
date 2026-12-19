@@ -1,26 +1,23 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
-@section('judul', 'Kelola Member · 3 Berkah Esteh')
-
-@section('tombol_kembali')
-    <a href="{{ route('admin.laporan') }}" aria-label="Kembali ke laporan" class="text-white hover:text-green-100 transition">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-        </svg>
-    </a>
-@endsection
+@section('judul', 'Kelola Member | 3 Berkah Esteh')
+@section('judul_topbar', 'Pengguna & Loyalitas · Member')
 
 @section('konten')
-<div class="max-w-4xl mx-auto px-4 pt-6 pb-8 space-y-5">
-    {{-- Tab Navigasi --}}
+<div class="max-w-5xl mx-auto px-4 lg:px-6 pt-6 pb-8 space-y-5">
+    {{-- Navigasi sub-bagian Pengguna & Loyalitas --}}
     <div class="flex flex-wrap gap-2">
-        <a href="{{ route('admin.akun') }}"
+        <a href="{{ route('admin.akun', ['tab' => 'kasir']) }}"
             class="h-11 px-4 inline-flex items-center rounded-xl bg-white border border-gray-200 text-gray-700 text-sm font-semibold hover:bg-gray-50 transition">
-            Akun &amp; Kasir
+            Akun Kasir
         </a>
         <a href="{{ route('admin.member') }}"
             class="h-11 px-4 inline-flex items-center rounded-xl bg-primary text-white text-sm font-semibold">
             Member
+        </a>
+        <a href="{{ route('admin.akun', ['tab' => 'profil']) }}"
+            class="h-11 px-4 inline-flex items-center rounded-xl bg-white border border-gray-200 text-gray-700 text-sm font-semibold hover:bg-gray-50 transition">
+            Profil Admin
         </a>
     </div>
 
@@ -123,8 +120,4 @@
         @endif
     </div>
 </div>
-@endsection
-
-@section('bottom_nav')
-    @include('layouts.bottom_nav_admin')
 @endsection
