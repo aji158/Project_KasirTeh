@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Kasir;
 use App\Http\Controllers\Controller;
 use App\Models\Bahan;
 use App\Models\DetailTransaksi;
+use App\Models\Member;
 use App\Models\Menu;
 use App\Models\Promo;
+use App\Models\RiwayatPoin;
 use App\Models\RiwayatStok;
 use App\Models\Transaksi;
 use Illuminate\Http\Request;
@@ -22,6 +24,7 @@ class TransaksiController extends Controller
             'keranjang.*.menu_id'   => 'required|integer|exists:menu,id',
             'keranjang.*.jumlah'    => 'required|integer|min:1',
             'promo_id'              => 'nullable|integer|exists:promo,id',
+            'member_id'             => 'nullable|integer|exists:member,id',
             'metode_pembayaran'     => 'required|in:tunai,qris',
             'jumlah_dibayar'        => 'nullable|integer',
         ]);
@@ -85,10 +88,20 @@ class TransaksiController extends Controller
             $request->validate(['jumlah_dibayar' => "required|integer|min:{$totalBayar}"]);
         }
 
+        $poinDidapat = 0;
+
         try {
             DB::transaction(function () use (
-                $data, $menuMap, $subtotal, $totalDiskon, $totalBayar, $promo, $itemGratis, &$transaksi
+                $data, $menuMap, $subtotal, $totalDiskon, $totalBayar, $promo, $itemGratis, &$transaksi, &$poinDidapat
             ) {
+                $member = null;
+                if (! empty($data['member_id'])) {
+                    $member = Member::lockForUpdate()->find($data['member_id']);
+                    if (! $member || ! $member->aktif) {
+                        throw new \Exception('Member tidak aktif atau tidak ditemukan.');
+                    }
+                }
+
                 // Susun keranjang lengkap (termasuk item gratis jika ada)
                 $keranjang = collect($data['keranjang']);
                 if ($itemGratis) {
@@ -139,6 +152,7 @@ class TransaksiController extends Controller
                     'nomor_invoice'      => $invoice,
                     'pengguna_id'        => auth()->id(),
                     'promo_id'           => $promo?->id,
+                    'member_id'          => $member?->id,
                     'subtotal'           => $subtotal,
                     'total_diskon'       => $totalDiskon,
                     'total_bayar'        => $totalBayar,
@@ -177,13 +191,33 @@ class TransaksiController extends Controller
                         'keterangan'       => "Transaksi {$invoice}",
                     ]);
                 }
+
+                // Tambah poin member & catat riwayat di dalam transaksi DB yang sama
+                if ($member) {
+                    $poinDidapat = Member::hitungPoin($totalBayar);
+                    if ($poinDidapat > 0) {
+                        $poinSebelum = $member->poin;
+                        $poinSesudah = $poinSebelum + $poinDidapat;
+                        $member->increment('poin', $poinDidapat);
+                        RiwayatPoin::create([
+                            'member_id'    => $member->id,
+                            'transaksi_id' => $transaksi->id,
+                            'jenis'        => 'masuk',
+                            'jumlah_poin'  => $poinDidapat,
+                            'poin_sebelum' => $poinSebelum,
+                            'poin_sesudah' => $poinSesudah,
+                            'keterangan'   => "Transaksi {$invoice}",
+                        ]);
+                    }
+                }
             });
         } catch (\Exception $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         }
 
         return response()->json([
-            'transaksi' => $transaksi->load('detail', 'promo'),
+            'transaksi' => $transaksi->load('detail', 'promo', 'member'),
+            'poin_didapat' => $poinDidapat,
         ]);
     }
 }

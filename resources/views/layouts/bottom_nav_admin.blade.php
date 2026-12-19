@@ -9,7 +9,10 @@ $nav = [
 @endphp
 
 @foreach ($nav as $item)
-    @php $aktif = request()->routeIs($item['route']); @endphp
+    @php
+        $aktif = request()->routeIs($item['route'])
+            || ($item['route'] === 'admin.akun' && request()->routeIs('admin.member'));
+    @endphp
     <a href="{{ route($item['route']) }}"
         class="flex-1 flex flex-col items-center justify-center py-2 gap-1 text-xs font-medium transition
                {{ $aktif ? 'text-green-600' : 'text-gray-400 hover:text-gray-600' }}">

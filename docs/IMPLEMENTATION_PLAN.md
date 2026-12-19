@@ -703,3 +703,31 @@ admin.akun.kasir.toggle     POST  /admin/akun/kasir/{pengguna}/toggle
 - [x] Tombol "Cek Poin Member" di `resources/views/landing.blade.php` mengarah ke `route('member.index')` tanpa modal placeholder
 - [x] `tests/Feature/MemberPortalTest.php` lulus via `wsl php artisan test`
 - [x] `wsl php artisan migrate`, `wsl npm run build`, `wsl php artisan view:clear`, dan pembaruan `PROGRESS.md` selesai
+
+### Bagian 16 — Integrasi Poin, Daftar Kilat POS, Daftar Mandiri & Kelola Member Admin
+
+**Cakupan:** peningkatan normalisasi `no_hp` di `Member`; pendaftaran mandiri di `/member` (`POST /member/daftar`, `member.daftar`) + pembaruan copy di `landing.blade.php`; endpoint kasir cari member aktif & daftar kilat (`GET /kasir/member/cari`, `POST /kasir/member/daftar`) + integrasi di modal bayar & struk sukses POS (`resources/views/kasir/pos/_modal_bayar.blade.php`, `_modal_sukses.blade.php`, `_script.blade.php`); mutasi poin & `RiwayatPoin` atomik di `TransaksiController::simpan()`; halaman kelola member ringkas di admin (`GET /admin/member`, `POST /admin/member/{member}/toggle`); serta feature test lengkap.
+**TIDAK termasuk:** penukaran poin (redeem), OTP/verifikasi SMS, maupun edit saldo poin manual.
+
+**Keputusan Bisnis:**
+- Rumus poin dihitung ulang di server: 1 poin per Rp3.000 (`Member::hitungPoin($totalBayar)` = `intdiv(total_bayar, 3000)`).
+- Normalisasi `no_hp`: hapus spasi & tanda strip (`-`), konsistenkan awalan `+62`/`62` menjadi `0`.
+- Transaksi tamu tanpa `member_id` tetap berjalan normal.
+
+**Langkah:**
+1. Perkuat `Member::normalisasiNoHp()` untuk merapikan spasi, `-`, serta awalan `+62`/`62` ke `0`.
+2. Tambah route `POST /member/daftar` (`member.daftar`) pada `MemberPortalController`: validasi Indonesia (`nama`, `no_hp` unik setelah normalisasi), buat member baru (`poin = 0`, `aktif = true`), redirect ke `/member?no_hp=...` dengan flash sukses; tampilkan tombol/form Daftar Member di `resources/views/member/index.blade.php` (termasuk saat nomor tidak ditemukan) dan perbarui teks FAQ di `landing.blade.php`.
+3. Tambah `MemberKasirController` (`GET /kasir/member/cari`, `POST /kasir/member/daftar`) di grup kasir dan integrasikan pencarian member opsional, daftar kilat, serta tampilan poin didapat di `_modal_bayar.blade.php`, `_modal_sukses.blade.php`, dan `_script.blade.php`.
+4. Perbarui `TransaksiController::simpan()`: validasi `member_id` nullable; dalam `DB::transaction` yang sama dengan `lockForUpdate` stok & invoice, kunci baris member, tolak bila nonaktif (422), simpan `member_id`, tambahkan poin jika `hitungPoin($totalBayar) > 0`, dan catat `RiwayatPoin` (`jenis = 'masuk'`). Rollback penuh bila stok kurang / gagal.
+5. Tambah `MemberAdminController` (`GET /admin/member`, `POST /admin/member/{member}/toggle`), view `resources/views/admin/member.blade.php`, serta tautan tab `Member` di `admin/akun.blade.php` & penanda aktif di `bottom_nav_admin.blade.php`.
+6. Tambah feature test (`MemberIntegrasiTest.php`), lalu jalankan `wsl npm run build`, `wsl php artisan view:clear`, `wsl php artisan test`, dan perbarui `PROGRESS.md`.
+
+**Checklist:**
+- [x] Spesifikasi & checklist Bagian 16 tercatat di `docs/IMPLEMENTATION_PLAN.md`
+- [x] Normalisasi `no_hp` konsisten (`spasi`, `-`, `+62`/`62` -> `0`) di `Member`
+- [x] Form & route `POST /member/daftar` (`member.daftar`) dengan validasi Indonesia di portal `/member` + penyesuaian `landing.blade.php`
+- [x] Endpoint kasir `/kasir/member/cari` & `/kasir/member/daftar` serta integrasi modal bayar & modal sukses POS
+- [x] Mutasi poin + `RiwayatPoin` atomik di `TransaksiController::simpan()` (rollback penuh saat gagal, transaksi tamu tetap normal)
+- [x] Halaman kelola member ringkas `/admin/member` + toggle aktif/nonaktif (akses khusus admin)
+- [x] Feature test Bagian 16 lulus via `wsl php artisan test`
+- [x] `wsl npm run build`, `wsl php artisan view:clear`, dan pembaruan `PROGRESS.md` selesai

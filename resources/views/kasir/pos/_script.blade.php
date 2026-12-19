@@ -18,6 +18,15 @@ function pos() {
     errorPesan: '',
     prosesLoading: false,
     hasilTransaksi: null,
+    poinDidapat: 0,
+    memberNoHp: '',
+    memberNoHpNormal: '',
+    memberTerpilih: null,
+    memberLoading: false,
+    memberError: '',
+    memberBelumTerdaftar: false,
+    daftarKilatNama: '',
+    daftarKilatLoading: false,
     invoicePreview: '',
     jamSekarang: '',
     konfirmasiKosong: false,
@@ -131,6 +140,85 @@ function pos() {
       return 0;
     },
     total() { return Math.max(0, this.subtotal() - this.diskon()); },
+    estimasiPoin() { return Math.floor(this.total() / {{ \App\Models\Member::RUPIAH_PER_POIN }}); },
+
+    resetMember() {
+      this.memberNoHp = '';
+      this.memberNoHpNormal = '';
+      this.memberTerpilih = null;
+      this.memberLoading = false;
+      this.memberError = '';
+      this.memberBelumTerdaftar = false;
+      this.daftarKilatNama = '';
+      this.daftarKilatLoading = false;
+    },
+    lepasMember() {
+      this.resetMember();
+    },
+    async cariMember() {
+      const input = (this.memberNoHp || '').trim();
+      this.memberError = '';
+      this.memberBelumTerdaftar = false;
+      if (!input) {
+        this.memberError = 'Masukkan nomor HP member terlebih dahulu.';
+        return;
+      }
+      this.memberLoading = true;
+      try {
+        const r = await fetch(`{{ route("kasir.member.cari") }}?no_hp=${encodeURIComponent(input)}`, {
+          headers: { 'Accept': 'application/json' },
+        });
+        const json = await r.json();
+        if (r.ok && json.member) {
+          this.memberTerpilih = json.member;
+          this.memberBelumTerdaftar = false;
+          this.memberError = '';
+        } else if (r.status === 404 && json.status === 'tidak_ditemukan') {
+          this.memberNoHpNormal = json.no_hp || input;
+          this.memberBelumTerdaftar = true;
+          this.daftarKilatNama = '';
+        } else {
+          this.memberError = json.message ?? 'Member tidak dapat digunakan.';
+        }
+      } catch (e) {
+        this.memberError = 'Gagal mencari member.';
+      } finally {
+        this.memberLoading = false;
+      }
+    },
+    async daftarMemberKilat() {
+      const nama = (this.daftarKilatNama || '').trim();
+      const noHp = (this.memberNoHpNormal || this.memberNoHp || '').trim();
+      this.memberError = '';
+      if (!nama) {
+        this.memberError = 'Nama member wajib diisi untuk daftar kilat.';
+        return;
+      }
+      this.daftarKilatLoading = true;
+      try {
+        const token = document.querySelector('meta[name=csrf-token]').content;
+        const r = await fetch('{{ route("kasir.member.daftar") }}', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token },
+          body: JSON.stringify({ nama, no_hp: noHp }),
+        });
+        const json = await r.json();
+        if (!r.ok) {
+          const firstErr = json.errors ? Object.values(json.errors)[0]?.[0] : null;
+          this.memberError = firstErr ?? json.message ?? 'Gagal mendaftarkan member.';
+          return;
+        }
+        this.memberTerpilih = json.member;
+        this.memberBelumTerdaftar = false;
+        this.daftarKilatNama = '';
+        this.memberError = '';
+        this.tampilToast(`Member ${json.member.nama} terdaftar`);
+      } catch (e) {
+        this.memberError = 'Gagal terhubung ke server saat mendaftar member.';
+      } finally {
+        this.daftarKilatLoading = false;
+      }
+    },
 
     hitungDiskon() {
       // validasi syarat promo masih terpenuhi
@@ -171,6 +259,7 @@ function pos() {
 
     bukaModalBayar() {
       this.nominal = 0; this.errorPesan = ''; this.metode = 'tunai';
+      this.resetMember();
       // preview invoice: INV-YYMMDD-??? sebagai placeholder sebelum server respond
       const now = new Date();
       const ymd = String(now.getFullYear()).slice(2)
@@ -187,6 +276,7 @@ function pos() {
       const payload = {
         keranjang: this.keranjang.map(i => ({ menu_id: i.id, jumlah: i.jumlah })),
         promo_id: this.promoTerpilih?.id ?? null,
+        member_id: this.memberTerpilih?.id ?? null,
         metode_pembayaran: this.metode,
         jumlah_dibayar: this.metode === 'tunai' ? this.nominal : null,
         _token: document.querySelector('meta[name=csrf-token]').content,
@@ -200,6 +290,7 @@ function pos() {
         const json = await r.json();
         if (!r.ok) { this.errorPesan = json.message ?? 'Terjadi kesalahan.'; return; }
         this.hasilTransaksi = json.transaksi;
+        this.poinDidapat = Number(json.poin_didapat ?? 0);
         this.jamSekarang = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
         this.modalBayar = false;
         this.modalSukses = true;
@@ -212,7 +303,8 @@ function pos() {
 
     transaksiBaruReset() {
       this.keranjang = []; this.promoTerpilih = null; this.promoTemp = null;
-      this.promoList = []; this.hasilTransaksi = null;
+      this.promoList = []; this.hasilTransaksi = null; this.poinDidapat = 0;
+      this.resetMember();
       this.modalSukses = false; this.nominal = 0; this.invoicePreview = '';
       this.hapusSimpanan();
     },

@@ -39,7 +39,7 @@
     $daftarFaq = [
         [
             'tanya' => 'Bagaimana cara mengumpulkan poin member?',
-            'jawab' => 'Setiap belanja Rp3.000 bernilai 1 poin member. Saldo dan riwayat poin dapat dicek langsung di halaman Cek Poin Member memakai nomor HP terdaftar; pencatatan otomatis di kasir segera diaktifkan.',
+            'jawab' => 'Setiap belanja Rp3.000 bernilai 1 poin member dan tercatat otomatis saat pembayaran di kasir Cabang Desa maupun Cabang Kletikan. Anda dapat mengecek saldo poin atau mendaftar member baru di halaman Cek Poin Member memakai nomor HP.',
         ],
         [
             'tanya' => 'Metode pembayaran apa saja yang diterima di kedai?',

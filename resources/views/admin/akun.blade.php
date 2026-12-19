@@ -25,6 +25,10 @@
             :class="tab === 'kasir' ? 'bg-primary text-white' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'">
             Kasir
         </button>
+        <a href="{{ route('admin.member') }}"
+            class="h-11 px-4 inline-flex items-center rounded-xl text-sm font-semibold bg-white text-gray-600 border border-gray-200 hover:bg-gray-50 transition">
+            Member
+        </a>
     </div>
 
     @if (session('pesan_sukses'))

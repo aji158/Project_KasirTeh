@@ -49,4 +49,34 @@ class MemberPortalController extends Controller
             'rupiahPerPoin' => Member::RUPIAH_PER_POIN,
         ]);
     }
+
+    public function daftar(Request $request)
+    {
+        $request->merge([
+            'nama' => trim((string) $request->input('nama', '')),
+            'no_hp' => Member::normalisasiNoHp((string) $request->input('no_hp', '')),
+        ]);
+
+        $data = $request->validate([
+            'nama' => ['required', 'string', 'max:100'],
+            'no_hp' => ['required', 'string', 'regex:/^0[0-9]{8,14}$/', 'unique:member,no_hp'],
+        ], [
+            'nama.required' => 'Nama member wajib diisi.',
+            'nama.max' => 'Nama member maksimal 100 karakter.',
+            'no_hp.required' => 'Nomor HP wajib diisi.',
+            'no_hp.regex' => 'Format nomor HP tidak valid. Gunakan angka 08xxxxxxxxxx atau +628xxxxxxxxxx.',
+            'no_hp.unique' => 'Nomor HP sudah terdaftar sebagai member.',
+        ]);
+
+        $member = Member::create([
+            'nama' => $data['nama'],
+            'no_hp' => $data['no_hp'],
+            'poin' => 0,
+            'aktif' => true,
+        ]);
+
+        return redirect()
+            ->route('member.index', ['no_hp' => $member->no_hp])
+            ->with('pesan_sukses', "Pendaftaran berhasil. Selamat datang, {$member->nama}!");
+    }
 }

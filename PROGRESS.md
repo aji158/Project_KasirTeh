@@ -60,6 +60,7 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 |--------|-----|--------|
 | GET | `/` | Landing page publik (`landing`) |
 | GET | `/member` | Portal cek poin & riwayat member read-only (`member.index`) |
+| POST | `/member/daftar` | Pendaftaran mandiri member baru (`member.daftar`) |
 
 ### Auth
 | Method | URL | Fungsi |
@@ -73,7 +74,9 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 |--------|-----|--------|
 | GET | `/kasir` | POS utama (pos.index) |
 | GET | `/kasir/promos` | Daftar promo aktif hari ini (JSON) |
-| POST | `/kasir/transaksi` | Simpan transaksi + kurangi stok + catat riwayat |
+| GET | `/kasir/member/cari` | Cari member aktif by `no_hp` (JSON) |
+| POST | `/kasir/member/daftar` | Daftar kilat member baru dari POS (JSON) |
+| POST | `/kasir/transaksi` | Simpan transaksi + kurangi stok + tambah poin member + catat riwayat |
 | GET | `/kasir/menu` | Daftar menu read-only |
 | GET | `/kasir/stok` | Halaman stok + histori |
 | POST | `/kasir/stok/{bahan}` | Ubah stok manual (tambah/kurangi) |
@@ -104,6 +107,8 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 | POST | `/admin/promo` | Tambah promo (`admin.promo.store`) |
 | PUT | `/admin/promo/{promo}` | Edit promo (`admin.promo.update`) |
 | POST | `/admin/promo/{promo}/nonaktifkan` | Toggle aktif/nonaktif promo (`admin.promo.nonaktifkan`) |
+| GET | `/admin/member` | Kelola member ringkas (`admin.member`) |
+| POST | `/admin/member/{member}/toggle` | Toggle aktif/nonaktif member (`admin.member.toggle`) |
 
 ---
 
@@ -400,6 +405,22 @@ Catatan: `public/images/hero-esteh.jpg` belum tersedia di repo sehingga hero oto
 | `wsl php artisan migrate`, `wsl npm run build`, `wsl php artisan view:clear`, `wsl php artisan test` | SELESAI |
 
 Catatan: Integrasi input member pada modal bayar POS kasir serta penukaran poin belum termasuk tahap ini (dijadwalkan di Bagian 16). Verifikasi visual langsung di browser belum dilakukan.
+
+---
+
+## Bagian 16 — Integrasi Poin, Daftar Kilat POS, Daftar Mandiri & Kelola Member Admin
+
+| Item | Status |
+|------|--------|
+| `Member::normalisasiNoHp()`: rapikan spasi, `-`, serta konversi awalan `+62`/`62` menjadi `0` | SELESAI |
+| `POST /member/daftar` (`member.daftar`) & form Daftar Member di `member/index.blade.php` (muncul di state belum terdaftar & halaman awal, validasi Bahasa Indonesia); pembaruan FAQ di `landing.blade.php` | SELESAI |
+| `MemberKasirController` (`GET /kasir/member/cari`, `POST /kasir/member/daftar`) + integrasi pencarian member opsional, daftar kilat, estimasi poin, dan info poin di modal bayar & modal sukses POS | SELESAI |
+| `TransaksiController::simpan()`: validasi `member_id` nullable, `lockForUpdate` member aktif, tambah poin via `Member::hitungPoin($totalBayar)`, catat `RiwayatPoin` (`masuk`) dalam satu `DB::transaction` (rollback penuh saat gagal, transaksi tamu tetap normal) | SELESAI |
+| `MemberAdminController` (`GET /admin/member`, `POST /admin/member/{member}/toggle`), view `admin/member.blade.php` (pencarian + daftar + toggle status), tab `Member` di `admin/akun.blade.php` & highlight bottom nav | SELESAI |
+| `MemberIntegrasiTest` (8 test): daftar mandiri, validasi, cari & daftar kilat kasir, transaksi + mutasi poin/riwayat, rollback saat stok kurang, tolak member nonaktif, transaksi tamu, serta akses & toggle `/admin/member` | SELESAI — 54 test lulus (262 assertions) |
+| `wsl npm run build`, `wsl php artisan view:clear`, `wsl php artisan test` | SELESAI |
+
+Catatan: Penukaran poin (redeem) dan OTP belum termasuk tahap ini. Verifikasi tampilan visual langsung di browser belum dilakukan.
 
 ## Tugas Berikutnya (Disarankan)
 

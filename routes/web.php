@@ -8,9 +8,11 @@ use App\Http\Controllers\Kasir\PosController;
 use App\Http\Controllers\Kasir\TransaksiController;
 use App\Http\Controllers\Kasir\RiwayatController;
 use App\Http\Controllers\Kasir\MenuKasirController;
+use App\Http\Controllers\Kasir\MemberKasirController;
 use App\Http\Controllers\Kasir\StokController;
 use App\Http\Controllers\Admin\KasirAdminController;
 use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Admin\MemberAdminController;
 use App\Http\Controllers\Admin\MenuAdminController;
 use App\Http\Controllers\Admin\PromoAdminController;
 use App\Http\Controllers\Admin\StokAdminController;
@@ -23,6 +25,7 @@ Route::get('/', [LandingController::class, 'index'])->name('landing');
 // Portal member publik (terisolasi dari guard/sesi pengguna kasir & admin)
 Route::prefix('member')->name('member.')->group(function () {
     Route::get('/', [MemberPortalController::class, 'index'])->name('index');
+    Route::post('/daftar', [MemberPortalController::class, 'daftar'])->name('daftar');
 });
 
 // Auth
@@ -36,6 +39,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 Route::prefix('kasir')->name('kasir.')->middleware(['auth', 'peran:kasir'])->group(function () {
     Route::get('/',        [PosController::class, 'index'])->name('pos');
     Route::get('/promos',  [PosController::class, 'promos'])->name('promos');
+    Route::get('/member/cari', [MemberKasirController::class, 'cari'])->name('member.cari');
+    Route::post('/member/daftar', [MemberKasirController::class, 'daftar'])->name('member.daftar');
     Route::post('/transaksi', [TransaksiController::class, 'simpan'])->name('transaksi');
     Route::get('/akun',    [AkunController::class, 'tampil'])->name('akun');
     Route::post('/akun/password', [AkunController::class, 'gantiPassword'])->name('akun.password');
@@ -74,4 +79,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'peran:admin'])->gro
     Route::post('/promo',               [PromoAdminController::class, 'store'])->name('promo.store');
     Route::put('/promo/{promo}',        [PromoAdminController::class, 'update'])->name('promo.update');
     Route::post('/promo/{promo}/nonaktifkan', [PromoAdminController::class, 'nonaktifkan'])->name('promo.nonaktifkan');
+
+    Route::get('/member', [MemberAdminController::class, 'index'])->name('member');
+    Route::post('/member/{member}/toggle', [MemberAdminController::class, 'toggle'])->name('member.toggle');
 });

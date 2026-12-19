@@ -1,9 +1,69 @@
 <div x-show="modalBayar" x-cloak class="fixed inset-0 z-50 flex items-center justify-center">
   <div class="absolute inset-0 bg-black/40" @click="tutupModalBayar()"></div>
-  <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-6">
-    <h3 class="font-bold text-xl mb-1">Pembayaran</h3>
-    <p class="text-sm text-gray-500">Total Pembayaran</p>
-    <p class="text-3xl font-extrabold text-green-600 mb-4" x-text="`Rp${fmt(total())}`"></p>
+  <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-6 max-h-[90dvh] overflow-y-auto">
+    <div class="flex items-start justify-between gap-3 mb-1">
+      <h3 class="font-bold text-xl text-ink">Pembayaran</h3>
+      <button type="button" @click="tutupModalBayar()" aria-label="Tutup modal pembayaran"
+        class="w-11 h-11 -mt-2 -mr-2 rounded-xl text-gray-600 hover:bg-gray-100 flex items-center justify-center text-2xl leading-none transition">&times;</button>
+    </div>
+    <p class="text-sm text-gray-600">Total Pembayaran</p>
+    <p class="text-3xl font-extrabold text-primary mb-4 tabular-nums" x-text="`Rp${fmt(total())}`"></p>
+
+    {{-- Member Opsional --}}
+    <div class="mb-5 p-3.5 rounded-2xl border border-gray-200 bg-gray-50/70">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <label for="pos-member-no-hp" class="text-xs font-semibold text-gray-600 uppercase tracking-wide">Member (Opsional)</label>
+        <span class="text-xs text-gray-600 tabular-nums" x-text="`Estimasi +${estimasiPoin()} poin`"></span>
+      </div>
+
+      <template x-if="!memberTerpilih">
+        <div class="space-y-2.5">
+          <div class="flex gap-2">
+            <input id="pos-member-no-hp" type="tel" inputmode="tel" x-model="memberNoHp"
+              @keydown.enter.prevent="cariMember()"
+              placeholder="No. HP member, mis. 08xxxxxxxxxx"
+              class="flex-1 min-w-0 h-11 px-3 rounded-xl border border-gray-300 bg-white text-sm text-ink placeholder:text-gray-500 focus:border-primary focus:outline-none">
+            <button type="button" @click="cariMember()" :disabled="memberLoading"
+              class="h-11 px-4 rounded-xl bg-primary hover:bg-primary-hover disabled:opacity-60 text-white text-sm font-semibold transition shrink-0">
+              <span x-text="memberLoading ? '...' : 'Cari'"></span>
+            </button>
+          </div>
+
+          <p x-show="memberError" x-text="memberError" class="text-xs text-bahaya font-medium"></p>
+
+          <div x-show="memberBelumTerdaftar" x-cloak class="pt-2 border-t border-gray-200 space-y-2">
+            <p class="text-xs text-gray-700">
+              Nomor <span class="font-semibold text-ink tabular-nums" x-text="memberNoHpNormal"></span> belum terdaftar. Daftar kilat sekarang:
+            </p>
+            <div class="flex gap-2">
+              <input type="text" x-model="daftarKilatNama" maxlength="100"
+                @keydown.enter.prevent="daftarMemberKilat()"
+                aria-label="Nama member baru"
+                placeholder="Nama member baru"
+                class="flex-1 min-w-0 h-11 px-3 rounded-xl border border-gray-300 bg-white text-sm text-ink placeholder:text-gray-500 focus:border-primary focus:outline-none">
+              <button type="button" @click="daftarMemberKilat()" :disabled="daftarKilatLoading"
+                class="h-11 px-3.5 rounded-xl bg-primary hover:bg-primary-hover disabled:opacity-60 text-white text-xs font-semibold transition shrink-0">
+                <span x-text="daftarKilatLoading ? 'Menyimpan...' : 'Daftar Kilat'"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <template x-if="memberTerpilih">
+        <div class="bg-primary-soft border border-green-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-ink truncate" x-text="memberTerpilih.nama"></p>
+            <p class="text-xs text-green-700 tabular-nums"
+              x-text="`${memberTerpilih.no_hp} · Saldo ${fmt(memberTerpilih.poin)} poin`"></p>
+          </div>
+          <button type="button" @click="lepasMember()"
+            class="h-11 px-3 rounded-xl border border-green-300 bg-white hover:bg-green-50 text-xs font-semibold text-ink transition shrink-0">
+            Lepas
+          </button>
+        </div>
+      </template>
+    </div>
 
     {{-- Toggle Metode --}}
     <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Metode Pembayaran</p>

@@ -42,6 +42,18 @@
       </div>
     </div>
 
+    <template x-if="hasilTransaksi?.member">
+      <div class="bg-primary-soft border border-green-200 rounded-xl px-4 py-2.5 text-left text-xs text-ink mb-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold" x-text="hasilTransaksi.member.nama"></span>
+          <span class="bg-aksen text-ink font-bold px-2 py-0.5 rounded-md tabular-nums"
+            x-text="poinDidapat > 0 ? `+${fmt(poinDidapat)} poin` : '+0 poin'"></span>
+        </div>
+        <p class="text-green-700 mt-0.5 tabular-nums"
+          x-text="`Saldo poin sekarang: ${fmt(hasilTransaksi.member.poin)} poin`"></p>
+      </div>
+    </template>
+
     <div class="bg-green-50 rounded-xl px-4 py-2 text-xs text-green-600 mb-4">Bukti transaksi tersimpan otomatis</div>
     <button @click="transaksiBaruReset()"
       class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3.5 rounded-2xl transition">

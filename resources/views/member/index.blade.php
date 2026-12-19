@@ -73,6 +73,12 @@
                 </p>
             </div>
 
+            @if (session('pesan_sukses'))
+                <div role="status" class="bg-primary-soft border border-green-300 text-green-800 rounded-2xl px-5 py-4 text-sm font-medium">
+                    {{ session('pesan_sukses') }}
+                </div>
+            @endif
+
             {{-- Form Pencarian Nomor HP --}}
             <section aria-label="Pencarian nomor HP member" class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6">
                 <form
@@ -87,7 +93,7 @@
                             Nomor HP Member
                         </label>
                         <p id="bantuan-no-hp" class="mt-1 text-xs sm:text-sm text-gray-600">
-                            Spasi dan tanda strip (-) akan dirapikan otomatis saat pencarian.
+                            Spasi, tanda strip (-), serta awalan +62/62 akan dirapikan otomatis saat pencarian.
                         </p>
                         <div class="mt-2.5 flex flex-col sm:flex-row gap-3">
                             <input
@@ -126,13 +132,80 @@
 
             {{-- Hasil Pencarian --}}
             @if ($statusPencarian === 'belum_cari')
-                <section aria-label="Informasi program poin" class="bg-primary-soft border border-green-200 rounded-2xl p-5 sm:p-6">
-                    <h2 class="text-base font-bold text-ink">Informasi Poin Member</h2>
-                    <ul class="mt-3 space-y-2 text-sm text-gray-700 leading-relaxed">
-                        <li>Perhitungan poin: setiap transaksi kelipatan Rp{{ number_format($rupiahPerPoin, 0, ',', '.') }} mendapatkan 1 poin.</li>
-                        <li>Pengecekan saldo bersifat lihat saja (read-only) memakai nomor HP terdaftar tanpa kode OTP.</li>
-                        <li>Belum terdaftar sebagai member? Informasikan nomor HP Anda kepada kasir di Cabang Desa atau Cabang Kletikan.</li>
-                    </ul>
+                <section aria-label="Informasi program poin" x-data="{ bukaDaftar: {{ $errors->any() ? 'true' : 'false' }} }" class="space-y-4">
+                    <div class="bg-primary-soft border border-green-200 rounded-2xl p-5 sm:p-6">
+                        <h2 class="text-base font-bold text-ink">Informasi Poin Member</h2>
+                        <ul class="mt-3 space-y-2 text-sm text-gray-700 leading-relaxed">
+                            <li>Perhitungan poin: setiap transaksi kelipatan Rp{{ number_format($rupiahPerPoin, 0, ',', '.') }} mendapatkan 1 poin.</li>
+                            <li>Pengecekan saldo bersifat lihat saja (read-only) memakai nomor HP terdaftar tanpa kode OTP.</li>
+                            <li>Belum jadi member? Daftar langsung di bawah ini atau lewat kasir saat bertransaksi di Cabang Desa maupun Cabang Kletikan.</li>
+                        </ul>
+                        <div class="mt-4">
+                            <button
+                                type="button"
+                                @click="bukaDaftar = !bukaDaftar"
+                                :aria-expanded="bukaDaftar.toString()"
+                                aria-controls="form-daftar-mandiri"
+                                class="min-h-11 px-5 inline-flex items-center justify-center rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                            >
+                                <span x-text="bukaDaftar ? 'Tutup Form Pendaftaran' : 'Daftar Member Baru'"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="form-daftar-mandiri" x-show="bukaDaftar" x-cloak class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6">
+                        <h2 class="text-lg font-bold text-ink">Daftar Member Baru</h2>
+                        <p class="mt-1 text-sm text-gray-600">
+                            Isi nama dan nomor HP aktif Anda. Saldo awal dimulai dari 0 poin dan langsung aktif digunakan di kasir.
+                        </p>
+                        @if ($errors->any())
+                            <div role="alert" class="mt-4 px-4 py-3 bg-red-50 border border-red-200 text-bahaya rounded-xl text-sm">
+                                <ul class="list-disc list-inside space-y-0.5">
+                                    @foreach ($errors->all() as $pesan)
+                                        <li>{{ $pesan }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+                        <form method="POST" action="{{ route('member.daftar') }}" x-data="{ sedangDaftar: false }" @submit="sedangDaftar = true" class="mt-4 space-y-4">
+                            @csrf
+                            <div>
+                                <label for="daftar_nama_awal" class="block text-sm font-semibold text-ink">Nama Lengkap</label>
+                                <input
+                                    id="daftar_nama_awal"
+                                    name="nama"
+                                    type="text"
+                                    required
+                                    maxlength="100"
+                                    value="{{ old('nama') }}"
+                                    placeholder="Masukkan nama Anda"
+                                    class="mt-1.5 w-full min-h-11 px-4 rounded-xl border bg-white text-base text-ink placeholder:text-gray-500 focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary {{ $errors->has('nama') ? 'border-red-400 bg-red-50' : 'border-gray-300' }}"
+                                >
+                            </div>
+                            <div>
+                                <label for="daftar_no_hp_awal" class="block text-sm font-semibold text-ink">Nomor HP</label>
+                                <input
+                                    id="daftar_no_hp_awal"
+                                    name="no_hp"
+                                    type="tel"
+                                    inputmode="tel"
+                                    required
+                                    value="{{ old('no_hp') }}"
+                                    placeholder="Masukkan nomor HP Anda, mis. 08xxxxxxxxxx"
+                                    class="mt-1.5 w-full min-h-11 px-4 rounded-xl border bg-white text-base text-ink placeholder:text-gray-500 focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary {{ $errors->has('no_hp') ? 'border-red-400 bg-red-50' : 'border-gray-300' }}"
+                                >
+                            </div>
+                            <button
+                                type="submit"
+                                :disabled="sedangDaftar"
+                                :aria-busy="sedangDaftar.toString()"
+                                class="min-h-11 px-6 inline-flex items-center justify-center rounded-xl bg-primary hover:bg-primary-hover active:bg-green-800 disabled:opacity-60 text-white text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                            >
+                                <span x-show="!sedangDaftar">Daftar Member</span>
+                                <span x-show="sedangDaftar" x-cloak>Mendaftarkan...</span>
+                            </button>
+                        </form>
+                    </div>
                 </section>
             @elseif ($statusPencarian === 'kosong')
                 <section role="alert" class="bg-white border border-red-200 rounded-2xl p-5 sm:p-6">
@@ -151,19 +224,90 @@
                     </div>
                 </section>
             @elseif ($statusPencarian === 'tidak_ditemukan')
-                <section role="status" class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6">
-                    <div class="flex items-start gap-3">
-                        <span class="w-9 h-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0" aria-hidden="true">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
-                            </svg>
-                        </span>
-                        <div>
-                            <h2 class="text-base font-bold text-ink">Nomor belum terdaftar</h2>
-                            <p class="mt-1 text-sm text-gray-700 leading-relaxed">
-                                Nomor <span class="font-semibold text-ink tabular-nums">{{ $noHpNormal }}</span> belum terdaftar sebagai member 3 Berkah Esteh. Periksa kembali penulisan nomor Anda atau daftarkan nomor melalui kasir di Cabang Desa maupun Cabang Kletikan.
-                            </p>
+                <section role="status" x-data="{ bukaDaftar: {{ $errors->any() ? 'true' : 'false' }} }" class="space-y-4">
+                    <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6">
+                        <div class="flex items-start gap-3">
+                            <span class="w-9 h-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0" aria-hidden="true">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                                </svg>
+                            </span>
+                            <div class="flex-1">
+                                <h2 class="text-base font-bold text-ink">Nomor belum terdaftar</h2>
+                                <p class="mt-1 text-sm text-gray-700 leading-relaxed">
+                                    Nomor <span class="font-semibold text-ink tabular-nums">{{ $noHpNormal }}</span> belum terdaftar sebagai member 3 Berkah Esteh. Anda bisa memeriksa nomor lain atau mendaftar langsung sekarang.
+                                </p>
+                                <div class="mt-4 flex flex-wrap gap-3">
+                                    <button
+                                        type="button"
+                                        @click="bukaDaftar = !bukaDaftar"
+                                        :aria-expanded="bukaDaftar.toString()"
+                                        aria-controls="form-daftar-member"
+                                        class="min-h-11 px-5 inline-flex items-center justify-center rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                                    >
+                                        <span x-text="bukaDaftar ? 'Tutup Form Daftar' : 'Daftar Member'"></span>
+                                    </button>
+                                    <a href="{{ route('member.index') }}"
+                                        class="min-h-11 px-5 inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-ink text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                                        Cari nomor lain
+                                    </a>
+                                </div>
+                            </div>
                         </div>
+                    </div>
+
+                    <div id="form-daftar-member" x-show="bukaDaftar" x-cloak class="bg-white border border-green-200 rounded-2xl p-5 sm:p-6">
+                        <h2 class="text-lg font-bold text-ink">Daftar Member</h2>
+                        <p class="mt-1 text-sm text-gray-600">
+                            Lengkapi nama dan nomor HP Anda. Keanggotaan langsung aktif dengan saldo awal 0 poin.
+                        </p>
+                        @if ($errors->any())
+                            <div role="alert" class="mt-4 px-4 py-3 bg-red-50 border border-red-200 text-bahaya rounded-xl text-sm">
+                                <ul class="list-disc list-inside space-y-0.5">
+                                    @foreach ($errors->all() as $pesan)
+                                        <li>{{ $pesan }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+                        <form method="POST" action="{{ route('member.daftar') }}" x-data="{ sedangDaftar: false }" @submit="sedangDaftar = true" class="mt-4 space-y-4">
+                            @csrf
+                            <div>
+                                <label for="daftar_nama" class="block text-sm font-semibold text-ink">Nama Lengkap</label>
+                                <input
+                                    id="daftar_nama"
+                                    name="nama"
+                                    type="text"
+                                    required
+                                    maxlength="100"
+                                    value="{{ old('nama') }}"
+                                    placeholder="Masukkan nama Anda"
+                                    class="mt-1.5 w-full min-h-11 px-4 rounded-xl border bg-white text-base text-ink placeholder:text-gray-500 focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary {{ $errors->has('nama') ? 'border-red-400 bg-red-50' : 'border-gray-300' }}"
+                                >
+                            </div>
+                            <div>
+                                <label for="daftar_no_hp" class="block text-sm font-semibold text-ink">Nomor HP</label>
+                                <input
+                                    id="daftar_no_hp"
+                                    name="no_hp"
+                                    type="tel"
+                                    inputmode="tel"
+                                    required
+                                    value="{{ old('no_hp', $noHpNormal) }}"
+                                    placeholder="Masukkan nomor HP Anda, mis. 08xxxxxxxxxx"
+                                    class="mt-1.5 w-full min-h-11 px-4 rounded-xl border bg-white text-base text-ink placeholder:text-gray-500 focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary {{ $errors->has('no_hp') ? 'border-red-400 bg-red-50' : 'border-gray-300' }}"
+                                >
+                            </div>
+                            <button
+                                type="submit"
+                                :disabled="sedangDaftar"
+                                :aria-busy="sedangDaftar.toString()"
+                                class="min-h-11 px-6 inline-flex items-center justify-center rounded-xl bg-primary hover:bg-primary-hover active:bg-green-800 disabled:opacity-60 text-white text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                            >
+                                <span x-show="!sedangDaftar">Simpan &amp; Daftar Member</span>
+                                <span x-show="sedangDaftar" x-cloak>Mendaftarkan...</span>
+                            </button>
+                        </form>
                     </div>
                 </section>
             @elseif ($statusPencarian === 'nonaktif')

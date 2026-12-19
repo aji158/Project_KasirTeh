@@ -38,7 +38,17 @@ class Member extends Model
 
     public static function normalisasiNoHp(string $noHp): string
     {
-        return preg_replace('/[\s\-]+/', '', trim($noHp)) ?? '';
+        $bersih = preg_replace('/[\s\-]+/', '', trim($noHp)) ?? '';
+
+        if (str_starts_with($bersih, '+62')) {
+            return '0'.substr($bersih, 3);
+        }
+
+        if (str_starts_with($bersih, '62') && strlen($bersih) >= 10) {
+            return '0'.substr($bersih, 2);
+        }
+
+        return $bersih;
     }
 
     public static function hitungPoin(int $totalBayar): int
