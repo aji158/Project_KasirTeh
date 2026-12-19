@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AkunController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Kasir\PosController;
 use App\Http\Controllers\Kasir\TransaksiController;
 use App\Http\Controllers\Kasir\RiwayatController;
@@ -15,17 +16,8 @@ use App\Http\Controllers\Admin\StokAdminController;
 use App\Http\Controllers\Admin\TransaksiAdminController;
 use Illuminate\Support\Facades\Route;
 
-// Redirect root ke login
-// Redirect root: tamu ke login, yang sudah login ke halaman sesuai perannya
-Route::get('/', function () {
-    $pengguna = auth()->user();
-
-    if (! $pengguna) {
-        return redirect()->route('login');
-    }
-
-    return redirect()->route($pengguna->peran === 'admin' ? 'admin.laporan' : 'kasir.pos');
-});
+// Landing page publik
+Route::get('/', [LandingController::class, 'index'])->name('landing');
 
 // Auth
 Route::middleware('guest')->group(function () {

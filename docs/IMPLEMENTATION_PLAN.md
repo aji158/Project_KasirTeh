@@ -638,3 +638,33 @@ admin.akun.kasir.toggle     POST  /admin/akun/kasir/{pengguna}/toggle
 - [x] Hari/jam kosong tetap menampilkan "Tidak ada transaksi"
 - [x] Kartu "Pemakaian promo" (jumlah transaksi promo + total potongan)
 - [x] Test: data tooltip benar untuk satu hari contoh, aman tanpa transaksi
+
+### Bagian 14 — Landing Page Publik (`/`)
+
+**Cakupan:** `app/Http/Controllers/LandingController.php`, `routes/web.php` (route `GET /` bernama `landing`), `resources/views/landing.blade.php`, `tests/Feature/LandingPageTest.php`, dan penyesuaian `tests/Feature/ExampleTest.php`.
+**TIDAK termasuk:** fitur Kasir (`/kasir/*`), Admin (`/admin/*`), autentikasi `/login`, maupun migrasi/model Member (Bagian 15).
+
+**Langkah:**
+1. Buat `LandingController::index()` (read-only) yang mengirim:
+   - Daftar menu dengan `tersedia = true` (prioritaskan `terlaris = true`, urut rapi) beserta harga, kategori, dan gambar.
+   - Daftar promo aktif hari ini (`aktif = true`, `berlaku_dari`/`berlaku_hingga` nullable ditangani seperti `PosController::promos()`, relasi `menuGratis`).
+2. Ubah route `GET /` di `routes/web.php` ke `[LandingController::class, 'index']` dengan nama `landing` (bisa diakses tamu, kasir, maupun admin tanpa redirect loop).
+3. Buat view mandiri publik `resources/views/landing.blade.php` (tanpa bottom nav kasir/admin, patuh token warna zaitun/amber tanpa hex literal, target sentuh >= 44px, responsif desktop & mobile 390px):
+   - Navbar sticky gelap (`bg-green-900`): brand 3 Berkah Esteh, anchor `#menu`, `#promo`, `#cabang`, `#faq` (toggle mobile Alpine.js), tombol outline `Login Karyawan` (`route('login')`) atau `Dashboard` sesuai peran bila sudah login, serta tombol utama `Cek Poin Member` (modal info "Segera Hadir" sampai Bagian 15).
+   - Hero full-bleed (`bg-green-900` + dukungan opsional `public/images/hero-esteh.jpg` dengan gradient overlay gelap agar kontras >= 4,5:1, atau fallback rapi tanpa gambar rusak), headline 2 baris dengan sorotan `text-aksen`, subjudul singkat, 2 CTA (`Lihat Menu` & `Cek Poin Member`), dan 3 poin singkat bercentang.
+   - Seksi Promo Aktif (`#promo`): kartu promo aktif hari ini dengan badge jenis promo dan syarat ringkas, plus empty state rapi saat belum ada promo aktif.
+   - Seksi Menu Favorit (`#menu`): grid kartu menu dengan tab filter kategori Alpine.js (`Semua`, `ES TEH`, `KLETIKAN`, `SUSU`, `SNACK`), badge `Terlaris` (`bg-aksen text-ink`), kategori, format harga Rupiah, dan fallback ikon rapi saat gambar kosong.
+   - Seksi Lokasi & Cabang (`#cabang`): kartu Cabang Desa dan Cabang Kletikan dengan jam operasional (`Setiap hari, 09.00 – 21.00 WIB`) dan info pembayaran Tunai & QRIS.
+   - Seksi FAQ Accordion (`#faq`): accordion interaktif Alpine.js (`+`/`×`, satu terbuka, target sentuh >= 44px) berisi 4 pertanyaan relevan pelanggan.
+   - Footer multi-kolom (`bg-green-900`): Tentang, Navigasi, Cabang & Jam Buka, Akses Internal (`Login Karyawan`), dan baris copyright.
+4. Buat `tests/Feature/LandingPageTest.php` dan sesuaikan `tests/Feature/ExampleTest.php`, lalu jalankan `wsl npm run build`, `wsl php artisan view:clear`, dan `wsl php artisan test`.
+
+**Checklist:**
+- [x] Spesifikasi & checklist Bagian 14 tercatat di `docs/IMPLEMENTATION_PLAN.md`
+- [x] `LandingController::index` + route `GET /` bernama `landing` (status 200 untuk tamu, kasir, admin)
+- [x] View `resources/views/landing.blade.php` mandiri, patuh token zaitun/amber tanpa hex literal, target sentuh >= 44px, responsif desktop & 390px
+- [x] Navbar sticky gelap, hero full-bleed (cek `public/images/hero-esteh.jpg` + fallback), modal Cek Poin Member "Segera Hadir"
+- [x] Seksi Promo Aktif dinamis (tanggal nullable + empty state) dan Seksi Menu Favorit dinamis (`tersedia = true`, filter kategori Alpine.js)
+- [x] Seksi Lokasi & Cabang (Desa & Kletikan), FAQ Accordion 4 pertanyaan, dan Footer multi-kolom
+- [x] `LandingPageTest.php` & penyesuaian `ExampleTest.php` lulus via `wsl php artisan test`
+- [x] `wsl npm run build`, `wsl php artisan view:clear`, dan pembaruan `PROGRESS.md` selesai

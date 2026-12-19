@@ -53,6 +53,11 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 
 ## Daftar Route
 
+### Publik
+| Method | URL | Fungsi |
+|--------|-----|--------|
+| GET | `/` | Landing page publik (`landing`) |
+
 ### Auth
 | Method | URL | Fungsi |
 |--------|-----|--------|
@@ -360,6 +365,22 @@ Catatan: bug ditemukan saat implementasi — akses `$per_jam[$h]` langsung melem
 | `npm run build` + `php artisan view:clear` + `php artisan test` | SELESAI — 34 test lulus |
 
 Catatan: tooltip masih dipecah dari string controller (`judul · a · b · c`) di klien karena perbaikan dibatasi ke satu file view; bila format string controller berubah, `uraikanTip()` ikut perlu disesuaikan.
+
+---
+
+## Bagian 14 — Landing Page Publik (`/`)
+
+| Item | Status |
+|------|--------|
+| `LandingController::index`: query menu `tersedia = true` (prioritas `terlaris`), promo aktif hari ini (tanggal nullable + relasi `menuGratis`) | SELESAI |
+| Route `GET /` diubah ke `LandingController@index` bernama `landing` (akses 200 untuk tamu, kasir, admin) | SELESAI |
+| `resources/views/landing.blade.php` mandiri: navbar sticky `bg-green-900` + toggle mobile Alpine, hero full-bleed (`public/images/hero-esteh.jpg` opsional + overlay gelap & fallback info kedai), modal Cek Poin Member "Segera Hadir" | SELESAI |
+| Seksi Promo Aktif (syarat ringkas + badge jenis + empty state), Seksi Menu Favorit (filter kategori Alpine `Semua`/`ES TEH`/`KLETIKAN`/`SUSU`/`SNACK` + empty state per kategori), Lokasi & Cabang (Desa & Kletikan), FAQ Accordion 4 pertanyaan, Footer multi-kolom | SELESAI |
+| Patuh token warna zaitun/amber tanpa hex literal & tanpa warna di luar palet, target sentuh >= 44px, kontras WCAG AA terverifikasi | SELESAI |
+| `LandingPageTest` (4 test) + penyesuaian `ExampleTest` (`GET /` 200) | SELESAI — 38 test lulus (130 assertions) |
+| `npm run build` + `php artisan view:clear` + `php artisan test` | SELESAI |
+
+Catatan: `public/images/hero-esteh.jpg` belum tersedia di repo sehingga hero otomatis memakai tampilan fallback panel info kedai hingga file gambar ditambahkan. Fitur Cek Poin Member masih berupa modal info "Segera Hadir" menunggu Bagian 15.
 
 ## Tugas Berikutnya (Disarankan)
 
