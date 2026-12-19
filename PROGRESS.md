@@ -32,6 +32,7 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 | A-03 | Menu & Resep Admin           | SELESAI    | CRUD menu, upload foto, sync komposisi bahan |
 | A-04 | Semua Transaksi              | SELESAI    | seluruh kasir, semua hari, detail panel kanan |
 | A-05 | Akun Kasir                   | SELESAI    | tab Kasir di akun admin: tambah, ubah nama, reset password, aktif/nonaktif |
+| A-06 | Promo Admin                  | SELESAI    | daftar + modal tambah/edit, validasi per jenis, toggle aktif/nonaktif, tab Menu \| Promo |
 
 ---
 
@@ -91,6 +92,10 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 | PUT | `/admin/akun/kasir/{pengguna}` | Ubah nama kasir |
 | POST | `/admin/akun/kasir/{pengguna}/reset` | Reset password kasir |
 | POST | `/admin/akun/kasir/{pengguna}/toggle` | Aktifkan/nonaktifkan kasir |
+| GET | `/admin/promo` | Kelola promo (`admin.promo`) |
+| POST | `/admin/promo` | Tambah promo (`admin.promo.store`) |
+| PUT | `/admin/promo/{promo}` | Edit promo (`admin.promo.update`) |
+| POST | `/admin/promo/{promo}/nonaktifkan` | Toggle aktif/nonaktif promo (`admin.promo.nonaktifkan`) |
 
 ---
 
@@ -358,6 +363,5 @@ Catatan: tooltip masih dipecah dari string controller (`judul · a · b · c`) d
 
 ## Tugas Berikutnya (Disarankan)
 
-1. **Promo admin (CRUD)**: Belum ada halaman admin untuk kelola promo. Kasir bisa pakai promo tapi tidak ada UI admin untuk buat/edit/hapus promo.
-2. ~~**Halaman manajemen pengguna (admin)**: Tidak ada UI untuk tambah/nonaktifkan akun kasir.~~ **SELESAI** di Bagian 10.
-3. **Filter tanggal di riwayat kasir**: Saat ini hanya tampil hari ini. Bisa ditambahkan filter tanggal.
+1. ~~**Halaman manajemen pengguna (admin)**: Tidak ada UI untuk tambah/nonaktifkan akun kasir.~~ **SELESAI** di Bagian 10.
+2. **Filter tanggal di riwayat kasir**: Saat ini hanya tampil hari ini. Bisa ditambahkan filter tanggal.
