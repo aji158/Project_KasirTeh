@@ -16,7 +16,16 @@ use App\Http\Controllers\Admin\TransaksiAdminController;
 use Illuminate\Support\Facades\Route;
 
 // Redirect root ke login
-Route::get('/', fn () => redirect()->route('login'));
+// Redirect root: tamu ke login, yang sudah login ke halaman sesuai perannya
+Route::get('/', function () {
+    $pengguna = auth()->user();
+
+    if (! $pengguna) {
+        return redirect()->route('login');
+    }
+
+    return redirect()->route($pengguna->peran === 'admin' ? 'admin.laporan' : 'kasir.pos');
+});
 
 // Auth
 Route::middleware('guest')->group(function () {
