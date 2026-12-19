@@ -9,7 +9,7 @@ class TransaksiAdminController extends Controller
 {
     public function index()
     {
-        $transaksi = Transaksi::with(['pengguna', 'detail', 'promo'])
+        $transaksi = Transaksi::with(['pengguna', 'detail', 'promo', 'member'])
             ->latest()
             ->paginate(50);
 

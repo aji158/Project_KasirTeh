@@ -6,28 +6,28 @@
   <h1 class="text-xl font-bold text-gray-800 mb-4">Semua Transaksi</h1>
 
   <div class="flex gap-4 flex-col lg:flex-row">
-    <div class="bg-white rounded-2xl shadow-sm overflow-hidden flex-1">
+    <div class="bg-white rounded-2xl shadow-sm overflow-x-auto flex-1">
       @if($transaksi->isEmpty())
-        <p class="text-sm text-gray-400 text-center py-16">Belum ada transaksi.</p>
+        <p class="text-sm text-gray-500 text-center py-16">Belum ada transaksi.</p>
       @else
       <table class="w-full text-sm">
         <thead><tr class="border-b border-gray-100">
-          <th class="text-left px-5 py-3 text-xs font-semibold text-gray-400 uppercase">Invoice</th>
-          <th class="text-left px-3 py-3 text-xs font-semibold text-gray-400 uppercase">Kasir</th>
-          <th class="text-left px-3 py-3 text-xs font-semibold text-gray-400 uppercase">Waktu</th>
-          <th class="text-left px-3 py-3 text-xs font-semibold text-gray-400 uppercase">Metode</th>
-          <th class="text-right px-3 py-3 text-xs font-semibold text-gray-400 uppercase">Total</th>
+          <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase">Invoice</th>
+          <th class="text-left px-3 py-3 text-xs font-semibold text-gray-500 uppercase">Kasir</th>
+          <th class="text-left px-3 py-3 text-xs font-semibold text-gray-500 uppercase">Waktu</th>
+          <th class="text-left px-3 py-3 text-xs font-semibold text-gray-500 uppercase">Metode</th>
+          <th class="text-right px-3 py-3 text-xs font-semibold text-gray-500 uppercase">Total</th>
         </tr></thead>
         <tbody>
           @foreach($transaksi as $t)
-          <tr @click="pilihan = pilihan?.id === {{ $t->id }} ? null : {{ $t->toJson() }}"
+          <tr @click="pilihan = pilihan?.id === {{ $t->id }} ? null : @js($t)"
               :class="pilihan?.id === {{ $t->id }} ? 'bg-green-50' : 'hover:bg-gray-50'"
               class="border-b border-gray-50 cursor-pointer transition">
             <td class="px-5 py-3.5 font-semibold text-gray-800">#{{ $t->nomor_invoice }}</td>
-            <td class="px-3 py-3.5 text-gray-500">{{ $t->pengguna?->nama }}</td>
-            <td class="px-3 py-3.5 text-gray-500">{{ $t->created_at->format('d/m H:i') }}</td>
+            <td class="px-3 py-3.5 text-gray-600">{{ $t->pengguna?->nama }}</td>
+            <td class="px-3 py-3.5 text-gray-600 tabular-nums">{{ $t->created_at->format('d/m H:i') }}</td>
             <td class="px-3 py-3.5 text-gray-600">{{ ucfirst($t->metode_pembayaran) }}</td>
-            <td class="px-3 py-3.5 text-right font-semibold text-gray-800">Rp{{ number_format($t->total_bayar,0,',','.') }}</td>
+            <td class="px-3 py-3.5 text-right font-semibold text-gray-800 tabular-nums">Rp{{ number_format($t->total_bayar,0,',','.') }}</td>
           </tr>
           @endforeach
         </tbody>
@@ -40,8 +40,14 @@
       <template x-if="pilihan">
         <div class="bg-white rounded-2xl shadow-sm p-5">
           <p class="font-bold text-base mb-0.5" x-text="`#${pilihan.nomor_invoice}`"></p>
-          <p class="text-xs text-gray-400 mb-1" x-text="pilihan.pengguna?.nama ?? ''"></p>
-          <p class="text-xs text-gray-400 mb-4">Hanya baca</p>
+          <p class="text-xs text-gray-600 mb-1" x-text="pilihan.pengguna?.nama ?? ''"></p>
+          <p class="text-xs text-gray-500 mb-3">Hanya baca</p>
+          <template x-if="pilihan.member">
+            <div class="bg-primary-soft border border-green-200 rounded-xl px-3 py-2 mb-3 text-xs text-ink">
+              <span class="text-green-700 font-medium">Member:</span>
+              <span class="font-bold" x-text="pilihan.member.nama"></span>
+            </div>
+          </template>
           <div class="space-y-1.5 text-sm">
             <template x-for="d in pilihan.detail" :key="d.id">
               <div class="flex justify-between">

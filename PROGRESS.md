@@ -7,17 +7,24 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 
 ## Status Fitur
 
+### Publik
+
+| Kode | Halaman / Fitur              | Status     | Catatan |
+|------|------------------------------|------------|---------|
+| P-01 | Landing Page Publik (`/`)    | SELESAI    | hero, promo aktif, filter menu favorit, lokasi kedai, FAQ accordion, footer |
+| P-02 | Portal Member (`/member`)    | SELESAI    | cek poin & 20 riwayat terakhir read-only (`throttle:30,1`), daftar mandiri (`throttle:5,1`) |
+
 ### Kasir
 
 | Kode | Halaman / Fitur              | Status     | Catatan |
 |------|------------------------------|------------|---------|
-| K-00 | Login                        | SELESAI    | username + password, redirect by peran |
-| K-01 | POS Utama                    | SELESAI    | grid menu, filter kategori, panel pesanan |
+| K-00 | Login                        | SELESAI    | username + password, redirect by peran, rate-limit `POST /login` (`throttle:5,1`) |
+| K-01 | POS Utama                    | SELESAI    | grid menu, filter kategori, panel pesanan, cari & daftar kilat member |
 | K-02 | Pilih Promo                  | SELESAI    | modal, fetch `/kasir/promos`, 1 promo per trx |
 | K-03a| Bayar Tunai                  | SELESAI    | nominal, tombol cepat, kembalian otomatis |
 | K-03b| Bayar QRIS                   | SELESAI    | QR placeholder + nomor invoice |
-| K-04 | Struk Berhasil               | SELESAI    | detail item, diskon, total, tombol Transaksi Baru |
-| K-05 | Riwayat Kasir                | SELESAI    | transaksi milik kasir hari ini, detail panel kanan |
+| K-04 | Struk Berhasil               | SELESAI    | detail item, diskon, total, info poin member, Cetak Struk (`window.print()`), Salin Struk, Transaksi Baru |
+| K-05 | Riwayat Kasir                | SELESAI    | transaksi milik kasir dengan filter tanggal (default hari ini), detail panel kanan + nama member |
 | K-06 | Menu (read-only)             | SELESAI    | nama, kategori, harga, status |
 | K-07 | Stok (cek & ubah)            | SELESAI    | tab Bahan Baku / Kemasan / Histori, tombol +/- |
 | K-08 | Modal Ubah Stok              | SELESAI    | Tambah/Kurangi, jumlah, alasan wajib |
@@ -27,12 +34,13 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 
 | Kode | Halaman / Fitur              | Status     | Catatan |
 |------|------------------------------|------------|---------|
-| A-01 | Laporan                      | SELESAI    | 4 KPI, grafik + donut + jam ramai + terlaris dengan tooltip, pemakaian promo, stok menipis, export CSV |
+| A-01 | Laporan                      | SELESAI    | 4 KPI, grafik + donut + jam ramai + terlaris dengan tooltip, pemakaian promo & aktivitas member, stok menipis, export CSV |
 | A-02 | Stok Admin                   | SELESAI    | sama K-07 + edit per item + tombol Tambah Bahan |
 | A-03 | Menu & Resep Admin           | SELESAI    | CRUD menu, upload foto, sync komposisi bahan |
-| A-04 | Semua Transaksi              | SELESAI    | seluruh kasir, semua hari, detail panel kanan |
+| A-04 | Semua Transaksi              | SELESAI    | seluruh kasir, semua hari, detail panel kanan + nama member |
 | A-05 | Akun Kasir                   | SELESAI    | tab Kasir di akun admin: tambah, ubah nama, reset password, aktif/nonaktif |
 | A-06 | Promo Admin                  | SELESAI    | daftar + modal tambah/edit, validasi per jenis, toggle aktif/nonaktif, tab Menu \| Promo |
+| A-07 | Kelola Member                | SELESAI    | pencarian, daftar member, toggle aktif/nonaktif (`/admin/member`) |
 
 ---
 
@@ -59,14 +67,14 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 | Method | URL | Fungsi |
 |--------|-----|--------|
 | GET | `/` | Landing page publik (`landing`) |
-| GET | `/member` | Portal cek poin & riwayat member read-only (`member.index`) |
-| POST | `/member/daftar` | Pendaftaran mandiri member baru (`member.daftar`) |
+| GET | `/member` | Portal cek poin & riwayat member read-only (`member.index`, `throttle:30,1`) |
+| POST | `/member/daftar` | Pendaftaran mandiri member baru (`member.daftar`, `throttle:5,1`) |
 
 ### Auth
 | Method | URL | Fungsi |
 |--------|-----|--------|
 | GET | `/login` | Tampilkan form login |
-| POST | `/login` | Proses login, redirect by peran |
+| POST | `/login` | Proses login, redirect by peran (`throttle:5,1`) |
 | POST | `/logout` | Logout |
 
 ### Kasir (`/kasir`, middleware: auth + peran:kasir)
@@ -80,7 +88,7 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 | GET | `/kasir/menu` | Daftar menu read-only |
 | GET | `/kasir/stok` | Halaman stok + histori |
 | POST | `/kasir/stok/{bahan}` | Ubah stok manual (tambah/kurangi) |
-| GET | `/kasir/riwayat` | Riwayat transaksi kasir hari ini |
+| GET | `/kasir/riwayat` | Riwayat transaksi kasir (filter `?tanggal=YYYY-MM-DD`, default hari ini) |
 | GET | `/kasir/akun` | Halaman akun |
 | POST | `/kasir/akun/password` | Ganti password |
 
@@ -466,7 +474,24 @@ Catatan: Verifikasi tampilan visual dan rasa interaksi langsung di browser belum
 
 Catatan: Verifikasi tampilan visual langsung di browser belum dilakukan.
 
+## Paket Stabilisasi Pra-Demo (Prioritas 1–5)
+
+| Item | Status |
+|------|--------|
+| Keamanan & proxy: pasang `throttle:5,1` di `POST /login` & `POST /member/daftar`, `throttle:30,1` di `GET /member`; perkuat `AppServiceProvider` agar memaksa HTTPS saat `app.env === 'production'` atau request datang lewat proxy HTTPS (`isSecure()` / `X-Forwarded-Proto: https`) | SELESAI |
+| Struk POS: tambah tombol `Cetak Struk` (`window.print()` + gaya cetak 1 halaman `.struk-modal-bungkus` / `.struk-cetak` / `.struk-tanpa-cetak` memakai `display: none` & `position: static` di `resources/css/app.css`) dan `Salin Struk` (Clipboard API + fallback `execCommand` + toast status) di `kasir/pos/_modal_sukses.blade.php`, `kasir/pos.blade.php`, & `_script.blade.php` | SELESAI |
+| Relasi member riwayat: muat `member` di `RiwayatController` & `TransaksiAdminController` serta tampilkan nama member di panel detail `kasir/riwayat.blade.php` dan `admin/transaksi.blade.php` | SELESAI |
+| Filter tanggal riwayat kasir: tambah filter `?tanggal=YYYY-MM-DD` auto-submit saat ganti tanggal (tanpa tombol Tampilkan, default hari ini, otomatis kembali ke hari ini saat pindah halaman/keluar, tombol cepat `Hari Ini`, fallback aman untuk format tidak valid) di `RiwayatController` & `kasir/riwayat.blade.php` | SELESAI |
+| Quoting Alpine/Blade: ganti `{{ $t->toJson() }}` menjadi `@js($t)` di `kasir/riwayat.blade.php` dan `admin/transaksi.blade.php` agar aman saat nama menu/promo mengandung tanda kutip | SELESAI |
+| Data demo: tambah 2 member aktif (`Rina Pelanggan`, `Dimas Setia`) + `RiwayatPoin` awal secara idempoten (`firstOrCreate`) di `DatabaseSeeder` | SELESAI |
+| `StabilisasiPraDemoTest` (9 test): throttle login/member/portal, HTTPS proxy & production, filter tanggal riwayat kasir (auto-submit), relasi member & `@js` quoting, tombol & wrapper cetak/salin struk, dan seeder member demo | SELESAI — 68 test lulus (393 assertions) |
+| `wsl npm run build`, `wsl php artisan view:clear`, `wsl php artisan test` | SELESAI |
+
+Catatan: Verifikasi tampilan cetak/print preview dan interaksi klik langsung di browser belum dilakukan. `resources/views/admin/menu.blade.php` masih menggunakan `toJson()` di luar cakupan paket ini.
+
+---
+
 ## Tugas Berikutnya (Disarankan)
 
 1. ~~**Halaman manajemen pengguna (admin)**: Tidak ada UI untuk tambah/nonaktifkan akun kasir.~~ **SELESAI** di Bagian 10.
-2. **Filter tanggal di riwayat kasir**: Saat ini hanya tampil hari ini. Bisa ditambahkan filter tanggal.
+2. ~~**Filter tanggal di riwayat kasir**: Saat ini hanya tampil hari ini. Bisa ditambahkan filter tanggal.~~ **SELESAI** di Paket Stabilisasi Pra-Demo.

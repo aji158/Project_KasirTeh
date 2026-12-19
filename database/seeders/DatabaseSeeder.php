@@ -6,7 +6,9 @@ use App\Models\Pengguna;
 use App\Models\Menu;
 use App\Models\Bahan;
 use App\Models\KomposisiMenu;
+use App\Models\Member;
 use App\Models\Promo;
+use App\Models\RiwayatPoin;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -112,6 +114,30 @@ class DatabaseSeeder extends Seeder
             'berlaku_dari'  => null,
             'berlaku_hingga'=> null,
         ]);
+
+        // Member demo aktif (idempoten)
+        $memberDemo = [
+            ['no_hp' => '081234567890', 'nama' => 'Rina Pelanggan', 'poin' => 15],
+            ['no_hp' => '081298765432', 'nama' => 'Dimas Setia', 'poin' => 8],
+        ];
+
+        foreach ($memberDemo as $data) {
+            $member = Member::firstOrCreate(
+                ['no_hp' => $data['no_hp']],
+                ['nama' => $data['nama'], 'poin' => $data['poin'], 'aktif' => true]
+            );
+
+            RiwayatPoin::firstOrCreate(
+                ['member_id' => $member->id, 'keterangan' => 'Poin awal demo member'],
+                [
+                    'transaksi_id' => null,
+                    'jenis'        => 'masuk',
+                    'jumlah_poin'  => $data['poin'],
+                    'poin_sebelum' => 0,
+                    'poin_sesudah' => $data['poin'],
+                ]
+            );
+        }
     }
 }
 

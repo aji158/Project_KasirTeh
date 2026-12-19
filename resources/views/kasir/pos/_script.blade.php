@@ -29,6 +29,8 @@ function pos() {
     daftarKilatLoading: false,
     invoicePreview: '',
     jamSekarang: '',
+    strukDisalin: false,
+    strukDisalinTimer: null,
     konfirmasiKosong: false,
     daftarScrolled: false,
     toast: null,
@@ -301,9 +303,70 @@ function pos() {
       }
     },
 
+    teksStruk() {
+      const t = this.hasilTransaksi;
+      if (!t) return '';
+      const baris = [
+        '3 Berkah Esteh Desa dan Kletikan',
+        `Invoice : #${t.nomor_invoice}`,
+        `Waktu   : ${this.jamSekarang}`,
+        '--------------------------------',
+        ...(t.detail ?? []).map(d => `${d.nama_menu} x${d.jumlah}  Rp${this.fmt(d.subtotal)}`),
+        '--------------------------------',
+        `Subtotal: Rp${this.fmt(t.subtotal)}`,
+      ];
+      if (t.total_diskon > 0) {
+        baris.push(`${t.promo ? t.promo.nama : 'Diskon'}: -Rp${this.fmt(t.total_diskon)}`);
+      }
+      baris.push(`Total   : Rp${this.fmt(t.total_bayar)}`);
+      if (t.metode_pembayaran === 'tunai') {
+        baris.push(`Bayar   : Rp${this.fmt(t.jumlah_dibayar)}`);
+        baris.push(`Kembali : Rp${this.fmt(t.kembalian)}`);
+      } else {
+        baris.push(`Metode  : ${String(t.metode_pembayaran || '').toUpperCase()}`);
+      }
+      if (t.member) {
+        baris.push('--------------------------------');
+        baris.push(`Member  : ${t.member.nama}`);
+        baris.push(`Poin    : +${this.fmt(this.poinDidapat)} (Saldo ${this.fmt(t.member.poin)})`);
+      }
+      baris.push('Terima kasih!');
+      return baris.join('\n');
+    },
+    async salinStruk() {
+      const teks = this.teksStruk();
+      if (!teks) return;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(teks);
+        } else {
+          const area = document.createElement('textarea');
+          area.value = teks;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(area);
+          if (!ok) throw new Error('copy_failed');
+        }
+        this.strukDisalin = true;
+        clearTimeout(this.strukDisalinTimer);
+        this.strukDisalinTimer = setTimeout(() => { this.strukDisalin = false; }, 2500);
+        this.tampilToast('Struk berhasil disalin');
+      } catch (e) {
+        this.tampilToast('Gagal menyalin struk di browser ini', 'gagal');
+      }
+    },
+    cetakStruk() {
+      window.print();
+    },
+
     transaksiBaruReset() {
       this.keranjang = []; this.promoTerpilih = null; this.promoTemp = null;
       this.promoList = []; this.hasilTransaksi = null; this.poinDidapat = 0;
+      this.strukDisalin = false; clearTimeout(this.strukDisalinTimer);
       this.resetMember();
       this.modalSukses = false; this.nominal = 0; this.invoicePreview = '';
       this.hapusSimpanan();

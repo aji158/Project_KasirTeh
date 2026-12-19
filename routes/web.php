@@ -24,14 +24,18 @@ Route::get('/', [LandingController::class, 'index'])->name('landing');
 
 // Portal member publik (terisolasi dari guard/sesi pengguna kasir & admin)
 Route::prefix('member')->name('member.')->group(function () {
-    Route::get('/', [MemberPortalController::class, 'index'])->name('index');
-    Route::post('/daftar', [MemberPortalController::class, 'daftar'])->name('daftar');
+    Route::get('/', [MemberPortalController::class, 'index'])
+        ->middleware('throttle:30,1')
+        ->name('index');
+    Route::post('/daftar', [MemberPortalController::class, 'daftar'])
+        ->middleware('throttle:5,1')
+        ->name('daftar');
 });
 
 // Auth
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'tampilLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'prosesLogin']);
+    Route::post('/login', [AuthController::class, 'prosesLogin'])->middleware('throttle:5,1');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 

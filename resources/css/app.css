@@ -34,3 +34,48 @@
     --color-bahaya: var(--color-red-500);
     --color-halaman: #e8e8e8;
 }
+
+@media print {
+    @page {
+        margin: 8mm;
+    }
+
+    html,
+    body {
+        height: auto !important;
+        min-height: 0 !important;
+        background: white !important;
+        overflow: visible !important;
+    }
+
+    body:has(.struk-cetak) > header,
+    body:has(.struk-cetak) > nav,
+    .struk-tanpa-cetak {
+        display: none !important;
+    }
+
+    body:has(.struk-cetak) > main {
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+    }
+
+    .struk-modal-bungkus {
+        position: static !important;
+        inset: auto !important;
+        display: block !important;
+        background: transparent !important;
+    }
+
+    .struk-cetak {
+        position: static !important;
+        width: 80mm;
+        max-width: 100%;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        background: white !important;
+        color: black !important;
+    }
+}
