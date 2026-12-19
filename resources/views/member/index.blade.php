@@ -138,7 +138,7 @@
                         <ul class="mt-3 space-y-2 text-sm text-gray-700 leading-relaxed">
                             <li>Perhitungan poin: setiap transaksi kelipatan Rp{{ number_format($rupiahPerPoin, 0, ',', '.') }} mendapatkan 1 poin.</li>
                             <li>Pengecekan saldo bersifat lihat saja (read-only) memakai nomor HP terdaftar tanpa kode OTP.</li>
-                            <li>Belum jadi member? Daftar langsung di bawah ini atau lewat kasir saat bertransaksi di Cabang Desa maupun Cabang Kletikan.</li>
+                            <li>Belum jadi member? Daftar langsung di bawah ini atau lewat kasir saat bertransaksi di kedai.</li>
                         </ul>
                         <div class="mt-4">
                             <button

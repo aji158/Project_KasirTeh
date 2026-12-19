@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>3 Berkah Esteh Desa dan Kletikan</title>
-    <meta name="description" content="Kedai 3 Berkah Esteh Cabang Desa dan Cabang Kletikan. Lihat menu es teh, susu, kletikan, snack, promo aktif hari ini, dan jam operasional.">
+    <meta name="description" content="Kedai 3 Berkah Esteh Desa dan Kletikan di Pendowoharjo, Sewon, Bantul. Lihat menu es teh, susu, kletikan, snack, promo aktif hari ini, dan jam operasional.">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         [x-cloak] { display: none !important; }
@@ -39,19 +39,19 @@
     $daftarFaq = [
         [
             'tanya' => 'Bagaimana cara mengumpulkan poin member?',
-            'jawab' => 'Setiap belanja Rp3.000 bernilai 1 poin member dan tercatat otomatis saat pembayaran di kasir Cabang Desa maupun Cabang Kletikan. Anda dapat mengecek saldo poin atau mendaftar member baru di halaman Cek Poin Member memakai nomor HP.',
+            'jawab' => 'Setiap belanja Rp3.000 bernilai 1 poin member dan tercatat otomatis saat pembayaran di kasir kedai. Anda dapat mengecek saldo poin atau mendaftar member baru di halaman Cek Poin Member memakai nomor HP.',
         ],
         [
             'tanya' => 'Metode pembayaran apa saja yang diterima di kedai?',
-            'jawab' => 'Kedua cabang melayani pembayaran Tunai dan QRIS secara langsung di meja kasir tanpa minimum transaksi untuk pembayaran tunai.',
+            'jawab' => 'Kedai melayani pembayaran Tunai dan QRIS secara langsung di meja kasir tanpa minimum transaksi untuk pembayaran tunai.',
         ],
         [
             'tanya' => 'Bagaimana syarat dan ketentuan penggunaan promo?',
             'jawab' => 'Promo yang tampil di halaman ini berlaku di kasir sesuai syarat minimum belanja atau jumlah item masing-masing promo. Berlaku satu promo per transaksi.',
         ],
         [
-            'tanya' => 'Di mana lokasi cabang dan kapan jam operasionalnya?',
-            'jawab' => 'Kami melayani pelanggan di dua lokasi, yaitu Cabang Desa dan Cabang Kletikan. Keduanya buka setiap hari pukul 09.00 – 21.00 WIB.',
+            'tanya' => 'Di mana lokasi kedai dan kapan jam operasionalnya?',
+            'jawab' => 'Kedai kami berlokasi di Baru, Banyon, Pendowoharjo, Kec. Sewon, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55185. Buka setiap hari pukul 09.00 - 21.00 WIB.',
         ],
     ];
     $kategoriMenuTersedia = $menu->pluck('kategori')->values()->all();
@@ -76,7 +76,7 @@
             <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-1">
                 <a href="#menu" class="min-h-11 px-3 inline-flex items-center text-sm font-medium text-green-100 hover:text-aksen rounded-lg transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">Menu</a>
                 <a href="#promo" class="min-h-11 px-3 inline-flex items-center text-sm font-medium text-green-100 hover:text-aksen rounded-lg transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">Promo</a>
-                <a href="#cabang" class="min-h-11 px-3 inline-flex items-center text-sm font-medium text-green-100 hover:text-aksen rounded-lg transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">Cabang</a>
+                <a href="#lokasi" class="min-h-11 px-3 inline-flex items-center text-sm font-medium text-green-100 hover:text-aksen rounded-lg transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">Lokasi</a>
                 <a href="#faq" class="min-h-11 px-3 inline-flex items-center text-sm font-medium text-green-100 hover:text-aksen rounded-lg transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">FAQ</a>
             </nav>
 
@@ -124,7 +124,7 @@
             <nav aria-label="Navigasi mobile" class="flex flex-col gap-1">
                 <a href="#menu" @click="menuMobileTerbuka = false" class="min-h-11 px-3 flex items-center rounded-lg text-sm font-medium text-green-100 hover:bg-green-800 hover:text-white">Menu</a>
                 <a href="#promo" @click="menuMobileTerbuka = false" class="min-h-11 px-3 flex items-center rounded-lg text-sm font-medium text-green-100 hover:bg-green-800 hover:text-white">Promo</a>
-                <a href="#cabang" @click="menuMobileTerbuka = false" class="min-h-11 px-3 flex items-center rounded-lg text-sm font-medium text-green-100 hover:bg-green-800 hover:text-white">Cabang</a>
+                <a href="#lokasi" @click="menuMobileTerbuka = false" class="min-h-11 px-3 flex items-center rounded-lg text-sm font-medium text-green-100 hover:bg-green-800 hover:text-white">Lokasi</a>
                 <a href="#faq" @click="menuMobileTerbuka = false" class="min-h-11 px-3 flex items-center rounded-lg text-sm font-medium text-green-100 hover:bg-green-800 hover:text-white">FAQ</a>
             </nav>
             <div class="mt-3 pt-3 border-t border-green-800 flex flex-col gap-2">
@@ -166,7 +166,7 @@
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                     <div class="{{ $adaHeroFoto ? 'lg:col-span-8' : 'lg:col-span-7' }}">
                         <p class="inline-flex items-center px-3 py-1 rounded-lg bg-green-800 border border-green-700 text-aksen text-xs sm:text-sm font-semibold tracking-wide">
-                            Kedai Es Teh &amp; Kletikan · 2 Cabang
+                            Kedai Es Teh &amp; Kletikan · Sewon, Bantul
                         </p>
 
                         <h1 class="mt-5 text-3xl sm:text-5xl font-bold tracking-tight leading-tight text-white">
@@ -175,7 +175,7 @@
                         </h1>
 
                         <p class="mt-5 text-base sm:text-lg text-green-100 max-w-xl leading-relaxed">
-                            Kedai minuman dan camilan harian di Cabang Desa dan Cabang Kletikan. Pilihan es teh, susu, kletikan, dan snack dengan harga bersahabat.
+                            Kedai minuman dan camilan harian di Pendowoharjo, Sewon, Bantul. Pilihan es teh, susu, kletikan, dan snack dengan harga bersahabat.
                         </p>
 
                         <div class="mt-8 flex flex-col sm:flex-row gap-3">
@@ -217,12 +217,12 @@
                             <h2 class="text-xl font-bold text-white mt-1.5">3 Berkah Esteh Desa &amp; Kletikan</h2>
                             <dl class="mt-5 divide-y divide-green-700 text-sm">
                                 <div class="py-3 flex items-start justify-between gap-4">
-                                    <dt class="text-green-200">Cabang</dt>
-                                    <dd class="text-white font-semibold text-right">Desa &amp; Kletikan</dd>
+                                    <dt class="text-green-200 shrink-0">Lokasi</dt>
+                                    <dd class="text-white font-semibold text-right">Banyon, Pendowoharjo, Sewon, Bantul</dd>
                                 </div>
                                 <div class="py-3 flex items-start justify-between gap-4">
-                                    <dt class="text-green-200">Jam Buka</dt>
-                                    <dd class="text-white font-semibold text-right">Setiap hari, 09.00 – 21.00 WIB</dd>
+                                    <dt class="text-green-200 shrink-0">Jam Buka</dt>
+                                    <dd class="text-white font-semibold text-right">Setiap hari, 09.00 - 21.00 WIB</dd>
                                 </div>
                                 <div class="py-3 flex items-start justify-between gap-4">
                                     <dt class="text-green-200">Pembayaran</dt>
@@ -263,7 +263,7 @@
                         <div>
                             <h3 class="text-base font-bold text-ink">Belum ada promo aktif hari ini</h3>
                             <p class="text-sm text-gray-600 mt-1">
-                                Penawaran terbaru akan langsung tampil di sini dan dapat digunakan di kasir Cabang Desa maupun Cabang Kletikan.
+                                Penawaran terbaru akan langsung tampil di sini dan dapat digunakan langsung di kasir kedai.
                             </p>
                         </div>
                         <a href="#menu"
@@ -415,54 +415,39 @@
             </div>
         </section>
 
-        {{-- Seksi Lokasi & Cabang --}}
-        <section id="cabang" class="bg-white border-y border-gray-200 py-14 sm:py-20">
+        {{-- Seksi Lokasi Kedai --}}
+        <section id="lokasi" class="bg-white border-y border-gray-200 py-14 sm:py-20">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="max-w-2xl mb-10">
                     <p class="text-xs font-semibold uppercase tracking-wider text-primary">Lokasi Kedai</p>
-                    <h2 class="text-2xl sm:text-3xl font-bold text-ink mt-1">Dua Cabang Siap Melayani</h2>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-ink mt-1">Kunjungi Kedai Kami</h2>
                     <p class="text-sm sm:text-base text-gray-600 mt-2">
-                        Kunjungi cabang terdekat dari lokasi Anda. Kedua cabang menyajikan menu yang sama dengan layanan pembayaran Tunai dan QRIS.
+                        Melayani pembelian langsung di kedai untuk pilihan es teh racikan, susu, kletikan, dan snack harian.
                     </p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <article class="bg-primary-soft border border-green-200 rounded-2xl p-6 sm:p-8">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-primary">Cabang 01</p>
-                        <h3 class="text-xl font-bold text-ink mt-1">Cabang Desa</h3>
-                        <p class="text-sm text-gray-700 mt-2">
-                            Melayani pembelian langsung di kedai untuk minuman es teh, susu, kletikan, dan snack.
-                        </p>
-                        <dl class="mt-6 pt-5 border-t border-green-200 space-y-3 text-sm">
-                            <div class="flex flex-col sm:flex-row sm:justify-between gap-1">
-                                <dt class="text-green-700 font-medium">Jam Operasional</dt>
-                                <dd class="font-semibold text-ink">Setiap hari, 09.00 – 21.00 WIB</dd>
-                            </div>
-                            <div class="flex flex-col sm:flex-row sm:justify-between gap-1">
-                                <dt class="text-green-700 font-medium">Metode Pembayaran</dt>
-                                <dd class="font-semibold text-ink">Tunai &amp; QRIS</dd>
-                            </div>
-                        </dl>
-                    </article>
+                <article class="bg-primary-soft border border-green-200 rounded-2xl p-6 sm:p-8">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                        <div class="lg:col-span-7">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-primary">Alamat Kedai</p>
+                            <h3 class="text-xl font-bold text-ink mt-1">3 Berkah Esteh Desa dan Kletikan</h3>
+                            <address class="not-italic text-sm sm:text-base text-gray-700 mt-2.5 leading-relaxed">
+                                Baru, Banyon, Pendowoharjo, Kec. Sewon, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55185
+                            </address>
+                        </div>
 
-                    <article class="bg-primary-soft border border-green-200 rounded-2xl p-6 sm:p-8">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-primary">Cabang 02</p>
-                        <h3 class="text-xl font-bold text-ink mt-1">Cabang Kletikan</h3>
-                        <p class="text-sm text-gray-700 mt-2">
-                            Pilihan lengkap es teh racikan dan aneka kletikan untuk menemani aktivitas siang hingga malam.
-                        </p>
-                        <dl class="mt-6 pt-5 border-t border-green-200 space-y-3 text-sm">
-                            <div class="flex flex-col sm:flex-row sm:justify-between gap-1">
+                        <dl class="lg:col-span-5 pt-5 lg:pt-0 lg:pl-8 border-t lg:border-t-0 lg:border-l border-green-200 space-y-4 text-sm">
+                            <div class="flex flex-col sm:flex-row lg:flex-col sm:justify-between gap-1">
                                 <dt class="text-green-700 font-medium">Jam Operasional</dt>
-                                <dd class="font-semibold text-ink">Setiap hari, 09.00 – 21.00 WIB</dd>
+                                <dd class="font-semibold text-ink">Setiap hari, 09.00 - 21.00 WIB</dd>
                             </div>
-                            <div class="flex flex-col sm:flex-row sm:justify-between gap-1">
+                            <div class="flex flex-col sm:flex-row lg:flex-col sm:justify-between gap-1">
                                 <dt class="text-green-700 font-medium">Metode Pembayaran</dt>
                                 <dd class="font-semibold text-ink">Tunai &amp; QRIS</dd>
                             </div>
                         </dl>
-                    </article>
-                </div>
+                    </div>
+                </article>
             </div>
         </section>
 
@@ -474,7 +459,7 @@
                         <p class="text-xs font-semibold uppercase tracking-wider text-primary">Pertanyaan Umum</p>
                         <h2 class="text-2xl sm:text-3xl font-bold text-ink mt-1">Info Pelanggan</h2>
                         <p class="text-sm sm:text-base text-gray-700 mt-2 leading-relaxed">
-                            Jawaban singkat seputar poin member, pembayaran di kasir, ketentuan promo, dan lokasi cabang.
+                            Jawaban singkat seputar poin member, pembayaran di kasir, ketentuan promo, dan lokasi kedai.
                         </p>
                     </div>
 
@@ -520,7 +505,7 @@
                 <div class="lg:col-span-4">
                     <p class="text-lg font-bold text-white">3 Berkah Esteh Desa dan Kletikan</p>
                     <p class="mt-2.5 text-sm text-green-200 leading-relaxed max-w-sm">
-                        Kedai es teh racikan, susu, kletikan, dan snack harian yang melayani pelanggan di Cabang Desa dan Cabang Kletikan.
+                        Kedai es teh racikan, susu, kletikan, dan snack harian di Pendowoharjo, Sewon, Bantul.
                     </p>
                 </div>
 
@@ -529,18 +514,17 @@
                     <ul class="mt-3 space-y-1 text-sm">
                         <li><a href="#menu" class="min-h-11 inline-flex items-center text-green-100 hover:text-aksen transition">Menu</a></li>
                         <li><a href="#promo" class="min-h-11 inline-flex items-center text-green-100 hover:text-aksen transition">Promo</a></li>
-                        <li><a href="#cabang" class="min-h-11 inline-flex items-center text-green-100 hover:text-aksen transition">Cabang</a></li>
+                        <li><a href="#lokasi" class="min-h-11 inline-flex items-center text-green-100 hover:text-aksen transition">Lokasi</a></li>
                         <li><a href="#faq" class="min-h-11 inline-flex items-center text-green-100 hover:text-aksen transition">FAQ</a></li>
                         <li><a href="{{ route('member.index') }}" class="min-h-11 inline-flex items-center text-green-100 hover:text-aksen transition">Cek Poin Member</a></li>
                     </ul>
                 </div>
 
                 <div class="lg:col-span-3">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-aksen">Cabang &amp; Jam Buka</p>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-aksen">Lokasi &amp; Jam Buka</p>
                     <ul class="mt-3 space-y-2 text-sm text-green-100">
-                        <li>Cabang Desa</li>
-                        <li>Cabang Kletikan</li>
-                        <li class="text-green-200">Setiap hari, 09.00 – 21.00 WIB</li>
+                        <li>Baru, Banyon, Pendowoharjo, Kec. Sewon, Kabupaten Bantul, DI Yogyakarta 55185</li>
+                        <li class="text-green-200">Setiap hari, 09.00 - 21.00 WIB</li>
                         <li class="text-green-200">Pembayaran: Tunai &amp; QRIS</li>
                     </ul>
                 </div>
@@ -568,7 +552,7 @@
 
             <div class="mt-10 pt-6 border-t border-green-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-green-200">
                 <p>&copy; {{ date('Y') }} 3 Berkah Esteh Desa dan Kletikan.</p>
-                <p>Melayani di Cabang Desa &amp; Cabang Kletikan.</p>
+                <p>Pendowoharjo, Sewon, Bantul, DI Yogyakarta.</p>
             </div>
         </div>
     </footer>

@@ -29,6 +29,9 @@ class LandingPageTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('3 Berkah Esteh')
+            ->assertSee('Baru, Banyon, Pendowoharjo, Kec. Sewon, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55185')
+            ->assertDontSee('Cabang Kletikan')
+            ->assertDontSee('Cabang Desa')
             ->assertSee(route('login'), false);
 
         $kasir = $this->buatPengguna('kasir');

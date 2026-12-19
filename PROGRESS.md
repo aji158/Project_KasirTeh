@@ -452,6 +452,20 @@ Catatan: `public/images/hero-esteh.jpg` masih opsional sehingga panel kiri halam
 
 Catatan: Verifikasi tampilan visual dan rasa interaksi langsung di browser belum dilakukan.
 
+---
+
+## Pembaruan Copy Lokasi & Merek Kedai
+
+| Item | Status |
+|------|--------|
+| `memory/project_nama_kedai_cabang.md` & `memory/MEMORY.md`: catat bahwa "3 Berkah Es Teh Desa dan Kletikan" adalah nama merek (bukan 2 cabang) dan simpan alamat asli kedai di Pendowoharjo, Sewon, Bantul | SELESAI |
+| `resources/views/landing.blade.php`: hapus teks 2 cabang (`Cabang Desa` / `Cabang Kletikan`), ganti anchor `#cabang` menjadi `#lokasi`, tampilkan 1 kartu lokasi dengan alamat asli (`Baru, Banyon, Pendowoharjo, Kec. Sewon, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55185`), serta perbarui FAQ, hero, dan footer | SELESAI |
+| `resources/views/auth/login.blade.php`, `resources/views/member/index.blade.php`, & `resources/views/layouts/admin.blade.php`: selaraskan teks lokasi kedai tanpa rujukan 2 cabang | SELESAI |
+| `tests/Feature/LandingPageTest.php` & `tests/Feature/MemberPortalTest.php`: tambah cek alamat asli dan pastikan `Cabang Desa`/`Cabang Kletikan` tidak muncul di landing | SELESAI |
+| `wsl npm run build`, `wsl php artisan view:clear`, `wsl php artisan test` | SELESAI — 59 test lulus (306 assertions) |
+
+Catatan: Verifikasi tampilan visual langsung di browser belum dilakukan.
+
 ## Tugas Berikutnya (Disarankan)
 
 1. ~~**Halaman manajemen pengguna (admin)**: Tidak ada UI untuk tambah/nonaktifkan akun kasir.~~ **SELESAI** di Bagian 10.

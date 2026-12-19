@@ -46,7 +46,7 @@
                 </span>
                 <div>
                     <p class="font-bold text-base sm:text-lg leading-tight text-white">3 Berkah Esteh</p>
-                    <p class="text-xs sm:text-sm text-green-200">Cabang Desa dan Cabang Kletikan</p>
+                    <p class="text-xs sm:text-sm text-green-200">Es Teh Desa dan Kletikan</p>
                 </div>
             </div>
 
@@ -63,8 +63,8 @@
 
                 <dl class="mt-8 pt-6 border-t border-green-800 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                     <div>
-                        <dt class="text-green-300 text-xs font-semibold uppercase tracking-wider">Lokasi Layanan</dt>
-                        <dd class="mt-1 font-semibold text-white">Cabang Desa &amp; Kletikan</dd>
+                        <dt class="text-green-300 text-xs font-semibold uppercase tracking-wider">Lokasi Kedai</dt>
+                        <dd class="mt-1 font-semibold text-white">Banyon, Pendowoharjo, Sewon, Bantul</dd>
                     </div>
                     <div>
                         <dt class="text-green-300 text-xs font-semibold uppercase tracking-wider">Jam Operasional</dt>

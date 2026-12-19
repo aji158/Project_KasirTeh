@@ -78,7 +78,7 @@ class MemberPortalTest extends TestCase
             'jumlah_poin' => 10,
             'poin_sebelum' => 7,
             'poin_sesudah' => 17,
-            'keterangan' => 'Poin belanja Cabang Desa',
+            'keterangan' => 'Poin belanja di kedai',
         ]);
 
         RiwayatPoin::create([
@@ -100,7 +100,7 @@ class MemberPortalTest extends TestCase
             ->assertSee('Poin Masuk')
             ->assertSee('Poin Keluar')
             ->assertSee('INV-261219-001')
-            ->assertSee('Poin belanja Cabang Desa')
+            ->assertSee('Poin belanja di kedai')
             ->assertSee('Penyesuaian penukaran');
     }
 
