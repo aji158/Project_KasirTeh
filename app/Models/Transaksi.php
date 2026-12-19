@@ -12,7 +12,7 @@ class Transaksi extends Model
     protected $table = 'transaksi';
 
     protected $fillable = [
-        'nomor_invoice', 'pengguna_id', 'promo_id', 'subtotal',
+        'nomor_invoice', 'pengguna_id', 'promo_id', 'member_id', 'subtotal',
         'total_diskon', 'total_bayar', 'metode_pembayaran',
         'jumlah_dibayar', 'kembalian', 'status',
     ];
@@ -27,8 +27,18 @@ class Transaksi extends Model
         return $this->belongsTo(Promo::class, 'promo_id');
     }
 
+    public function member()
+    {
+        return $this->belongsTo(Member::class, 'member_id');
+    }
+
     public function detail()
     {
         return $this->hasMany(DetailTransaksi::class, 'transaksi_id');
+    }
+
+    public function riwayatPoin()
+    {
+        return $this->hasMany(RiwayatPoin::class, 'transaksi_id');
     }
 }

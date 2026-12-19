@@ -39,7 +39,7 @@
     $daftarFaq = [
         [
             'tanya' => 'Bagaimana cara mengumpulkan poin member?',
-            'jawab' => 'Program poin member 3 Berkah Esteh sedang kami siapkan dan segera hadir. Setelah aktif, poin belanja akan tercatat langsung saat pembayaran di kasir Cabang Desa maupun Cabang Kletikan.',
+            'jawab' => 'Setiap belanja Rp3.000 bernilai 1 poin member. Saldo dan riwayat poin dapat dicek langsung di halaman Cek Poin Member memakai nomor HP terdaftar; pencatatan otomatis di kasir segera diaktifkan.',
         ],
         [
             'tanya' => 'Metode pembayaran apa saja yang diterima di kedai?',
@@ -58,7 +58,7 @@
 @endphp
 <body
     x-data="landingPage(@js($kategoriMenuTersedia))"
-    @keydown.escape.window="tutupModalMember(); menuMobileTerbuka = false"
+    @keydown.escape.window="menuMobileTerbuka = false"
     class="bg-halaman text-ink antialiased min-h-screen flex flex-col"
 >
     {{-- Navbar Sticky --}}
@@ -92,18 +92,17 @@
                         Login Karyawan
                     </a>
                 @endif
-                {{-- TODO: Arahkan ke halaman cek poin member saat Bagian 15 selesai --}}
-                <button type="button" @click="bukaModalMember()"
+                <a href="{{ route('member.index') }}"
                     class="min-h-11 px-4 inline-flex items-center justify-center rounded-xl bg-primary hover:bg-primary-hover text-sm font-semibold text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
                     Cek Poin Member
-                </button>
+                </a>
             </div>
 
             <div class="flex md:hidden items-center gap-2">
-                <button type="button" @click="bukaModalMember()"
+                <a href="{{ route('member.index') }}"
                     class="min-h-11 px-3 inline-flex items-center justify-center rounded-xl bg-primary hover:bg-primary-hover text-xs font-semibold text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
                     Cek Poin
-                </button>
+                </a>
                 <button type="button"
                     @click="menuMobileTerbuka = !menuMobileTerbuka"
                     :aria-expanded="menuMobileTerbuka.toString()"
@@ -140,10 +139,10 @@
                         Login Karyawan
                     </a>
                 @endif
-                <button type="button" @click="bukaModalMember()"
+                <a href="{{ route('member.index') }}"
                     class="min-h-11 px-4 flex items-center justify-center rounded-xl bg-primary hover:bg-primary-hover text-sm font-semibold text-white transition">
                     Cek Poin Member
-                </button>
+                </a>
             </div>
         </div>
     </header>
@@ -184,10 +183,10 @@
                                 class="min-h-12 px-6 inline-flex items-center justify-center rounded-xl bg-primary hover:bg-primary-hover text-white font-semibold text-base transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
                                 Lihat Menu
                             </a>
-                            <button type="button" @click="bukaModalMember()"
+                            <a href="{{ route('member.index') }}"
                                 class="min-h-12 px-6 inline-flex items-center justify-center rounded-xl border border-green-300 text-white hover:bg-green-800 font-semibold text-base transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
                                 Cek Poin Member
-                            </button>
+                            </a>
                         </div>
 
                         <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2.5 text-sm text-green-100">
@@ -532,6 +531,7 @@
                         <li><a href="#promo" class="min-h-11 inline-flex items-center text-green-100 hover:text-aksen transition">Promo</a></li>
                         <li><a href="#cabang" class="min-h-11 inline-flex items-center text-green-100 hover:text-aksen transition">Cabang</a></li>
                         <li><a href="#faq" class="min-h-11 inline-flex items-center text-green-100 hover:text-aksen transition">FAQ</a></li>
+                        <li><a href="{{ route('member.index') }}" class="min-h-11 inline-flex items-center text-green-100 hover:text-aksen transition">Cek Poin Member</a></li>
                     </ul>
                 </div>
 
@@ -573,53 +573,10 @@
         </div>
     </footer>
 
-    {{-- Modal Info Cek Poin Member (Segera Hadir sampai Bagian 15) --}}
-    <div
-        x-show="modalMemberTerbuka"
-        x-cloak
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-member-judul"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4"
-    >
-        <div class="absolute inset-0 bg-green-900/70" @click="tutupModalMember()" aria-hidden="true"></div>
-        <div class="relative bg-white rounded-2xl shadow-lg w-full max-w-md p-6 sm:p-7">
-            <div class="flex items-start justify-between gap-4">
-                <span class="bg-aksen text-ink text-xs font-bold px-2.5 py-1 rounded-md">
-                    Segera Hadir
-                </span>
-                <button
-                    type="button"
-                    @click="tutupModalMember()"
-                    aria-label="Tutup dialog"
-                    class="w-11 h-11 -mt-2 -mr-2 rounded-xl text-gray-600 hover:bg-gray-100 flex items-center justify-center text-2xl leading-none transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                    &times;
-                </button>
-            </div>
-
-            <h2 id="modal-member-judul" class="text-xl font-bold text-ink mt-3">
-                Cek Poin Member
-            </h2>
-            <p class="text-sm text-gray-700 mt-2 leading-relaxed">
-                Layanan pengecekan poin member secara online sedang dalam tahap pengembangan dan akan segera hadir. Nantinya pelanggan dapat memantau poin belanja dari Cabang Desa dan Cabang Kletikan langsung melalui halaman ini.
-            </p>
-
-            <button
-                type="button"
-                @click="tutupModalMember()"
-                class="mt-6 w-full min-h-11 px-5 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-                Mengerti
-            </button>
-        </div>
-    </div>
-
     <script>
         function landingPage(daftarKategori) {
             return {
                 menuMobileTerbuka: false,
-                modalMemberTerbuka: false,
                 kategoriAktif: 'semua',
                 faqTerbuka: 0,
                 daftarKategori: daftarKategori || [],
@@ -628,13 +585,6 @@
                         return this.daftarKategori.length;
                     }
                     return this.daftarKategori.filter((k) => k === this.kategoriAktif).length;
-                },
-                bukaModalMember() {
-                    this.menuMobileTerbuka = false;
-                    this.modalMemberTerbuka = true;
-                },
-                tutupModalMember() {
-                    this.modalMemberTerbuka = false;
                 },
                 toggleFaq(idx) {
                     this.faqTerbuka = this.faqTerbuka === idx ? null : idx;

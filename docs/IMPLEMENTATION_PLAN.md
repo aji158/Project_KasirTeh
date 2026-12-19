@@ -668,3 +668,38 @@ admin.akun.kasir.toggle     POST  /admin/akun/kasir/{pengguna}/toggle
 - [x] Seksi Lokasi & Cabang (Desa & Kletikan), FAQ Accordion 4 pertanyaan, dan Footer multi-kolom
 - [x] `LandingPageTest.php` & penyesuaian `ExampleTest.php` lulus via `wsl php artisan test`
 - [x] `wsl npm run build`, `wsl php artisan view:clear`, dan pembaruan `PROGRESS.md` selesai
+
+### Bagian 15 — Migrasi, Model & Portal Member (`/member`)
+
+**Cakupan:** migrasi tabel `member`, `riwayat_poin`, dan kolom `transaksi.member_id`; model `Member`, `RiwayatPoin`, dan relasi pada `Transaksi`; controller `MemberPortalController`; route publik terisolasi `/member` (`member.index`); view `resources/views/member/index.blade.php`; penghubungan tombol "Cek Poin Member" di `resources/views/landing.blade.php`; dan test `tests/Feature/MemberPortalTest.php`.
+**TIDAK termasuk:** integrasi input member atau penukaran poin di modal bayar POS kasir (Bagian 16), OTP/verifikasi SMS, maupun halaman admin kelola member.
+
+**Keputusan Bisnis:**
+- Identitas member memakai `no_hp` unik (normalisasi spasi dan tanda strip `-`, tanpa OTP untuk tahap ini).
+- Rumus poin (dipakai penuh di transaksi Bagian 16): 1 poin per Rp3.000 (`intdiv(total_bayar, 3000)`), dihitung di server.
+- Portal `/member` bersifat publik read-only tanpa mengubah guard/sesi `Pengguna` (`/kasir/*` dan `/admin/*`).
+
+**Langkah:**
+1. Buat 3 migrasi baru (tanpa mengubah migrasi lama):
+   - Tabel `member`: `id`, `nama`, `no_hp` (unique), `poin` (`unsignedInteger`, default `0`), `aktif` (`boolean`, default `true`), `timestamps`.
+   - Tabel `riwayat_poin`: `id`, `member_id` (FK ke `member`), `transaksi_id` (FK nullable ke `transaksi`, `nullOnDelete`), `jenis` (enum `masuk`, `keluar`, `koreksi`), `jumlah_poin` (`integer`), `poin_sebelum` (`unsignedInteger`), `poin_sesudah` (`unsignedInteger`), `keterangan` (nullable), `timestamps`.
+   - Tambah `member_id` nullable (FK ke `member.id`, `nullOnDelete`) pada tabel `transaksi`.
+2. Buat model `App\Models\Member` (beserta helper normalisasi `no_hp` dan konstanta/helper rumus poin), `App\Models\RiwayatPoin`, serta tambahkan relasi `member()` dan `riwayatPoin()` di `App\Models\Transaksi`.
+3. Buat route terisolasi `GET /member` bernama `member.index` (`MemberPortalController::index`) tanpa middleware `auth`/`guest` agar tidak bentrok dengan sesi login kasir/admin:
+   - Terima query `no_hp`, normalisasi spasi dan tanda strip.
+   - Member aktif ditemukan: tampilkan nama, saldo poin, dan riwayat poin terakhir (read-only).
+   - Member nonaktif: tidak menampilkan saldo aktif maupun riwayat poin.
+   - Nomor tidak terdaftar: tampilkan pesan ramah bahwa nomor belum terdaftar.
+4. Buat view `resources/views/member/index.blade.php` mandiri (token zaitun/amber/merah tanpa hex literal, target sentuh >= 44px, responsif mobile 390px & desktop, state awal/loading/kosong/tidak ditemukan/nonaktif lengkap).
+5. Hubungkan tombol "Cek Poin Member" di `resources/views/landing.blade.php` ke `route('member.index')` dan hapus modal placeholder "Segera Hadir".
+6. Buat `tests/Feature/MemberPortalTest.php` lalu jalankan `wsl php artisan migrate`, `wsl npm run build`, `wsl php artisan view:clear`, `wsl php artisan test`, dan perbarui `PROGRESS.md`.
+
+**Checklist:**
+- [x] Spesifikasi & checklist Bagian 15 tercatat di `docs/IMPLEMENTATION_PLAN.md`
+- [x] Migrasi tabel `member`, `riwayat_poin`, dan penambahan `transaksi.member_id` (tanpa ubah migrasi lama)
+- [x] Model `Member`, `RiwayatPoin`, dan pembaruan relasi di `Transaksi`
+- [x] Route `/member` (`member.index`) dan `MemberPortalController` terisolasi dari sesi `Pengguna`
+- [x] View `resources/views/member/index.blade.php` (normalisasi `no_hp`, saldo & riwayat poin, state belum terdaftar & nonaktif)
+- [x] Tombol "Cek Poin Member" di `resources/views/landing.blade.php` mengarah ke `route('member.index')` tanpa modal placeholder
+- [x] `tests/Feature/MemberPortalTest.php` lulus via `wsl php artisan test`
+- [x] `wsl php artisan migrate`, `wsl npm run build`, `wsl php artisan view:clear`, dan pembaruan `PROGRESS.md` selesai

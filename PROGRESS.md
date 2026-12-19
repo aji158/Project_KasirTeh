@@ -45,9 +45,11 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 | `bahan`         | id, nama, jenis (bahan_baku/kemasan), satuan, stok, stok_minimum |
 | `komposisi_menu`| id, menu_id FK, bahan_id FK, jumlah (pivot resep) |
 | `promo`         | id, nama, jenis (persentase/nominal/gratis_item), nilai, min_jumlah_item, min_total_belanja, menu_gratis_id FK, berlaku_dari, berlaku_hingga, aktif |
-| `transaksi`     | id, nomor_invoice (INV-YYMMDD-NNN), pengguna_id FK, promo_id FK nullable, subtotal, total_diskon, total_bayar, metode_pembayaran (tunai/qris), jumlah_dibayar, kembalian, status |
+| `transaksi`     | id, nomor_invoice (INV-YYMMDD-NNN), pengguna_id FK, promo_id FK nullable, member_id FK nullable, subtotal, total_diskon, total_bayar, metode_pembayaran (tunai/qris), jumlah_dibayar, kembalian, status |
 | `detail_transaksi` | id, transaksi_id FK, menu_id FK, nama_menu, harga_satuan, jumlah, subtotal |
 | `riwayat_stok`  | id, bahan_id FK, pengguna_id FK, jenis (masuk/keluar/koreksi), jumlah_perubahan, stok_sebelum, stok_sesudah, keterangan, dibuat_pada |
+| `member`        | id, nama, no_hp (unique, dinormalisasi), poin (unsignedInteger default 0), aktif (boolean default true) |
+| `riwayat_poin`  | id, member_id FK, transaksi_id FK nullable, jenis (masuk/keluar/koreksi), jumlah_poin, poin_sebelum, poin_sesudah, keterangan |
 
 ---
 
@@ -57,6 +59,7 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 | Method | URL | Fungsi |
 |--------|-----|--------|
 | GET | `/` | Landing page publik (`landing`) |
+| GET | `/member` | Portal cek poin & riwayat member read-only (`member.index`) |
 
 ### Auth
 | Method | URL | Fungsi |
@@ -381,6 +384,22 @@ Catatan: tooltip masih dipecah dari string controller (`judul · a · b · c`) d
 | `npm run build` + `php artisan view:clear` + `php artisan test` | SELESAI |
 
 Catatan: `public/images/hero-esteh.jpg` belum tersedia di repo sehingga hero otomatis memakai tampilan fallback panel info kedai hingga file gambar ditambahkan. Fitur Cek Poin Member masih berupa modal info "Segera Hadir" menunggu Bagian 15.
+
+---
+
+## Bagian 15 — Migrasi, Model & Portal Member (`/member`)
+
+| Item | Status |
+|------|--------|
+| 3 migrasi baru: tabel `member`, tabel `riwayat_poin`, dan kolom nullable `transaksi.member_id` (`nullOnDelete`) tanpa ubah migrasi lama | SELESAI |
+| Model `Member` (normalisasi `no_hp` spasi/strip, konstanta & rumus `hitungPoin` 1 poin/Rp3.000), model `RiwayatPoin`, dan relasi `member()`/`riwayatPoin()` di `Transaksi` | SELESAI |
+| Route publik terisolasi `GET /member` (`member.index`) & `MemberPortalController`: cek saldo + 20 riwayat poin terakhir read-only tanpa menyentuh guard/sesi `Pengguna` | SELESAI |
+| View `resources/views/member/index.blade.php` mandiri: token zaitun/amber/merah tanpa hex literal, target sentuh >= 44px, state awal/loading/kosong/belum terdaftar/nonaktif/ditemukan | SELESAI |
+| Tombol "Cek Poin Member" di `resources/views/landing.blade.php` diarahkan ke `route('member.index')`, modal "Segera Hadir" dihapus, teks FAQ poin disesuaikan | SELESAI |
+| `MemberPortalTest` (8 test): akses tamu/kasir/admin, pencarian + normalisasi `no_hp`, belum terdaftar, kosong, nonaktif (tanpa bocor saldo), isolasi `/kasir` & `/admin`, link landing, rumus poin & relasi | SELESAI — 46 test lulus (193 assertions) |
+| `wsl php artisan migrate`, `wsl npm run build`, `wsl php artisan view:clear`, `wsl php artisan test` | SELESAI |
+
+Catatan: Integrasi input member pada modal bayar POS kasir serta penukaran poin belum termasuk tahap ini (dijadwalkan di Bagian 16). Verifikasi visual langsung di browser belum dilakukan.
 
 ## Tugas Berikutnya (Disarankan)
 

@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AkunController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\MemberPortalController;
 use App\Http\Controllers\Kasir\PosController;
 use App\Http\Controllers\Kasir\TransaksiController;
 use App\Http\Controllers\Kasir\RiwayatController;
@@ -18,6 +19,11 @@ use Illuminate\Support\Facades\Route;
 
 // Landing page publik
 Route::get('/', [LandingController::class, 'index'])->name('landing');
+
+// Portal member publik (terisolasi dari guard/sesi pengguna kasir & admin)
+Route::prefix('member')->name('member.')->group(function () {
+    Route::get('/', [MemberPortalController::class, 'index'])->name('index');
+});
 
 // Auth
 Route::middleware('guest')->group(function () {
