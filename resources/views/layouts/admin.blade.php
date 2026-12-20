@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('judul', 'Admin | 3 Berkah Esteh')</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-icon.svg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         [x-cloak] { display: none !important; }
@@ -107,11 +108,13 @@
     {{-- Sidebar Desktop (lg+) --}}
     <aside aria-label="Navigasi samping admin" class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-green-900 text-white border-r border-green-800 z-40">
         <div class="h-16 px-5 border-b border-green-800 flex items-center gap-3 shrink-0">
-            <span class="w-9 h-9 rounded-xl bg-green-800 border border-green-700 flex items-center justify-center shrink-0" aria-hidden="true">
-                <svg class="w-5 h-5 text-aksen" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10l-1 11a2 2 0 01-2 2H10a2 2 0 01-2-2L7 7zm2-4h6m-3 0v4"/>
-                </svg>
-            </span>
+            <img
+                src="{{ asset('images/logo-icon.svg') }}"
+                alt="Logo 3 Berkah Esteh"
+                width="36"
+                height="36"
+                class="w-9 h-9 rounded-xl shrink-0 object-contain ring-1 ring-green-700/70"
+            >
             <div class="min-w-0">
                 <p class="font-bold text-sm leading-tight text-white truncate">3 Berkah Esteh</p>
                 <p class="text-xs text-green-300 truncate">Panel Admin</p>
@@ -179,9 +182,18 @@
         <div class="fixed inset-0 bg-green-900/70" @click="drawerTerbuka = false" aria-hidden="true"></div>
         <div class="relative w-72 max-w-[85vw] bg-green-900 text-white h-full flex flex-col shadow-xl">
             <div class="h-14 px-4 border-b border-green-800 flex items-center justify-between gap-2 shrink-0">
-                <div class="min-w-0">
-                    <p class="font-bold text-sm text-white truncate">3 Berkah Esteh</p>
-                    <p class="text-xs text-green-300 truncate">{{ $penggunaAdmin->nama }} · Admin</p>
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <img
+                        src="{{ asset('images/logo-icon.svg') }}"
+                        alt="Logo 3 Berkah Esteh"
+                        width="32"
+                        height="32"
+                        class="w-8 h-8 rounded-lg shrink-0 object-contain ring-1 ring-green-700/70"
+                    >
+                    <div class="min-w-0">
+                        <p class="font-bold text-sm text-white truncate">3 Berkah Esteh</p>
+                        <p class="text-xs text-green-300 truncate">{{ $penggunaAdmin->nama }} · Admin</p>
+                    </div>
                 </div>
                 <button type="button" @click="drawerTerbuka = false" aria-label="Tutup menu navigasi"
                     class="w-11 h-11 rounded-xl text-green-100 hover:bg-green-800 inline-flex items-center justify-center text-2xl leading-none transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
@@ -248,7 +260,16 @@
                 <span>Menu</span>
             </button>
 
-            <span class="font-bold text-sm tracking-tight text-white truncate">3 Berkah Esteh</span>
+            <span class="inline-flex items-center gap-2 min-w-0">
+                <img
+                    src="{{ asset('images/logo-icon.svg') }}"
+                    alt="Logo 3 Berkah Esteh"
+                    width="28"
+                    height="28"
+                    class="w-7 h-7 rounded-lg shrink-0 object-contain ring-1 ring-green-700/70"
+                >
+                <span class="font-bold text-sm tracking-tight text-white truncate">3 Berkah Esteh</span>
+            </span>
 
             <a href="{{ route('admin.akun', ['tab' => 'profil']) }}"
                 class="min-h-11 px-3 inline-flex items-center justify-center rounded-xl hover:bg-green-800 text-xs font-semibold text-green-100 transition">

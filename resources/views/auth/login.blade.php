@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk Karyawan | 3 Berkah Esteh</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-icon.svg') }}">
     <meta name="description" content="Halaman masuk sistem kasir dan admin kedai 3 Berkah Esteh Desa dan Kletikan.">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
@@ -29,24 +30,26 @@
             @if ($adaHeroFoto)
                 <img
                     src="{{ asset('images/hero-esteh.jpg') }}"
-                    alt="Sajian es teh racikan dan kletikan 3 Berkah Esteh"
-                    width="1920"
-                    height="1080"
+                    alt=""
+                    width="1344"
+                    height="756"
                     fetchpriority="high"
-                    class="absolute inset-0 w-full h-full object-cover"
+                    class="absolute inset-0 w-full h-full object-cover object-[58%_center]"
                 >
-                <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-tr from-green-900/95 via-green-900/85 to-green-900/60"></div>
+                <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-tr from-green-900/95 via-green-900/80 to-green-900/45"></div>
             @endif
 
             <div class="relative z-10 flex items-center gap-3">
-                <span class="w-10 h-10 rounded-xl bg-green-800 border border-green-700 flex items-center justify-center shrink-0" aria-hidden="true">
-                    <svg class="w-5 h-5 text-aksen" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10l-1 11a2 2 0 01-2 2H10a2 2 0 01-2-2L7 7zm2-4h6m-3 0v4"/>
-                    </svg>
-                </span>
+                <img
+                    src="{{ asset('images/logo-icon.svg') }}"
+                    alt="Logo 3 Berkah Esteh"
+                    width="40"
+                    height="40"
+                    class="w-10 h-10 rounded-xl object-contain shrink-0 ring-1 ring-green-700/70"
+                >
                 <div>
                     <p class="font-bold text-base sm:text-lg leading-tight text-white">3 Berkah Esteh</p>
-                    <p class="text-xs sm:text-sm text-green-200">Es Teh Desa dan Kletikan</p>
+                    <p class="text-xs sm:text-sm text-green-200">Desa dan Kletikan</p>
                 </div>
             </div>
 
@@ -82,13 +85,14 @@
         <section aria-label="Form masuk karyawan" class="order-1 lg:order-2 lg:col-span-6 xl:col-span-5 flex flex-col items-center justify-center px-4 sm:px-8 py-8 sm:py-12">
             <div class="w-full max-w-md">
                 {{-- Header brand ringkas khusus mobile agar konteks langsung jelas --}}
-                <div class="flex lg:hidden items-center justify-center gap-2.5 mb-6">
-                    <span class="w-9 h-9 rounded-xl bg-green-900 flex items-center justify-center shrink-0" aria-hidden="true">
-                        <svg class="w-5 h-5 text-aksen" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10l-1 11a2 2 0 01-2 2H10a2 2 0 01-2-2L7 7zm2-4h6m-3 0v4"/>
-                        </svg>
-                    </span>
-                    <span class="font-bold text-lg text-ink">3 Berkah Esteh</span>
+                <div class="flex lg:hidden items-center justify-center mb-6">
+                    <img
+                        src="{{ asset('images/logo-utama.svg') }}"
+                        alt="Logo 3 Berkah Esteh Desa dan Kletikan"
+                        width="144"
+                        height="48"
+                        class="h-12 w-auto object-contain block"
+                    >
                 </div>
 
                 <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 sm:p-8">

@@ -3,7 +3,13 @@
   <div class="struk-tanpa-cetak absolute inset-0 bg-green-900/60" aria-hidden="true"></div>
   <div class="struk-cetak relative bg-white border border-green-200 rounded-2xl shadow-xl w-full max-w-md p-6 text-center max-h-[92dvh] overflow-y-auto print:border-0 print:max-h-none print:overflow-visible">
     <div class="hidden print:block text-center border-b border-dashed border-gray-400 pb-2 mb-3">
-      <p class="font-bold text-sm">3 Berkah Esteh Desa dan Kletikan</p>
+      <img
+        src="{{ asset('images/logo-monokrom.svg') }}"
+        alt="Logo 3 Berkah Esteh Desa dan Kletikan"
+        width="160"
+        height="60"
+        class="mx-auto mb-1.5 w-40 h-auto object-contain"
+      >
       <p class="text-xs text-gray-600">Pendowoharjo, Sewon, Bantul</p>
     </div>
 

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>3 Berkah Esteh Desa dan Kletikan</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-icon.svg') }}">
     <meta name="description" content="Kedai 3 Berkah Esteh Desa dan Kletikan di Pendowoharjo, Sewon, Bantul. Lihat menu es teh, susu, kletikan, snack, promo aktif hari ini, dan jam operasional.">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
@@ -65,11 +66,13 @@
     <header class="bg-green-900 text-white border-b border-green-800 sticky top-0 z-40 shadow-sm">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <a href="#top" class="min-h-11 inline-flex items-center gap-2.5 font-bold text-base sm:text-lg tracking-tight text-white rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
-                <span class="w-9 h-9 rounded-lg bg-green-800 border border-green-700 flex items-center justify-center shrink-0" aria-hidden="true">
-                    <svg class="w-5 h-5 text-aksen" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10l-1 11a2 2 0 01-2 2H10a2 2 0 01-2-2L7 7zm2-4h6m-3 0v4"/>
-                    </svg>
-                </span>
+                <img
+                    src="{{ asset('images/logo-icon.svg') }}"
+                    alt="Logo 3 Berkah Esteh"
+                    width="36"
+                    height="36"
+                    class="w-9 h-9 rounded-lg object-contain shrink-0 ring-1 ring-green-700/70"
+                >
                 <span>3 Berkah Esteh</span>
             </a>
 
@@ -148,24 +151,27 @@
     </header>
 
     <main id="top" class="flex-1">
-        {{-- Hero Full-Bleed --}}
-        <section class="relative bg-green-900 text-white overflow-hidden">
+        {{-- Hero Full-Viewport --}}
+        <section class="relative bg-green-900 text-white overflow-hidden min-h-[calc(100svh-4rem)] flex items-center">
             @if ($adaHeroFoto)
-                <img
-                    src="{{ asset('images/hero-esteh.jpg') }}"
-                    alt="Sajian es teh segar dan kletikan di 3 Berkah Esteh"
-                    width="1920"
-                    height="1080"
-                    fetchpriority="high"
-                    class="absolute inset-0 w-full h-full object-cover"
-                >
-                <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-r from-green-900/95 via-green-900/80 to-green-900/40"></div>
+                <div aria-hidden="true" class="absolute inset-y-0 right-0 w-full lg:w-[82%] pointer-events-none">
+                    <img
+                        src="{{ asset('images/hero-esteh.jpg') }}"
+                        alt=""
+                        width="1344"
+                        height="756"
+                        fetchpriority="high"
+                        class="w-full h-full object-cover object-[58%_center] lg:object-center"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-r from-green-900 via-green-900/75 to-green-900/35"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-green-900/80 via-green-900/15 to-green-900/45 lg:from-green-900/65 lg:via-transparent lg:to-green-900/30"></div>
+                </div>
             @endif
 
-            <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-                    <div class="{{ $adaHeroFoto ? 'lg:col-span-8' : 'lg:col-span-7' }}">
-                        <p class="inline-flex items-center px-3 py-1 rounded-lg bg-green-800 border border-green-700 text-aksen text-xs sm:text-sm font-semibold tracking-wide">
+            <div class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                    <div class="lg:col-span-7">
+                        <p class="inline-flex items-center px-3 py-1 rounded-lg bg-green-900/75 border border-green-300/30 text-aksen text-xs sm:text-sm font-semibold tracking-wide">
                             Kedai Es Teh &amp; Kletikan · Sewon, Bantul
                         </p>
 
@@ -180,11 +186,11 @@
 
                         <div class="mt-8 flex flex-col sm:flex-row gap-3">
                             <a href="#menu"
-                                class="min-h-12 px-6 inline-flex items-center justify-center rounded-xl bg-primary hover:bg-primary-hover text-white font-semibold text-base transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
+                                class="min-h-12 px-6 inline-flex items-center justify-center rounded-xl bg-primary hover:bg-primary-hover text-white font-semibold text-base shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
                                 Lihat Menu
                             </a>
                             <a href="{{ route('member.index') }}"
-                                class="min-h-12 px-6 inline-flex items-center justify-center rounded-xl border border-green-300 text-white hover:bg-green-800 font-semibold text-base transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
+                                class="min-h-12 px-6 inline-flex items-center justify-center rounded-xl bg-green-900/75 border border-green-200/60 text-white hover:bg-green-800/90 hover:border-green-200 font-semibold text-base transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
                                 Cek Poin Member
                             </a>
                         </div>
@@ -211,32 +217,30 @@
                         </ul>
                     </div>
 
-                    @if (! $adaHeroFoto)
-                        <aside class="lg:col-span-5 bg-green-800 border border-green-700 rounded-2xl p-6 sm:p-7">
-                            <p class="text-xs font-semibold uppercase tracking-wider text-aksen">Info Kedai Hari Ini</p>
-                            <h2 class="text-xl font-bold text-white mt-1.5">3 Berkah Esteh Desa &amp; Kletikan</h2>
-                            <dl class="mt-5 divide-y divide-green-700 text-sm">
-                                <div class="py-3 flex items-start justify-between gap-4">
-                                    <dt class="text-green-200 shrink-0">Lokasi</dt>
-                                    <dd class="text-white font-semibold text-right">Banyon, Pendowoharjo, Sewon, Bantul</dd>
-                                </div>
-                                <div class="py-3 flex items-start justify-between gap-4">
-                                    <dt class="text-green-200 shrink-0">Jam Buka</dt>
-                                    <dd class="text-white font-semibold text-right">Setiap hari, 09.00 - 21.00 WIB</dd>
-                                </div>
-                                <div class="py-3 flex items-start justify-between gap-4">
-                                    <dt class="text-green-200">Pembayaran</dt>
-                                    <dd class="text-white font-semibold text-right">Tunai &amp; QRIS</dd>
-                                </div>
-                                <div class="py-3 flex items-start justify-between gap-4">
-                                    <dt class="text-green-200">Katalog Hari Ini</dt>
-                                    <dd class="text-white font-semibold text-right tabular-nums">
-                                        {{ $menu->count() }} menu · {{ $promoAktif->count() }} promo
-                                    </dd>
-                                </div>
-                            </dl>
-                        </aside>
-                    @endif
+                    <aside class="lg:col-span-5 bg-green-900/65 backdrop-blur-md border border-green-200/25 rounded-2xl p-6 sm:p-7 shadow-lg">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-aksen">Info Kedai Hari Ini</p>
+                        <h2 class="text-xl font-bold text-white mt-1.5">3 Berkah Esteh Desa &amp; Kletikan</h2>
+                        <dl class="mt-5 divide-y divide-green-200/15 text-sm">
+                            <div class="py-3 flex items-start justify-between gap-4">
+                                <dt class="text-green-200 shrink-0">Lokasi</dt>
+                                <dd class="text-white font-semibold text-right">Banyon, Pendowoharjo, Sewon, Bantul</dd>
+                            </div>
+                            <div class="py-3 flex items-start justify-between gap-4">
+                                <dt class="text-green-200 shrink-0">Jam Buka</dt>
+                                <dd class="text-white font-semibold text-right">Setiap hari, 09.00 - 21.00 WIB</dd>
+                            </div>
+                            <div class="py-3 flex items-start justify-between gap-4">
+                                <dt class="text-green-200">Pembayaran</dt>
+                                <dd class="text-white font-semibold text-right">Tunai &amp; QRIS</dd>
+                            </div>
+                            <div class="py-3 flex items-start justify-between gap-4">
+                                <dt class="text-green-200">Katalog Hari Ini</dt>
+                                <dd class="text-white font-semibold text-right tabular-nums">
+                                    {{ $menu->count() }} menu · {{ $promoAktif->count() }} promo
+                                </dd>
+                            </div>
+                        </dl>
+                    </aside>
                 </div>
             </div>
         </section>
@@ -503,8 +507,16 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
                 <div class="lg:col-span-4">
-                    <p class="text-lg font-bold text-white">3 Berkah Esteh Desa dan Kletikan</p>
-                    <p class="mt-2.5 text-sm text-green-200 leading-relaxed max-w-sm">
+                    <div class="inline-flex items-center bg-white rounded-xl px-3 py-1.5 shadow-xs">
+                        <img
+                            src="{{ asset('images/logo-utama.svg') }}"
+                            alt="Logo 3 Berkah Esteh Desa dan Kletikan"
+                            width="132"
+                            height="44"
+                            class="h-11 w-auto object-contain block"
+                        >
+                    </div>
+                    <p class="mt-3 text-sm text-green-200 leading-relaxed max-w-sm">
                         Kedai es teh racikan, susu, kletikan, dan snack harian di Pendowoharjo, Sewon, Bantul.
                     </p>
                 </div>

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('judul', '3 Berkah Esteh')</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-icon.svg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         [x-cloak] { display: none !important; }
@@ -27,11 +28,13 @@
             @hasSection('tombol_kembali')
                 @yield('tombol_kembali')
             @endif
-            <span class="w-9 h-9 rounded-xl bg-green-800 border border-green-700 flex items-center justify-center shrink-0" aria-hidden="true">
-                <svg class="w-5 h-5 text-aksen" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10l-1 11a2 2 0 01-2 2H10a2 2 0 01-2-2L7 7zm2-4h6m-3 0v4"/>
-                </svg>
-            </span>
+            <img
+                src="{{ asset('images/logo-icon.svg') }}"
+                alt="Logo 3 Berkah Esteh"
+                width="36"
+                height="36"
+                class="w-9 h-9 rounded-xl shrink-0 object-contain ring-1 ring-green-700/70"
+            >
             <div class="min-w-0">
                 <p class="font-bold text-sm sm:text-base leading-tight text-white truncate">3 Berkah Esteh Desa dan Kletikan</p>
                 <p class="text-xs text-green-300 hidden sm:block truncate">Mode Kasir · Sewon, Bantul</p>

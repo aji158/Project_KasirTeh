@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cek Poin Member | 3 Berkah Esteh</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-icon.svg') }}">
     <meta name="description" content="Cek saldo dan riwayat poin member 3 Berkah Esteh Desa dan Kletikan menggunakan nomor HP terdaftar.">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
@@ -33,13 +34,24 @@
     <header class="bg-green-900 text-white border-b border-green-800 sticky top-0 z-40 shadow-sm">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <a href="{{ route('landing') }}"
-                class="min-h-11 inline-flex items-center gap-2.5 font-bold text-base sm:text-lg tracking-tight text-white rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
-                <span class="w-9 h-9 rounded-lg bg-green-800 border border-green-700 flex items-center justify-center shrink-0" aria-hidden="true">
-                    <svg class="w-5 h-5 text-aksen" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10l-1 11a2 2 0 01-2 2H10a2 2 0 01-2-2L7 7zm2-4h6m-3 0v4"/>
-                    </svg>
+                class="min-h-11 inline-flex items-center gap-2.5 font-bold text-base tracking-tight text-white rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
+                <span class="hidden sm:inline-flex items-center bg-white rounded-xl px-2.5 py-1 shadow-xs">
+                    <img
+                        src="{{ asset('images/logo-utama.svg') }}"
+                        alt="Logo 3 Berkah Esteh Desa dan Kletikan"
+                        width="108"
+                        height="36"
+                        class="h-9 w-auto object-contain block"
+                    >
                 </span>
-                <span>3 Berkah Esteh</span>
+                <img
+                    src="{{ asset('images/logo-icon.svg') }}"
+                    alt="Logo 3 Berkah Esteh"
+                    width="36"
+                    height="36"
+                    class="sm:hidden w-9 h-9 rounded-lg object-contain shrink-0 ring-1 ring-green-700/70"
+                >
+                <span class="sm:hidden">3 Berkah Esteh</span>
             </a>
 
             <nav aria-label="Navigasi portal member" class="flex items-center gap-2">

@@ -505,6 +505,34 @@ Catatan: Verifikasi tampilan visual langsung di browser (desktop & 390px mobile)
 
 ---
 
+## Pemasangan Aset Logo & Favicon
+
+| Item | Status |
+|------|--------|
+| `public/images/`: pindahkan `logo-icon.svg`, `logo-utama.svg`, dan `logo-monokrom.svg` dari `storage/app/preview-aset/`, lalu hapus folder preview sementara | SELESAI |
+| Favicon `logo-icon.svg` dipasang di `<head>` pada `layouts/app.blade.php`, `layouts/admin.blade.php`, `landing.blade.php`, `auth/login.blade.php`, dan `member/index.blade.php` | SELESAI |
+| `landing.blade.php` (navbar & footer), `auth/login.blade.php` (panel kiri & header mobile), dan `member/index.blade.php` (header): tampilkan `logo-utama.svg` dalam wadah putih (`bg-white`) di atas `bg-green-900` untuk menjaga kontras, serta `logo-icon.svg` di layar kecil (`< sm`) | SELESAI |
+| `layouts/admin.blade.php` (sidebar desktop, drawer & topbar mobile) dan `layouts/app.blade.php` (header kasir): ganti ikon placeholder dengan `logo-icon.svg` (`ring-1 ring-green-700/70`) | SELESAI |
+| `kasir/pos/_modal_sukses.blade.php`: tampilkan `logo-monokrom.svg` (`w-40`, rasio 8:3) di header cetak `@media print` 80mm menggantikan teks judul ganda | SELESAI |
+| `wsl npm run build`, `wsl php artisan view:clear`, `wsl php artisan test` | SELESAI — 68 test lulus (393 assertions) |
+
+Catatan: Verifikasi visual di browser (kontras logo, proporsi mobile/desktop) dan hasil print preview struk 80mm belum dilakukan.
+
+---
+
+## Polesan Hero Landing Page & Foto Latar Login
+
+| Item | Status |
+|------|--------|
+| `public/images/hero-esteh.jpg` (`1344×756`, ~158 KB): dipasang dari foto meja kasir, gelas es teh, dan toples kletikan | SELESAI |
+| `resources/views/landing.blade.php`: navbar ganti ke `logo-icon.svg` + teks putih tanpa kotak putih; Hero full-viewport `min-h-[calc(100svh-4rem)] flex items-center`; foto latar diletakkan 82% sisi kanan (`lg:w-[82%]`) dengan gradasi zaitun gelap mulus dari tepi kiri agar gelas es teh & tablet kasir tampil jelas; kartu **Info Kedai Hari Ini** selalu tampil bergaya glassmorphism (`bg-green-900/65 backdrop-blur-md border-green-200/25`); kontras tombol sekunder `Cek Poin Member` diperkuat (`bg-green-900/75`) | SELESAI |
+| `resources/views/auth/login.blade.php`: panel kiri gelap ganti ke `logo-icon.svg` + teks putih tanpa kotak putih, serta selaraskan dimensi (`1344×756`), fokus framing (`object-[58%_center]`), dan gradasi overlay `hero-esteh.jpg` | SELESAI |
+| `wsl npm run build`, `wsl php artisan view:clear`, `wsl php artisan test` | SELESAI — 68 test lulus (393 assertions) |
+
+Catatan: Verifikasi tampilan visual langsung di browser (desktop 1280/1440px & mobile 390px) belum dilakukan.
+
+---
+
 ## Tugas Berikutnya (Disarankan)
 
 1. ~~**Halaman manajemen pengguna (admin)**: Tidak ada UI untuk tambah/nonaktifkan akun kasir.~~ **SELESAI** di Bagian 10.
