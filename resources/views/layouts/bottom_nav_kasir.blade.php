@@ -1,5 +1,3 @@
-@php $halaman = request()->routeIs('kasir.*') ? last(explode('.', request()->route()->getName())) : ''; @endphp
-
 @php
 $nav = [
     ['route' => 'kasir.pos',      'label' => 'Kasir',   'icon' => 'M3 3h18v13H3zM8 21h8M12 16v5'],
@@ -13,14 +11,15 @@ $nav = [
 @foreach ($nav as $item)
     @php $aktif = request()->routeIs($item['route']); @endphp
     <a href="{{ route($item['route']) }}"
-        class="flex-1 flex flex-col items-center justify-center py-2 gap-1 text-xs font-medium transition
-               {{ $aktif ? 'text-green-600' : 'text-gray-400 hover:text-gray-600' }}">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        @if ($aktif) aria-current="page" @endif
+        class="relative flex-1 min-h-[56px] flex flex-col items-center justify-center py-1.5 gap-0.5 text-xs transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary
+               {{ $aktif ? 'text-primary font-bold bg-primary-soft/70' : 'text-gray-600 hover:text-ink hover:bg-gray-50 font-medium' }}">
+        @if ($aktif)
+            <span class="absolute top-0 inset-x-4 sm:inset-x-8 h-1 bg-aksen rounded-b-full" aria-hidden="true"></span>
+        @endif
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="{{ $aktif ? '2.1' : '1.8' }}" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
         </svg>
-        <span>{{ $item['label'] }}</span>
-        @if ($aktif)
-            <span class="w-5 h-0.5 bg-green-600 rounded-full mt-0.5"></span>
-        @endif
+        <span class="truncate">{{ $item['label'] }}</span>
     </a>
 @endforeach

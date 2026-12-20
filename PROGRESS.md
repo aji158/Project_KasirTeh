@@ -491,6 +491,20 @@ Catatan: Verifikasi tampilan cetak/print preview dan interaksi klik langsung di 
 
 ---
 
+## Polesan Visual Menyeluruh Area Kasir (`/kasir/*`) & Profil Admin
+
+| Item | Status |
+|------|--------|
+| `admin/akun.blade.php`: sembunyikan tab horizontal duplikat di desktop (`lg:hidden`) dan ubah Profil Admin menjadi grid 2 kolom (`max-w-4xl`, kartu identitas kiri + form Ganti Password terbuka langsung di kanan) | SELESAI |
+| `layouts/app.blade.php` & `layouts/bottom_nav_kasir.blade.php`: selaraskan header zaitun gelap (`bg-green-900`) dengan emblem aksen amber, info kasir aktif, tombol keluar tenang, hapus hex literal `bg-[#E8E8E8]` ke `bg-halaman`, hormati `prefers-reduced-motion`, dan pertegas indikator aktif bottom nav (aksen `bg-aksen` + kontras teks `>= 4.5:1`) | SELESAI |
+| POS Kasir (`kasir/pos.blade.php` + 6 partial UI): rapikan kepadatan grid 2 kolom mobile, tombol `-`/`+` `44x44px`, hierarki total bayar, modal promo/bayar (chip tunai `44px`, blok member & daftar kilat, Escape-to-close), serta modal sukses tanpa mengubah kelas cetak `@media print` 80mm maupun `_script.blade.php` | SELESAI |
+| `kasir/menu.blade.php`, `kasir/stok.blade.php`, `kasir/_stok_item.blade.php`, `kasir/riwayat.blade.php`, & `akun.blade.php`: filter kategori + ringkasan menu, ringkasan & 3 status stok (Aman/Menipis/Habis) + tombol ubah stok `44x44px`, badge metode bayar & info member di riwayat (`@js($t)` & auto-submit tanggal tetap utuh), serta grid 2 kolom di Profil Kasir | SELESAI |
+| `wsl npm run build`, `wsl php artisan view:clear`, `wsl php artisan test` | SELESAI — 68 test lulus (393 assertions) |
+
+Catatan: Verifikasi tampilan visual langsung di browser (desktop & 390px mobile) serta print preview struk 80mm belum dilakukan.
+
+---
+
 ## Tugas Berikutnya (Disarankan)
 
 1. ~~**Halaman manajemen pengguna (admin)**: Tidak ada UI untuk tambah/nonaktifkan akun kasir.~~ **SELESAI** di Bagian 10.
