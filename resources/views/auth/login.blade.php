@@ -20,96 +20,110 @@
     </style>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 </head>
-@php
-    $adaHeroFoto = file_exists(public_path('images/hero-esteh.jpg'));
-@endphp
-<body class="min-h-screen bg-halaman text-ink antialiased">
-    <main class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
-        {{-- Panel Visual Kiri (Desktop) --}}
-        <section aria-label="Tentang 3 Berkah Esteh" class="hidden lg:flex lg:col-span-6 xl:col-span-7 relative bg-green-900 text-white overflow-hidden flex-col justify-between p-10 lg:p-14">
-            @if ($adaHeroFoto)
-                <img
-                    src="{{ asset('images/hero-esteh.jpg') }}"
-                    alt=""
-                    width="1344"
-                    height="756"
-                    fetchpriority="high"
-                    class="absolute inset-0 w-full h-full object-cover object-[58%_center]"
-                >
-                <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-tr from-green-900/95 via-green-900/80 to-green-900/45"></div>
-            @endif
+<body class="min-h-screen lg:h-screen lg:overflow-hidden bg-halaman text-ink antialiased flex items-center justify-center p-3 sm:p-4 lg:p-5">
+    <main class="w-full max-w-7xl mx-auto lg:h-full">
+        <div
+            data-hero-tema="ori"
+            class="hero-showcase relative w-full lg:h-full rounded-[28px] overflow-hidden shadow-xl grid grid-cols-1 lg:grid-cols-12 border border-green-900/10"
+        >
+            {{-- Sisi Kiri: Panel Putih Berbasis Teks + Logo Tanpa Kotak + Kurva Pemisah --}}
+            <section aria-label="Identitas 3 Berkah Esteh" class="relative bg-white text-ink lg:col-span-7 p-6 sm:p-8 lg:pl-12 lg:pr-24 lg:py-9 flex flex-col justify-between">
+                {{-- Header Brand --}}
+                <div class="flex items-center justify-between gap-3">
+                    <a href="{{ route('landing') }}"
+                        class="min-h-11 inline-flex items-center gap-3.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                        <img
+                            src="{{ asset('images/logo-icon.svg') }}"
+                            alt="Logo 3 Berkah Esteh"
+                            width="56"
+                            height="60"
+                            class="w-12 h-13 sm:w-14 sm:h-15 object-contain shrink-0"
+                        >
+                        <span class="leading-tight">
+                            <span class="block font-extrabold text-lg sm:text-xl tracking-tight text-ink">3 Berkah <span class="text-primary">Esteh</span></span>
+                            <span class="block text-xs font-semibold tracking-wide text-green-700">Desa dan Kletikan</span>
+                        </span>
+                    </a>
 
-            <div class="relative z-10 flex items-center gap-3">
-                <img
-                    src="{{ asset('images/logo-icon.svg') }}"
-                    alt="Logo 3 Berkah Esteh"
-                    width="40"
-                    height="40"
-                    class="w-10 h-10 rounded-xl object-contain shrink-0 ring-1 ring-green-700/70"
-                >
-                <div>
-                    <p class="font-bold text-base sm:text-lg leading-tight text-white">3 Berkah Esteh</p>
-                    <p class="text-xs sm:text-sm text-green-200">Desa dan Kletikan</p>
-                </div>
-            </div>
-
-            <div class="relative z-10 my-8 lg:my-0 max-w-lg">
-                <p class="text-xs font-semibold uppercase tracking-wider text-aksen">
-                    Portal Internal Kedai
-                </p>
-                <p class="mt-2.5 text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-tight text-white">
-                    Operasional Harian Kasir, Stok, dan Laporan Kedai
-                </p>
-                <p class="mt-4 text-sm sm:text-base text-green-100 leading-relaxed">
-                    Satu tempat untuk melayani transaksi harian di meja kasir, menjaga ketersediaan bahan baku, mengatur promo, serta memantau omzet dan poin member.
-                </p>
-
-                <dl class="mt-8 pt-6 border-t border-green-800 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                    <div>
-                        <dt class="text-green-300 text-xs font-semibold uppercase tracking-wider">Lokasi Kedai</dt>
-                        <dd class="mt-1 font-semibold text-white">Baru, Banyon, Pendowoharjo, Sewon, Bantul</dd>
-                    </div>
-                    <div>
-                        <dt class="text-green-300 text-xs font-semibold uppercase tracking-wider">Jam Operasional</dt>
-                        <dd class="mt-1 font-semibold text-white">Setiap hari, 09.00 - 21.00 WIB</dd>
-                    </div>
-                </dl>
-            </div>
-
-            <p class="relative z-10 text-xs text-green-200">
-                &copy; {{ date('Y') }} 3 Berkah Esteh Desa dan Kletikan.
-            </p>
-        </section>
-
-        {{-- Panel Form Login Kanan (Desktop) / Utama Penuh (Mobile) --}}
-        <section aria-label="Form masuk karyawan" class="lg:col-span-6 xl:col-span-5 flex flex-col items-center justify-center px-4 sm:px-8 py-8 sm:py-12">
-            <div class="w-full max-w-md">
-                {{-- Header brand ringkas khusus mobile agar konteks langsung jelas --}}
-                <div class="flex lg:hidden items-center justify-center mb-6">
-                    <img
-                        src="{{ asset('images/logo-utama.svg') }}"
-                        alt="Logo 3 Berkah Esteh Desa dan Kletikan"
-                        width="144"
-                        height="48"
-                        class="h-12 w-auto object-contain block"
-                    >
+                    <a href="{{ route('landing') }}"
+                        class="lg:hidden min-h-11 px-4 inline-flex items-center justify-center rounded-full border border-green-200 bg-primary-soft text-xs font-bold text-primary hover:bg-green-100 transition">
+                        Beranda
+                    </a>
                 </div>
 
-                <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 sm:p-8">
+                {{-- Konten Teks Utama (tanpa gambar, fokus tipografi & informasi kedai) --}}
+                <div class="hidden lg:block my-auto max-w-xl py-4">
+                    <p class="text-xs font-bold uppercase tracking-widest text-primary">
+                        Portal Internal Kedai
+                    </p>
+                    <h2 class="mt-3 text-4xl xl:text-5xl font-extrabold tracking-tight leading-[1.12] text-ink">
+                        Operasional Harian Kedai dalam Satu Tempat
+                    </h2>
+                    <p class="mt-4 text-base text-gray-600 leading-relaxed max-w-lg">
+                        Layani transaksi kasir lebih cepat, pantau stok bahan baku, kelola katalog menu serta promo, dan cek laporan omzet harian secara langsung.
+                    </p>
+
+                    <dl class="mt-8 pt-6 border-t border-gray-200 grid grid-cols-2 gap-6 text-sm">
+                        <div>
+                            <dt class="text-xs font-bold uppercase tracking-wider text-primary">Lokasi Kedai</dt>
+                            <dd class="mt-1.5 font-semibold text-ink leading-snug">Baru, Banyon, Pendowoharjo, Sewon, Bantul</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs font-bold uppercase tracking-wider text-primary">Jam Operasional</dt>
+                            <dd class="mt-1.5 font-semibold text-ink leading-snug">Setiap hari, 09.00 - 21.00 WIB</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                {{-- Footer Kiri (Desktop) --}}
+                <p class="hidden lg:block text-xs text-gray-500">
+                    &copy; {{ date('Y') }} 3 Berkah Esteh Desa dan Kletikan.
+                </p>
+
+                {{-- Kurva Organik Pemisah Sisi Putih & Hijau Zaitun Gelap (Desktop) --}}
+                <svg
+                    aria-hidden="true"
+                    viewBox="0 0 110 700"
+                    preserveAspectRatio="none"
+                    class="hidden lg:block absolute top-0 -right-px h-full w-20 pointer-events-none z-10"
+                >
+                    <path d="M 24 0 C 4 175, 96 285, 88 425 C 82 545, 28 625, 8 700 L 110 700 L 110 0 Z" class="fill-green-900"/>
+                </svg>
+            </section>
+
+            {{-- Sisi Kanan: Form Login di atas Latar Hijau Zaitun Hero --}}
+            <section aria-label="Form masuk karyawan" class="relative bg-green-900 text-white lg:col-span-5 p-6 sm:p-8 lg:px-10 lg:py-9 flex flex-col justify-between overflow-hidden">
+                <div aria-hidden="true" class="hero-showcase-glow absolute inset-0 pointer-events-none opacity-70"></div>
+
+                {{-- Tautan Cepat Atas (Desktop, selaras header landing page) --}}
+                <div class="relative z-10 hidden lg:flex items-center justify-end gap-2">
+                    <a href="{{ route('member.index') }}"
+                        class="min-h-11 px-4 inline-flex items-center justify-center rounded-full border border-white/25 text-xs font-semibold text-white hover:bg-white/15 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
+                        Cek Poin
+                    </a>
+                    <a href="{{ route('landing') }}"
+                        class="min-h-11 px-4 inline-flex items-center justify-center rounded-full bg-white text-ink hover:bg-primary-soft text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
+                        Beranda
+                    </a>
+                </div>
+
+                {{-- Form Inti --}}
+                <div class="relative z-10 w-full max-w-sm mx-auto my-auto py-2">
                     <div class="mb-6">
-                        <h1 class="text-2xl font-bold text-ink tracking-tight">Masuk ke Sistem</h1>
-                        <p class="mt-1.5 text-sm text-gray-600">
+                        <p class="text-xs font-semibold uppercase tracking-widest text-aksen mb-1.5">Akses Karyawan</p>
+                        <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Masuk ke Sistem</h1>
+                        <p class="mt-1.5 text-sm text-green-200">
                             Masukkan username dan password akun kasir atau admin Anda.
                         </p>
                     </div>
 
                     @if ($errors->any())
-                        <div role="alert" class="mb-5 px-4 py-3 bg-red-50 border border-red-200 text-bahaya text-sm rounded-xl">
+                        <div role="alert" class="mb-4 px-4 py-3 bg-red-50 border border-red-200 text-bahaya text-sm font-medium rounded-xl">
                             {{ $errors->first() }}
                         </div>
                     @endif
                     @if (session('pesan_error'))
-                        <div role="alert" class="mb-5 px-4 py-3 bg-red-50 border border-red-200 text-bahaya text-sm rounded-xl">
+                        <div role="alert" class="mb-4 px-4 py-3 bg-red-50 border border-red-200 text-bahaya text-sm font-medium rounded-xl">
                             {{ session('pesan_error') }}
                         </div>
                     @endif
@@ -118,7 +132,7 @@
                         @csrf
 
                         <div>
-                            <label for="username" class="block text-sm font-semibold text-ink mb-1.5">
+                            <label for="username" class="block text-xs font-semibold text-green-100 mb-1.5">
                                 Username
                             </label>
                             <input
@@ -130,12 +144,12 @@
                                 placeholder="Masukkan username"
                                 required
                                 autofocus
-                                class="w-full min-h-11 px-4 rounded-xl border bg-white text-base text-ink placeholder:text-gray-500 focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary {{ $errors->has('username') ? 'border-red-400 bg-red-50' : 'border-gray-300' }}"
+                                class="w-full min-h-11 px-4 rounded-xl border bg-green-800/75 text-sm text-white placeholder:text-green-200/70 focus:border-aksen focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aksen {{ $errors->has('username') ? 'border-red-400' : 'border-green-700' }}"
                             >
                         </div>
 
                         <div>
-                            <label for="password" class="block text-sm font-semibold text-ink mb-1.5">
+                            <label for="password" class="block text-xs font-semibold text-green-100 mb-1.5">
                                 Password
                             </label>
                             <div class="relative">
@@ -146,14 +160,14 @@
                                     autocomplete="current-password"
                                     placeholder="Masukkan password"
                                     required
-                                    class="w-full min-h-11 pl-4 pr-12 rounded-xl border bg-white text-base text-ink placeholder:text-gray-500 focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary {{ $errors->has('password') ? 'border-red-400 bg-red-50' : 'border-gray-300' }}"
+                                    class="w-full min-h-11 pl-4 pr-12 rounded-xl border bg-green-800/75 text-sm text-white placeholder:text-green-200/70 focus:border-aksen focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aksen {{ $errors->has('password') ? 'border-red-400' : 'border-green-700' }}"
                                 >
                                 <button
                                     type="button"
                                     @click="lihatPassword = !lihatPassword"
                                     :aria-pressed="lihatPassword.toString()"
                                     :aria-label="lihatPassword ? 'Sembunyikan password' : 'Lihat password'"
-                                    class="absolute right-0 top-0 h-11 w-11 inline-flex items-center justify-center rounded-r-xl text-gray-600 hover:text-ink transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+                                    class="absolute right-0 top-0 h-11 w-11 inline-flex items-center justify-center rounded-r-xl text-green-200 hover:text-white transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-aksen"
                                 >
                                     <svg x-show="!lihatPassword" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
@@ -170,30 +184,33 @@
                             type="submit"
                             :disabled="sedangMasuk"
                             :aria-busy="sedangMasuk.toString()"
-                            class="w-full min-h-12 mt-2 bg-primary hover:bg-primary-hover active:bg-green-800 disabled:opacity-60 text-white font-semibold rounded-xl transition text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                            class="w-full min-h-12 mt-1 bg-primary hover:bg-green-500 active:bg-green-800 disabled:opacity-60 border border-green-400/30 text-white font-bold rounded-full shadow-md transition text-sm sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen"
                         >
                             <span x-show="!sedangMasuk">Masuk</span>
                             <span x-show="sedangMasuk" x-cloak>Memproses...</span>
                         </button>
-
-                        <p class="text-xs text-gray-600 text-center pt-1">
-                            Lupa password? Hubungi Admin kedai untuk reset akun.
-                        </p>
                     </form>
 
-                    <div class="mt-5 pt-4 border-t border-gray-100 text-center">
+                    <div class="mt-5 text-center space-y-1.5">
+                        <p class="text-xs text-green-200">
+                            Lupa password? Hubungi Admin kedai untuk reset akun.
+                        </p>
                         <a href="{{ route('landing') }}"
-                            class="min-h-11 px-3 inline-flex items-center justify-center rounded-lg text-sm font-medium text-primary hover:text-primary-hover hover:underline underline-offset-4 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                            class="min-h-11 px-3 inline-flex items-center justify-center rounded-lg text-xs font-semibold text-aksen hover:underline underline-offset-4 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
                             Kembali ke halaman utama
                         </a>
                     </div>
                 </div>
 
-                <p class="lg:hidden text-center text-xs text-gray-600 mt-5">
+                {{-- Footer Kanan --}}
+                <p class="relative z-10 lg:hidden text-center text-xs text-green-200 pt-3 border-t border-white/10">
                     Baru, Banyon, Pendowoharjo, Sewon, Bantul · 09.00 - 21.00 WIB
                 </p>
-            </div>
-        </section>
+                <div class="relative z-10 hidden lg:block text-right text-xs text-green-200">
+                    <a href="{{ route('member.index') }}" class="hover:text-white underline-offset-4 hover:underline">Portal Cek Poin Member</a>
+                </div>
+            </section>
+        </div>
     </main>
 </body>
 </html>

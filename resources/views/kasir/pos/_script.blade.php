@@ -33,6 +33,7 @@ function pos() {
     memberNoHp: '',
     memberNoHpNormal: '',
     memberTerpilih: null,
+    memberHasilCari: [],
     memberLoading: false,
     memberError: '',
     memberBelumTerdaftar: false,
@@ -222,6 +223,7 @@ function pos() {
       this.memberNoHp = '';
       this.memberNoHpNormal = '';
       this.memberTerpilih = null;
+      this.memberHasilCari = [];
       this.memberLoading = false;
       this.memberError = '';
       this.memberBelumTerdaftar = false;
@@ -231,33 +233,61 @@ function pos() {
     lepasMember() {
       this.resetMember();
     },
-    async cariMember() {
+    pilihMember(member) {
+      this.memberTerpilih = member;
+      this.memberHasilCari = [];
+      this.memberBelumTerdaftar = false;
+      this.memberError = '';
+    },
+    cariMemberOtomatis() {
+      const input = (this.memberNoHp || '').trim();
+      if (input.length < 2) {
+        this.memberHasilCari = [];
+        this.memberError = '';
+        this.memberBelumTerdaftar = false;
+        return;
+      }
+      if (/[a-zA-Z]/.test(input)) {
+        this.cariMember(true);
+      }
+    },
+    async cariMember(otomatis = false) {
       const input = (this.memberNoHp || '').trim();
       this.memberError = '';
       this.memberBelumTerdaftar = false;
+      this.memberHasilCari = [];
       if (!input) {
-        this.memberError = 'Masukkan nomor HP member terlebih dahulu.';
+        if (!otomatis) this.memberError = 'Masukkan nama atau nomor HP member terlebih dahulu.';
         return;
       }
       this.memberLoading = true;
       try {
-        const r = await fetch(`{{ route("kasir.member.cari") }}?no_hp=${encodeURIComponent(input)}`, {
+        const r = await fetch(`{{ route("kasir.member.cari") }}?q=${encodeURIComponent(input)}`, {
           headers: { 'Accept': 'application/json' },
         });
         const json = await r.json();
-        if (r.ok && json.member) {
-          this.memberTerpilih = json.member;
-          this.memberBelumTerdaftar = false;
+        if (r.ok && json.status === 'daftar' && Array.isArray(json.members)) {
+          this.memberHasilCari = json.members;
           this.memberError = '';
+        } else if (r.ok && json.member) {
+          if (otomatis && Array.isArray(json.members)) {
+            this.memberHasilCari = json.members;
+          } else {
+            this.pilihMember(json.member);
+          }
         } else if (r.status === 404 && json.status === 'tidak_ditemukan') {
-          this.memberNoHpNormal = json.no_hp || input;
-          this.memberBelumTerdaftar = true;
-          this.daftarKilatNama = '';
+          if (json.no_hp) {
+            this.memberNoHpNormal = json.no_hp;
+            this.memberBelumTerdaftar = true;
+            this.daftarKilatNama = '';
+          } else {
+            this.memberError = json.message ?? 'Member tidak ditemukan.';
+          }
         } else {
           this.memberError = json.message ?? 'Member tidak dapat digunakan.';
         }
       } catch (e) {
-        this.memberError = 'Gagal mencari member.';
+        if (!otomatis) this.memberError = 'Gagal mencari member.';
       } finally {
         this.memberLoading = false;
       }

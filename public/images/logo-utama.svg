@@ -1,28 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200" width="600" height="200" role="img" aria-labelledby="main-title main-desc">
   <title id="main-title">Logo 3 Berkah Esteh Desa &amp; Kletikan</title>
-  <desc id="main-desc">Logo horizontal memadukan ikon gelas es teh berdaun zaitun di kiri dengan tipografi 3 Berkah Esteh dan sub-teks Desa &amp; Kletikan di kanan.</desc>
+  <desc id="main-desc">Logo horizontal memadukan ikon gelas es teh berdaun zaitun tanpa kotak di kiri dengan tipografi 3 Berkah Esteh dan sub-teks Desa &amp; Kletikan di kanan.</desc>
   <defs>
     <clipPath id="utama-tea-inner">
       <path d="M 184 224 L 352 224 L 328 392 C 326 402 318 410 308 410 L 228 410 C 218 410 210 402 208 392 Z" />
     </clipPath>
   </defs>
 
-  <!-- Ikon di sisi kiri (148x148) -->
-  <g transform="translate(20, 26) scale(0.2890625)">
-    <rect x="16" y="16" width="480" height="480" rx="112" fill="#2E6B41" />
-    <rect x="32" y="32" width="448" height="448" rx="98" fill="none" stroke="#5E7D44" stroke-width="3" />
-    <path d="M 290 178 L 334 90" fill="none" stroke="#F1F5EC" stroke-width="24" stroke-linecap="round" />
-    <path d="M 206 186 C 140 178 102 130 118 78 C 170 76 216 114 216 176 Z" fill="#C5D5B0" />
-    <path d="M 204 178 C 178 148 154 122 130 96" fill="none" stroke="#2E6B41" stroke-width="7" stroke-linecap="round" />
-    <path d="M 218 174 C 208 132 226 96 260 86 C 268 122 254 158 226 178 Z" fill="#D49837" />
-    <path d="M 224 168 C 232 142 242 120 252 102" fill="none" stroke="#2E6B41" stroke-width="5" stroke-linecap="round" />
-    <rect x="148" y="176" width="240" height="34" rx="17" fill="#FFFFFF" />
-    <path d="M 168 210 L 368 210 L 342 398 C 340 414 326 426 310 426 L 226 426 C 210 426 196 414 194 398 Z" fill="#FFFFFF" />
+  <!-- Ikon bebas tanpa kotak di sisi kiri -->
+  <g transform="translate(-14, -22) scale(0.46)">
+    <path d="M 290 178 L 336 88" fill="none" stroke="#2E6B41" stroke-width="30" stroke-linecap="round" />
+    <path d="M 290 178 L 336 88" fill="none" stroke="#F1F5EC" stroke-width="18" stroke-linecap="round" />
+    <path d="M 206 186 C 138 178 100 128 116 76 C 170 74 218 112 218 176 Z" fill="#7F9C60" stroke="#2E6B41" stroke-width="8" stroke-linejoin="round" />
+    <path d="M 204 178 C 178 148 154 122 130 96" fill="none" stroke="#212B1A" stroke-width="6" stroke-linecap="round" />
+    <path d="M 218 174 C 208 132 226 96 260 86 C 268 122 254 158 226 178 Z" fill="#D49837" stroke="#2E6B41" stroke-width="7" stroke-linejoin="round" />
+    <path d="M 224 168 C 232 142 242 120 252 102" fill="none" stroke="#212B1A" stroke-width="5" stroke-linecap="round" />
+    <path d="M 168 210 L 368 210 L 342 398 C 340 414 326 426 310 426 L 226 426 C 210 426 196 414 194 398 Z" fill="#FFFFFF" stroke="#2E6B41" stroke-width="10" stroke-linejoin="round" />
     <g clip-path="url(#utama-tea-inner)">
       <path d="M 168 286 Q 218 268 268 286 T 368 286 L 368 424 L 168 424 Z" fill="#D49837" />
       <rect x="210" y="248" width="46" height="46" rx="10" transform="rotate(-14 233 271)" fill="#F1F5EC" stroke="#D49837" stroke-width="6" />
       <rect x="276" y="260" width="42" height="42" rx="9" transform="rotate(15 297 281)" fill="#F1F5EC" stroke="#D49837" stroke-width="6" />
     </g>
+    <rect x="148" y="176" width="240" height="36" rx="18" fill="#FFFFFF" stroke="#2E6B41" stroke-width="10" />
   </g>
 
   <!-- Tipografi di sisi kanan -->

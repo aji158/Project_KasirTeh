@@ -24,8 +24,8 @@
 
 ### K-01 — Tabel KATEGORI dihilangkan
 **Laporan:** Mendefinisikan entitas `KATEGORI` terpisah dengan FK `id_kategori` di tabel `MENU`.  
-**Koreksi:** Kategori diimplementasikan sebagai kolom `ENUM` langsung di tabel `menu` (`ES TEH`, `KLETIKAN`, `SUSU`, `SNACK`).  
-**Alasan:** Kategori bersifat tetap dan terbatas. Tabel tersendiri menambah kompleksitas JOIN tanpa manfaat nyata untuk skala UMKM ini.
+**Koreksi:** Awalnya memakai kolom `ENUM`, kemudian diperluas lewat migrasi `2026_12_25_000002` menjadi `VARCHAR(50)` dengan 6 kategori resmi terpusat di konstanta `Menu::KATEGORI` (`TEA SERIES`, `SIGNATURE`, `MACCHIATO`, `FRUIT SERIES`, `KLETIKAN`, `SNACK`).  
+**Alasan:** Kategori tetap dikelola ringkas tanpa tabel JOIN terpisah, sekaligus lebih fleksibel dan kompatibel lintas MySQL & SQLite saat daftar seri menu berkembang.
 
 ### K-02 — Tabel BAHAN_BAKU dan KEMASAN digabung
 **Laporan:** Dua entitas terpisah — `BAHAN_BAKU` dan `KEMASAN` — dengan struktur hampir identik.  
@@ -104,7 +104,7 @@
 | Kolom | Laporan | Titik Tengah |
 |---|---|---|
 | `pengguna.peran` | `'admin','kasir'` | `'admin','kasir'` ✓ |
-| `menu.kategori` | *(tidak eksplisit)* | `'ES TEH','KLETIKAN','SUSU','SNACK'` |
+| `menu.kategori` | *(tidak eksplisit)* | `VARCHAR(50)` — 6 seri di `Menu::KATEGORI`: `'TEA SERIES','SIGNATURE','MACCHIATO','FRUIT SERIES','KLETIKAN','SNACK'` |
 | `bahan.jenis` | *(implisit dua tabel)* | `'bahan_baku','kemasan'` |
 | `promo.jenis` | `'nominal','persentase','gratis_item'` | `'persentase','nominal','gratis_item'` |
 | `transaksi.metode_pembayaran` | `'tunai','qris'` | `'tunai','qris'` ✓ |

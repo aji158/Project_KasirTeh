@@ -426,6 +426,12 @@ Setiap penyimpangan dari desain referensi wajib dicatat di sini:
 | 7      | Semua      | Token teks | Tambah `--color-ink` `#1F2A18` (kelas `text-ink`) | Teks gelap yang menyatu dengan latar zaitun |
 | 7      | K-01       | Badge Terlaris | `text-white` → `text-ink` | Kontras teks di atas amber `#D49837` lebih baik dari putih |
 | 7      | Semua      | Latar halaman | `bg-gray-100` → `bg-[#E8E8E8]` di `layouts/app.blade.php`; kartu tetap `bg-white` | Latar netral sesuai tema; abu-abu Tailwind terlalu kebiruan |
+| 18     | Semua      | Logo merek (`logo-icon.svg`, `logo-utama.svg`) | Kotak latar hijau & `ring-*` dihapus; logo tampil bebas dan diperbesar di hero, footer, login, dan topbar/sidebar | Logo gelas es teh lebih jelas terbaca dan menyatu di latar gelap maupun terang |
+| 18     | K-00       | Halaman Login (`auth/login.blade.php`) | Bingkai hampir penuh 1 layar desktop (`max-w-7xl`, `lg:h-screen`, `rounded-[28px]`), 2 sisi dipisah kurva organik: kiri putih berbasis teks + logo, kanan zaitun gelap untuk form masuk | Menyelaraskan identitas visual dengan landing page tanpa meluber vertikal dan tanpa foto mengganggu |
+| 18     | A-01       | Dashboard Laporan (`admin/laporan.blade.php`) | 4 kartu KPI dibuat kompak; grafik Hari Ini/7 Hari/30 Hari diseragamkan menjadi kurva area halus ber-headroom ~22% dengan overlay HTML untuk sumbu Y/X, garis rata-rata, & hover tooltip `@mousemove`; tambah tab `Ringkasan Kedai \| Kinerja Kasir` | Menghindari puncak mentok atas, mengatasi keterbatasan `<template>` Alpine di dalam `<svg>`, memuat grafik penuh dalam 1 layar, dan memantau setoran per kasir tanpa menambah menu sidebar baru |
+| 18     | A-03       | Kelola Menu Admin (`admin/menu.blade.php`) | Tambah pencarian, filter status & kategori, thumbnail 56px, indikator resep, alert validasi `$errors` + cek file instan 2 MB, tombol aksi `w-11 h-11` | Katalog 35 menu mudah disaring, error upload tidak gagal diam-diam, dan target sentuh >= 44px |
+| 18     | A-04       | Transaksi Admin (`admin/transaksi.blade.php`) | Tambah preset tanggal cepat, input `tanggal_dari` - `tanggal_sampai`, dropdown filter `kasir_id`, dan ringkasan omzet terfilter | Memudahkan audit transaksi harian & drill-down langsung dari tab Kinerja Kasir |
+| 18     | K-03       | Pencarian Member POS (`_modal_bayar.blade.php`) | Input member menerima nama maupun nomor HP dengan daftar pilih otomatis | Kasir tetap bisa menemukan member meski pembeli lupa nomor HP |
 
 ### Aturan Sesi
 

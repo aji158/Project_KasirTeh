@@ -18,8 +18,8 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 
 | Kode | Halaman / Fitur              | Status     | Catatan |
 |------|------------------------------|------------|---------|
-| K-00 | Login                        | SELESAI    | username + password, redirect by peran, rate-limit `POST /login` (`throttle:5,1`) |
-| K-01 | POS Utama                    | SELESAI    | grid menu, filter kategori, panel pesanan, cari & daftar kilat member |
+| K-00 | Login                        | SELESAI    | layout 1 layar 2 sisi (teks kiri putih + kurva organik + form kanan zaitun gelap), username + password, redirect by peran, rate-limit `POST /login` (`throttle:5,1`) |
+| K-01 | POS Utama                    | SELESAI    | grid menu, filter kategori, panel pesanan, cari member (nama & no. HP) + daftar kilat member |
 | K-02 | Pilih Promo                  | SELESAI    | modal, fetch `/kasir/promos`, 1 promo per trx |
 | K-03a| Bayar Tunai                  | SELESAI    | nominal, tombol cepat, kembalian otomatis |
 | K-03b| Bayar QRIS                   | SELESAI    | Midtrans Snap (Sandbox/Production via `Http` Laravel), status `pending`/`lunas`/`batal`, cek status manual & webhook |
@@ -34,10 +34,10 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 
 | Kode | Halaman / Fitur              | Status     | Catatan |
 |------|------------------------------|------------|---------|
-| A-01 | Laporan                      | SELESAI    | 4 KPI, grafik + donut + jam ramai + terlaris dengan tooltip, pemakaian promo & aktivitas member, stok menipis, export CSV |
+| A-01 | Laporan                      | SELESAI    | tab Ringkasan Kedai \| Kinerja Kasir, 4 KPI kompak, grafik area halus (Hari Ini/7 Hari/30 Hari) dengan headroom & tooltip kursor + Kalender/Akumulasi, donut + jam ramai + terlaris, stok menipis, promo & member, export CSV |
 | A-02 | Stok Admin                   | SELESAI    | sama K-07 + edit per item + tombol Tambah Bahan |
-| A-03 | Menu & Resep Admin           | SELESAI    | CRUD menu, upload foto, sync komposisi bahan |
-| A-04 | Semua Transaksi              | SELESAI    | seluruh kasir, semua hari, detail panel kanan + nama member |
+| A-03 | Menu & Resep Admin           | SELESAI    | CRUD menu, upload foto + validasi error ID & pratinjau instan, cari & filter kategori/status, sync komposisi bahan, tombol aksi 44×44px |
+| A-04 | Semua Transaksi              | SELESAI    | seluruh kasir, filter preset & rentang tanggal + filter kasir, ringkasan omzet terfilter, detail panel kanan + nama member |
 | A-05 | Akun Kasir                   | SELESAI    | tab Kasir di akun admin: tambah, ubah nama, reset password, aktif/nonaktif |
 | A-06 | Promo Admin                  | SELESAI    | daftar + modal tambah/edit, validasi per jenis, toggle aktif/nonaktif, tab Menu \| Promo |
 | A-07 | Kelola Member                | SELESAI    | pencarian, daftar member, toggle aktif/nonaktif (`/admin/member`) |
@@ -83,7 +83,7 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 |--------|-----|--------|
 | GET | `/kasir` | POS utama (pos.index) |
 | GET | `/kasir/promos` | Daftar promo aktif hari ini (JSON) |
-| GET | `/kasir/member/cari` | Cari member aktif by `no_hp` (JSON) |
+| GET | `/kasir/member/cari` | Cari member aktif by nama atau `no_hp` (`?q=` / `?no_hp=`, JSON) |
 | POST | `/kasir/member/daftar` | Daftar kilat member baru dari POS (JSON) |
 | POST | `/kasir/transaksi` | Simpan transaksi (tunai langsung lunas; QRIS pending + Snap token Midtrans) |
 | POST | `/kasir/transaksi/{transaksi}/cek-status` | Verifikasi status Midtrans Status API & pelunasan idempoten |
@@ -97,7 +97,7 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 ### Admin (`/admin`, middleware: auth + peran:admin)
 | Method | URL | Fungsi |
 |--------|-----|--------|
-| GET | `/admin/laporan` | Laporan + KPI + chart |
+| GET | `/admin/laporan` | Laporan + KPI + chart area halus (`?period=harian\|mingguan\|bulanan`, `?tab=ringkasan\|kasir`) |
 | GET | `/admin/laporan/export` | Export CSV |
 | GET | `/admin/menu` | Kelola menu |
 | POST | `/admin/menu` | Tambah menu |
@@ -106,7 +106,7 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 | GET | `/admin/stok` | Kelola stok |
 | POST | `/admin/stok` | Tambah bahan |
 | PUT | `/admin/stok/{bahan}` | Edit bahan |
-| GET | `/admin/transaksi` | Semua transaksi |
+| GET | `/admin/transaksi` | Semua transaksi (filter `?tanggal_dari=`, `?tanggal_sampai=`, `?kasir_id=`) |
 | GET | `/admin/akun` | Halaman akun admin (tab Profil saya \| Kasir) |
 | POST | `/admin/akun/password` | Ganti password admin |
 | POST | `/admin/akun/kasir` | Tambah akun kasir |
@@ -592,6 +592,23 @@ Catatan: `php artisan migrate` tidak dijalankan terhadap DB lokal `tes_laravel` 
 | `tests/Feature/KasirPeningkatanTest.php` (6 test baru) + `wsl npm run build`, `wsl php artisan view:clear`, `wsl php artisan test` (**83 passed, 527 assertions**) | SELESAI |
 
 Catatan: verifikasi visual langsung di browser dibatalkan pengguna sebelum selesai; foto makanan/snack baru belum dibuat.
+
+---
+
+## Sesi 26–27 Desember 2026 — Validasi Upload Foto, 35/35 Foto Menu, Logo Bebas, Grafik Area Halus, Kinerja Kasir, Login 1 Layar, & Cari Nama Member
+
+| Item | Status |
+|------|--------|
+| Perbaikan bug validasi upload foto menu (`MenuAdminController.php` & `admin/menu.blade.php`): menyatukan validasi `validasiMenu()` dengan pesan Bahasa Indonesia (`gambar.uploaded`, `gambar.image`, `gambar.max`), menampilkan alert `$errors` di atas halaman, validasi instan browser (maks 2 MB, JPG/PNG/WEBP), pratinjau langsung, serta test `MenuAdminUploadTest` (4 test) | SELESAI |
+| Penyelarasan 35/35 foto menu (`storage/app/public/menu/` & tabel `menu`): 17 menu (6 Kletikan, 9 Snack/Gorengan, `Signature Coffee`, `Choco Macchiato`) ditautkan ke nama slug huruf kecil seragam, file duplikat & 15 `:Zone.Identifier` dibersihkan (`TOTAL=35 OK=35 BROKEN=0`) | SELESAI |
+| Logo tanpa kotak (`public/images/logo-icon.svg`, `logo-utama.svg`) + diperbesar di `landing.blade.php`, `auth/login.blade.php`, `layouts/admin.blade.php`, `layouts/app.blade.php`, dan `member/index.blade.php` (tanpa ring/kotak pembungkus) | SELESAI |
+| Redesign grafik omzet di `LaporanController.php` & `admin/laporan.blade.php`: grafik kurva area halus seragam untuk **Hari Ini**, **7 Hari**, dan **30 Hari** dengan skala Y ber-headroom ~22% (`batasAtasGrafik()`), garis rata-rata putus-putus, label sumbu Y & X berbasis HTML overlay (bebas bug namespace SVG Alpine), pelacakan kursor `@mousemove` + tooltip dinamis, switcher mode **Area Chart / Kalender / Akumulasi**, serta 4 kartu KPI kompak agar grafik tampil penuh 1 layar | SELESAI |
+| Pemantauan kinerja kasir: tambah sub-tab **Ringkasan Kedai \| Kinerja Kasir** di `/admin/laporan` (rekap omzet, setoran Tunai laci vs QRIS, trx lunas & item, rata-rata, trx member, trx batal, jam transaksi aktif) + tautan langsung **Lihat Transaksi** ke `/admin/transaksi` | SELESAI |
+| Filter tanggal & kasir di `/admin/transaksi` (`TransaksiAdminController.php` & `admin/transaksi.blade.php`): preset cepat (Semua / Hari Ini / 7 Hari / 30 Hari), rentang `tanggal_dari` - `tanggal_sampai` dengan normalisasi urutan otomatis, dropdown `kasir_id`, serta ringkasan jumlah transaksi & omzet lunas terfilter | SELESAI |
+| Peningkatan halaman Kelola Menu Admin (`admin/menu.blade.php`): pencarian nama instan, filter status (Semua / Tersedia / Habis), tab kategori dengan jumlah item, thumbnail 56×56 px, indikator jumlah bahan resep, tombol edit/hapus 44×44 px, dan modal dengan tombol tutup `×` + `Escape` | SELESAI |
+| Pencarian nama member di POS Kasir (`MemberKasirController.php`, `_modal_bayar.blade.php`, `_script.blade.php`): mendukung pencarian berdasarkan **nama** (auto-suggest daftar pilihan saat ketik >= 2 huruf atau tombol Cari) maupun **nomor HP** (tetap kompatibel dengan daftar kilat) | SELESAI |
+| Redesign halaman Login (`auth/login.blade.php`): bingkai hampir penuh 1 layar (`max-w-7xl`, `lg:h-screen lg:overflow-hidden`, `rounded-[28px]`) selaras landing page, sisi kiri putih murni teks + logo besar tanpa kotak dipisah kurva organik ke sisi kanan zaitun gelap untuk form masuk | SELESAI |
+| `tests/Feature/PeningkatanAdminKasirTest.php` (4 test baru) + `wsl npm run build` + `wsl php artisan test` (**91 passed, 0 failed, 581 assertions**) | SELESAI |
 
 ---
 

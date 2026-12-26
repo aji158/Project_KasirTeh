@@ -152,9 +152,9 @@
                 <img
                     src="{{ asset('images/logo-icon.svg') }}"
                     alt="Logo 3 Berkah Esteh"
-                    width="32"
-                    height="32"
-                    class="w-8 h-8 rounded-lg object-contain shrink-0 ring-1 ring-white/20"
+                    width="40"
+                    height="44"
+                    class="w-10 h-11 object-contain shrink-0 drop-shadow-xs"
                 >
                 <span>3 Berkah Esteh</span>
             </a>
@@ -279,9 +279,9 @@
                         <img
                             src="{{ asset('images/logo-icon.svg') }}"
                             alt="Logo 3 Berkah Esteh"
-                            width="36"
-                            height="36"
-                            class="w-9 h-9 rounded-xl object-contain shrink-0 ring-1 ring-white/25"
+                            width="52"
+                            height="56"
+                            class="w-12 h-13 sm:w-14 sm:h-15 object-contain shrink-0 drop-shadow-sm"
                         >
                         <span>3 Berkah Esteh</span>
                     </a>
@@ -835,9 +835,9 @@
                         <img
                             src="{{ asset('images/logo-icon.svg') }}"
                             alt="Logo 3 Berkah Esteh Desa dan Kletikan"
-                            width="40"
-                            height="40"
-                            class="w-10 h-10 rounded-xl object-contain shrink-0 ring-1 ring-white/20"
+                            width="56"
+                            height="60"
+                            class="w-14 h-15 object-contain shrink-0 drop-shadow-sm"
                         >
                         <div>
                             <p class="font-bold text-base text-white leading-tight">3 Berkah Esteh</p>

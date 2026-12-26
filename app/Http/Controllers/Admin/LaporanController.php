@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Bahan;
 use App\Models\DetailTransaksi;
 use App\Models\Member;
+use App\Models\Pengguna;
 use App\Models\RiwayatPoin;
 use App\Models\Transaksi;
 use Illuminate\Support\Carbon;
@@ -18,6 +19,7 @@ class LaporanController extends Controller
     {
         $hariIni = Carbon::today();
         $period = request('period', 'harian');
+        $tab = request('tab', 'ringkasan') === 'kasir' ? 'kasir' : 'ringkasan';
         $periode = $this->rentangPeriode($period, $hariIni);
 
         $transaksi = Transaksi::where('status', 'lunas')
@@ -48,13 +50,17 @@ class LaporanController extends Controller
         $chart_max = (int) $chart->max('total');
         $chart_idx_max = $chart_max > 0 ? $chart->search(fn ($c) => $c['total'] === $chart_max) : false;
         $chart_idx_max = $chart_idx_max === false ? null : $chart_idx_max;
+        $chart_y_max = $this->batasAtasGrafik($chart_max);
+        $chart_rata = $chart->count() > 0 ? (int) round($chart->sum('total') / $chart->count()) : 0;
+        $chart_hari_aktif = $chart->where('total', '>', 0)->count();
+        $chart_rentang = $this->labelRentangGrafik($period, $hariIni);
 
         $chart_catatan = 'Belum ada omzet pada periode ini.';
         if ($chart_idx_max !== null) {
             $puncak = $chart[$chart_idx_max];
             $chart_catatan = $period === 'harian'
                 ? 'Jam tertinggi: '.substr($puncak['label'], 0, 2).'.00 · Rp'.number_format($chart_max, 0, ',', '.')
-                : 'Hari tertinggi: '.$puncak['hari'].' '.$puncak['label'].' · Rp'.number_format($chart_max, 0, ',', '.');
+                : 'Hari tertinggi: '.$puncak['hari'].', '.$puncak['label'].' · Rp'.number_format($chart_max, 0, ',', '.');
         }
 
         $metode = $transaksi->groupBy('metode_pembayaran')->map->sum('total_bayar');
@@ -115,13 +121,110 @@ class LaporanController extends Controller
         $member_aktif_total = Member::where('aktif', true)->count();
 
         $ringkasan = $this->ringkasan($kpi, $banding, $periode, $period, $chart, $chart_idx_max, $terlaris);
+        $kinerja_kasir = $this->kinerjaKasir($periode['dari'], Carbon::now());
+        $rentang_tanggal_filter = [
+            'dari' => $periode['dari']->format('Y-m-d'),
+            'sampai' => $hariIni->format('Y-m-d'),
+        ];
 
         return view('admin.laporan', compact(
-            'kpi', 'banding', 'chart', 'judul_chart', 'chart_max', 'chart_idx_max', 'chart_catatan',
+            'kpi', 'banding', 'chart', 'judul_chart', 'chart_max', 'chart_y_max', 'chart_idx_max', 'chart_catatan',
+            'chart_rata', 'chart_hari_aktif', 'chart_rentang',
             'metode_jumlah', 'metode_persen', 'metode_tooltip', 'terlaris', 'terlaris_max',
-            'jam', 'jam_max', 'jam_tersibuk', 'stok_menipis', 'ringkasan', 'period',
-            'promo_jumlah', 'promo_diskon', 'member_transaksi', 'member_poin_masuk', 'member_aktif_total'
+            'jam', 'jam_max', 'jam_tersibuk', 'stok_menipis', 'ringkasan', 'period', 'tab',
+            'promo_jumlah', 'promo_diskon', 'member_transaksi', 'member_poin_masuk', 'member_aktif_total',
+            'kinerja_kasir', 'rentang_tanggal_filter'
         ));
+    }
+
+    /** Rekap kinerja tiap kasir dalam periode terpilih dari transaksi nyata. */
+    private function kinerjaKasir(Carbon $dari, Carbon $sampai): Collection
+    {
+        $semuaTrx = Transaksi::whereBetween('created_at', [$dari, $sampai])
+            ->get(['id', 'pengguna_id', 'total_bayar', 'metode_pembayaran', 'status', 'member_id', 'created_at']);
+
+        $trxLunasIds = $semuaTrx->where('status', 'lunas')->pluck('id');
+        $itemPerTrx = DetailTransaksi::whereIn('transaksi_id', $trxLunasIds)
+            ->select('transaksi_id', DB::raw('SUM(jumlah) as total_item'))
+            ->groupBy('transaksi_id')
+            ->pluck('total_item', 'transaksi_id');
+
+        $idPenggunaTrx = $semuaTrx->pluck('pengguna_id')->filter()->unique();
+        $daftarPengguna = Pengguna::where('peran', 'kasir')
+            ->orWhereIn('id', $idPenggunaTrx)
+            ->orderBy('nama')
+            ->get(['id', 'nama', 'username', 'peran', 'aktif']);
+
+        $trxPerPengguna = $semuaTrx->groupBy('pengguna_id');
+
+        return $daftarPengguna->map(function (Pengguna $p) use ($trxPerPengguna, $itemPerTrx) {
+            $milik = $trxPerPengguna->get($p->id, collect());
+            $lunas = $milik->where('status', 'lunas');
+            $batal = $milik->where('status', 'batal')->count();
+            $jumlahLunas = $lunas->count();
+            $omzet = (int) $lunas->sum('total_bayar');
+            $tunai = (int) $lunas->where('metode_pembayaran', 'tunai')->sum('total_bayar');
+            $qris = (int) $lunas->where('metode_pembayaran', 'qris')->sum('total_bayar');
+            $item = (int) $lunas->sum(fn ($t) => (int) ($itemPerTrx[$t->id] ?? 0));
+            $trxMember = $lunas->whereNotNull('member_id')->count();
+            $urutWaktu = $lunas->sortBy('created_at');
+            $pertama = $urutWaktu->first()?->created_at;
+            $terakhir = $urutWaktu->last()?->created_at;
+
+            return [
+                'id' => $p->id,
+                'nama' => $p->nama,
+                'username' => $p->username,
+                'peran' => $p->peran,
+                'aktif' => (bool) $p->aktif,
+                'jumlah_lunas' => $jumlahLunas,
+                'jumlah_batal' => $batal,
+                'item' => $item,
+                'omzet' => $omzet,
+                'tunai' => $tunai,
+                'qris' => $qris,
+                'rata' => $jumlahLunas > 0 ? intdiv($omzet, $jumlahLunas) : 0,
+                'trx_member' => $trxMember,
+                'waktu_pertama' => $pertama?->format('H:i'),
+                'waktu_terakhir' => $terakhir?->format('H:i'),
+            ];
+        })->sortByDesc('omzet')->values();
+    }
+
+    /** Hitung batas atas sumbu Y yang rapi (~22% di atas puncak agar titik tertinggi tidak mentok). */
+    private function batasAtasGrafik(int $maks): int
+    {
+        if ($maks <= 0) {
+            return 100000;
+        }
+
+        $langkahMentah = ($maks * 1.22) / 5;
+        $pangkat = 10 ** floor(log10($langkahMentah));
+        $normal = $langkahMentah / $pangkat;
+
+        $kelipatan = match (true) {
+            $normal <= 1.0 => 1.0,
+            $normal <= 2.0 => 2.0,
+            $normal <= 2.5 => 2.5,
+            $normal <= 4.0 => 4.0,
+            $normal <= 5.0 => 5.0,
+            $normal <= 8.0 => 8.0,
+            default => 10.0,
+        };
+
+        return (int) round($kelipatan * $pangkat * 5);
+    }
+
+    private function labelRentangGrafik(string $period, Carbon $hariIni): string
+    {
+        $bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        $fmt = fn (Carbon $t) => $t->day.' '.$bulan[$t->month - 1];
+
+        return match ($period) {
+            'mingguan' => $fmt($hariIni->copy()->subDays(6)).' - '.$fmt($hariIni),
+            'bulanan' => $fmt($hariIni->copy()->subDays(29)).' - '.$fmt($hariIni),
+            default => $fmt($hariIni),
+        };
     }
 
     /** Rentang periode terpilih dan periode pembanding sebelumnya. */

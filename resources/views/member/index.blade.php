@@ -35,23 +35,17 @@
         <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <a href="{{ route('landing') }}"
                 class="min-h-11 inline-flex items-center gap-2.5 font-bold text-base tracking-tight text-white rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
-                <span class="hidden sm:inline-flex items-center bg-white rounded-xl px-2.5 py-1 shadow-xs">
-                    <img
-                        src="{{ asset('images/logo-utama.svg') }}"
-                        alt="Logo 3 Berkah Esteh Desa dan Kletikan"
-                        width="108"
-                        height="36"
-                        class="h-9 w-auto object-contain block"
-                    >
-                </span>
                 <img
                     src="{{ asset('images/logo-icon.svg') }}"
                     alt="Logo 3 Berkah Esteh"
-                    width="36"
-                    height="36"
-                    class="sm:hidden w-9 h-9 rounded-lg object-contain shrink-0 ring-1 ring-green-700/70"
+                    width="44"
+                    height="48"
+                    class="w-11 h-12 object-contain shrink-0"
                 >
-                <span class="sm:hidden">3 Berkah Esteh</span>
+                <span class="leading-tight">
+                    <span class="block text-base font-bold text-white">3 Berkah Esteh</span>
+                    <span class="hidden sm:block text-xs font-medium text-green-200">Desa dan Kletikan</span>
+                </span>
             </a>
 
             <nav aria-label="Navigasi portal member" class="flex items-center gap-2">

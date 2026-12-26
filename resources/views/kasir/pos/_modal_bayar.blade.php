@@ -38,15 +38,32 @@
       <template x-if="!memberTerpilih">
         <div class="space-y-2.5">
           <div class="flex gap-2">
-            <input id="pos-member-no-hp" type="tel" inputmode="tel" x-model="memberNoHp"
+            <input id="pos-member-no-hp" type="text" x-model="memberNoHp"
               :disabled="Boolean(transaksiPending)"
+              @input.debounce.300ms="cariMemberOtomatis()"
               @keydown.enter.prevent="cariMember()"
-              placeholder="No. HP member, mis. 08xxxxxxxxxx"
+              placeholder="Cari nama atau no. HP member"
               class="flex-1 min-w-0 min-h-11 px-3 rounded-xl border border-gray-300 bg-white disabled:bg-gray-100 text-sm text-ink placeholder:text-gray-500 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
             <button type="button" @click="cariMember()" :disabled="memberLoading || Boolean(transaksiPending)"
               class="min-h-11 px-4 rounded-xl bg-primary hover:bg-primary-hover disabled:opacity-60 text-white text-sm font-semibold transition shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
               <span x-text="memberLoading ? '...' : 'Cari'"></span>
             </button>
+          </div>
+
+          <div x-show="memberHasilCari.length > 0" x-cloak class="space-y-1.5 pt-1">
+            <p class="text-[11px] font-semibold text-gray-600">Pilih member:</p>
+            <div class="max-h-44 overflow-y-auto space-y-1.5">
+              <template x-for="m in memberHasilCari" :key="m.id">
+                <button type="button" @click="pilihMember(m)"
+                  class="w-full min-h-11 px-3 py-2 rounded-xl border border-green-200 bg-white hover:bg-primary-soft text-left flex items-center justify-between gap-2 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                  <span class="min-w-0">
+                    <span class="block text-sm font-bold text-ink truncate" x-text="m.nama"></span>
+                    <span class="block text-xs text-gray-600 tabular-nums" x-text="m.no_hp"></span>
+                  </span>
+                  <span class="text-xs font-bold text-primary shrink-0 tabular-nums" x-text="`${fmt(m.poin)} poin`"></span>
+                </button>
+              </template>
+            </div>
           </div>
 
           <p x-show="memberError" x-text="memberError" class="text-xs text-bahaya font-medium"></p>
