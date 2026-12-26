@@ -96,10 +96,9 @@
           <div>
             <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Kategori</label>
             <select name="kategori" x-model="form.kategori" required class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-400">
-              <option value="ES TEH">ES TEH</option>
-              <option value="KLETIKAN">KLETIKAN</option>
-              <option value="SUSU">SUSU</option>
-              <option value="SNACK">SNACK</option>
+              @foreach(\App\Models\Menu::KATEGORI as $kode => $label)
+                <option value="{{ $kode }}">{{ $label }}</option>
+              @endforeach
             </select>
           </div>
           <div>
@@ -168,7 +167,7 @@
 function menuAdmin() {
   return {
     modal: false,
-    form: { id: null, nama: '', kategori: 'ES TEH', harga: '', tersedia: true, terlaris: false, gambar_url: '', bahan: [] },
+    form: { id: null, nama: '', kategori: 'TEA SERIES', harga: '', tersedia: true, terlaris: false, gambar_url: '', bahan: [] },
     bukaForm(menu, bahan) {
       if (menu) {
         this.form = {
@@ -178,7 +177,7 @@ function menuAdmin() {
           bahan: bahan ? bahan.map(b => ({ id: String(b.id), jumlah: b.jumlah })) : [],
         };
       } else {
-        this.form = { id: null, nama: '', kategori: 'ES TEH', harga: '', tersedia: true, terlaris: false, gambar_url: '', bahan: [] };
+        this.form = { id: null, nama: '', kategori: 'TEA SERIES', harga: '', tersedia: true, terlaris: false, gambar_url: '', bahan: [] };
       }
       this.modal = true;
     },

@@ -1,15 +1,29 @@
-  <aside aria-label="Panel pesanan" class="w-full lg:w-[380px] shrink-0 bg-white border border-green-200 flex flex-col px-4 pt-3 pb-3.5 rounded-2xl shadow-xs lg:h-full">
+  <aside id="panel-pesanan" aria-label="Panel pesanan" class="w-full lg:w-[380px] shrink-0 bg-white border border-green-200 flex flex-col px-4 pt-3 pb-3.5 rounded-2xl shadow-xs lg:h-full">
 
     {{-- Header --}}
     <div class="shrink-0 flex items-center justify-between gap-2 -mx-4 -mt-3 px-4 py-2.5 mb-2 bg-primary-soft border-b border-green-200 rounded-t-2xl">
       <div class="flex items-center gap-2 min-w-0">
         <h2 class="text-base font-bold text-ink">Pesanan</h2>
-        <span class="text-xs font-bold text-ink bg-aksen/25 border border-amber-400/60 px-2.5 py-0.5 rounded-md tabular-nums"
-          x-text="keranjang.reduce((s,i)=>s+i.jumlah,0) + ' item'"></span>
+        <span :class="keranjangPop ? 'motion-safe:scale-110' : 'scale-100'"
+          class="text-xs font-bold text-ink bg-aksen/25 border border-amber-400/60 px-2.5 py-0.5 rounded-md tabular-nums transition-transform duration-150"
+          x-text="totalItemKeranjang() + ' item'"></span>
       </div>
       <button type="button" x-show="keranjang.length > 0" x-cloak @click="kosongkan()"
         class="min-h-11 min-w-[44px] px-2.5 text-xs font-semibold rounded-xl text-bahaya hover:bg-red-50 cursor-pointer transition duration-150 motion-safe:active:scale-[0.98] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         x-text="konfirmasiKosong ? 'Yakin?' : 'Kosongkan'"></button>
+    </div>
+
+    {{-- Banner QRIS Pending (cegah transaksi ganda jika modal ditutup) --}}
+    <div x-show="transaksiPending && !modalBayar" x-cloak
+      class="shrink-0 mb-2 px-3 py-2 rounded-xl bg-aksen/20 border border-amber-400/80 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <p class="text-xs font-bold text-ink truncate tabular-nums" x-text="`QRIS #${transaksiPending?.nomor_invoice} menunggu`"></p>
+        <p class="text-[11px] text-ink/80">Lanjutkan atau batalkan sebelum buat baru.</p>
+      </div>
+      <button type="button" @click="lanjutkanPendingModal()"
+        class="min-h-11 px-3 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold shrink-0 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+        Lanjutkan
+      </button>
     </div>
 
     {{-- Daftar Item --}}
@@ -49,6 +63,19 @@
             <span class="shrink-0 font-bold text-sm tabular-nums text-right w-20 pr-1"
               :class="item.harga === 0 ? 'text-primary' : 'text-ink'"
               x-text="`Rp${fmt(item.harga * item.jumlah)}`"></span>
+          </div>
+        </template>
+        {{-- Bonus item gratis promo (otomatis ditambahkan saat menu gratis belum ada di keranjang) --}}
+        <template x-if="itemGratisTambahan()">
+          <div class="py-2 flex items-center justify-between gap-2 bg-primary-soft/50 -mx-1 px-2 rounded-lg">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="bg-aksen text-ink text-[10px] font-bold px-1.5 py-0.5 rounded">Gratis</span>
+                <p class="font-semibold text-sm text-ink truncate" x-text="itemGratisTambahan().nama"></p>
+              </div>
+              <p class="text-xs text-green-700 mt-0.5">Bonus promo · 1 item</p>
+            </div>
+            <span class="shrink-0 font-bold text-xs text-primary tabular-nums pr-1">Rp0</span>
           </div>
         </template>
       </div>

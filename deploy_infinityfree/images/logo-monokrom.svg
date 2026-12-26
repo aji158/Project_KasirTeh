@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 180" width="480" height="180" role="img" aria-labelledby="mono-title mono-desc">
+  <title id="mono-title">Logo Monokrom 3 Berkah Esteh Desa &amp; Kletikan</title>
+  <desc id="mono-desc">Versi hitam solid tanpa gradasi untuk cetak struk thermal 80mm.</desc>
+  <defs>
+    <clipPath id="mono-cup-inner">
+      <path d="M 184 224 L 352 224 L 328 392 C 326 402 318 410 308 410 L 228 410 C 218 410 210 402 208 392 Z" />
+    </clipPath>
+  </defs>
+
+  <!-- Ikon monokrom solid (tengah atas) -->
+  <g transform="translate(194, 4) scale(0.18)">
+    <!-- Sedotan -->
+    <path d="M 290 176 L 334 86" fill="none" stroke="#000000" stroke-width="26" stroke-linecap="round" />
+
+    <!-- Daun teh kiri -->
+    <path d="M 206 184 C 138 176 100 128 116 74 C 170 72 216 112 216 174 Z" fill="#000000" />
+    <path d="M 200 174 C 174 146 150 120 128 96" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" />
+
+    <!-- Kuncup daun kanan -->
+    <path d="M 218 172 C 208 130 226 94 260 84 C 268 120 254 156 226 176 Z" fill="#000000" />
+
+    <!-- Tutup gelas -->
+    <rect x="142" y="174" width="252" height="36" rx="18" fill="#000000" />
+
+    <!-- Isi teh solid di bagian bawah gelas -->
+    <g clip-path="url(#mono-cup-inner)">
+      <path d="M 164 294 Q 216 274 268 294 T 372 294 L 372 426 L 164 426 Z" fill="#000000" />
+      <rect x="208" y="250" width="46" height="46" rx="8" transform="rotate(-14 231 273)" fill="#FFFFFF" stroke="#000000" stroke-width="14" />
+      <rect x="274" y="262" width="42" height="42" rx="8" transform="rotate(15 295 283)" fill="#FFFFFF" stroke="#000000" stroke-width="14" />
+    </g>
+
+    <!-- Garis luar badan gelas -->
+    <path d="M 168 210 L 368 210 L 342 398 C 340 414 326 426 310 426 L 226 426 C 210 426 196 414 194 398 Z" fill="none" stroke="#000000" stroke-width="24" stroke-linejoin="round" />
+  </g>
+
+  <!-- Tipografi cetak 80mm -->
+  <text x="240" y="128" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="32" font-weight="800" letter-spacing="0.4" fill="#000000">
+    3 BERKAH ESTEH
+  </text>
+
+  <line x1="66" y1="150" x2="140" y2="150" stroke="#000000" stroke-width="2.5" />
+  <text x="240" y="156" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="700" letter-spacing="1.4" fill="#000000">
+    Desa &amp; Kletikan
+  </text>
+  <line x1="340" y1="150" x2="414" y2="150" stroke="#000000" stroke-width="2.5" />
+</svg>

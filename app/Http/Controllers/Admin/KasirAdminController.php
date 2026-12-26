@@ -10,11 +10,15 @@ use Illuminate\Support\Facades\Hash;
 
 class KasirAdminController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $adaErrorPassword = session('errors')?->hasAny(['password_lama', 'password_baru']) ?? false;
+        $tab = ($request->query('tab') === 'profil' || $adaErrorPassword) ? 'profil' : 'kasir';
+
         return view('admin.akun', [
             'pengguna' => Auth::user(),
             'kasir'    => Pengguna::where('peran', 'kasir')->orderBy('nama')->get(),
+            'tab'      => $tab,
         ]);
     }
 

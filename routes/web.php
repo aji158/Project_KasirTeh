@@ -32,6 +32,9 @@ Route::prefix('member')->name('member.')->group(function () {
         ->name('daftar');
 });
 
+// Webhook Midtrans (dikecualikan dari CSRF di bootstrap/app.php)
+Route::post('/midtrans/callback', [TransaksiController::class, 'callback'])->name('midtrans.callback');
+
 // Auth
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'tampilLogin'])->name('login');
@@ -46,6 +49,8 @@ Route::prefix('kasir')->name('kasir.')->middleware(['auth', 'peran:kasir'])->gro
     Route::get('/member/cari', [MemberKasirController::class, 'cari'])->name('member.cari');
     Route::post('/member/daftar', [MemberKasirController::class, 'daftar'])->name('member.daftar');
     Route::post('/transaksi', [TransaksiController::class, 'simpan'])->name('transaksi');
+    Route::post('/transaksi/{transaksi}/cek-status', [TransaksiController::class, 'cekStatus'])->name('transaksi.cek_status');
+    Route::post('/transaksi/{transaksi}/batal', [TransaksiController::class, 'batal'])->name('transaksi.batal');
     Route::get('/akun',    [AkunController::class, 'tampil'])->name('akun');
     Route::post('/akun/password', [AkunController::class, 'gantiPassword'])->name('akun.password');
 

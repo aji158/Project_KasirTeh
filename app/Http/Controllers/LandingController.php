@@ -12,7 +12,7 @@ class LandingController extends Controller
     {
         $menu = Menu::where('tersedia', true)
             ->orderByDesc('terlaris')
-            ->orderBy('kategori')
+            ->orderBy('harga')
             ->orderBy('nama')
             ->get();
 

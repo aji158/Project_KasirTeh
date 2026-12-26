@@ -87,13 +87,20 @@
             <th class="text-left px-4 py-3 text-xs font-bold text-ink uppercase tracking-wide">Bahan</th>
             <th class="text-left px-3 py-3 text-xs font-bold text-ink uppercase tracking-wide">Jenis</th>
             <th class="text-right px-3 py-3 text-xs font-bold text-ink uppercase tracking-wide">Jumlah</th>
+            <th class="text-left px-3 py-3 text-xs font-bold text-ink uppercase tracking-wide hidden sm:table-cell">Keterangan</th>
+            <th class="text-left px-3 py-3 text-xs font-bold text-ink uppercase tracking-wide hidden md:table-cell">Oleh</th>
             <th class="text-left px-3 py-3 text-xs font-bold text-ink uppercase tracking-wide">Waktu</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
           @foreach($riwayat as $r)
           <tr class="hover:bg-primary-soft/30 transition">
-            <td class="px-4 py-3 font-semibold text-ink">{{ $r->bahan?->nama ?? '-' }}</td>
+            <td class="px-4 py-3">
+              <p class="font-semibold text-ink">{{ $r->bahan?->nama ?? '-' }}</p>
+              @if($r->keterangan)
+                <p class="text-xs text-gray-600 sm:hidden mt-0.5">{{ $r->keterangan }}</p>
+              @endif
+            </td>
             <td class="px-3 py-3">
               @php $warna = match($r->jenis) { 'masuk'=>'text-primary bg-primary-soft border-green-200', 'keluar'=>'text-bahaya bg-red-50 border-red-200', default=>'text-ink bg-aksen/25 border-amber-400/70' }; @endphp
               <span class="inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-md border {{ $warna }}">{{ ucfirst($r->jenis) }}</span>
@@ -102,6 +109,8 @@
               {{ $r->jumlah_perubahan >= 0 ? '+' : '' }}{{ rtrim(rtrim(number_format($r->jumlah_perubahan, 2, ',', '.'), '0'), ',') }}
               <span class="text-xs text-gray-600 font-normal">{{ $r->bahan?->satuan }}</span>
             </td>
+            <td class="px-3 py-3 text-gray-700 text-xs hidden sm:table-cell max-w-[220px] truncate" title="{{ $r->keterangan }}">{{ $r->keterangan ?: '-' }}</td>
+            <td class="px-3 py-3 text-gray-600 text-xs hidden md:table-cell whitespace-nowrap">{{ $r->pengguna?->nama ?? '-' }}</td>
             <td class="px-3 py-3 text-gray-600 text-xs tabular-nums whitespace-nowrap">{{ \Carbon\Carbon::parse($r->dibuat_pada)->format('d/m H:i') }}</td>
           </tr>
           @endforeach
@@ -115,8 +124,22 @@
   <div x-show="modal" x-cloak @keydown.escape.window="if (modal) tutup()"
     role="dialog" aria-modal="true" aria-labelledby="judul-modal-stok"
     class="fixed inset-0 z-50 flex items-center justify-center p-4">
-    <div class="absolute inset-0 bg-green-900/60" @click="tutup()" aria-hidden="true"></div>
-    <div class="relative bg-white border border-green-200 rounded-2xl shadow-xl w-full max-w-sm p-6 max-h-[90dvh] overflow-y-auto">
+    <div x-show="modal"
+      x-transition:enter="transition ease-out duration-150"
+      x-transition:enter-start="opacity-0"
+      x-transition:enter-end="opacity-100"
+      x-transition:leave="transition ease-in duration-120"
+      x-transition:leave-start="opacity-100"
+      x-transition:leave-end="opacity-0"
+      class="absolute inset-0 bg-green-900/60" @click="tutup()" aria-hidden="true"></div>
+    <div x-show="modal"
+      x-transition:enter="transition ease-out duration-180"
+      x-transition:enter-start="opacity-0 scale-95"
+      x-transition:enter-end="opacity-100 scale-100"
+      x-transition:leave="transition ease-in duration-120"
+      x-transition:leave-start="opacity-100 scale-100"
+      x-transition:leave-end="opacity-0 scale-95"
+      class="relative bg-white border border-green-200 rounded-2xl shadow-xl w-full max-w-sm p-6 max-h-[90dvh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2 mb-1">
         <h2 id="judul-modal-stok" class="font-bold text-xl text-ink">Ubah Stok</h2>
         <button type="button" @click="tutup()" aria-label="Tutup modal ubah stok"

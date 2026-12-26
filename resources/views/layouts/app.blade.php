@@ -23,7 +23,7 @@
 <body class="bg-halaman text-ink antialiased min-h-screen flex flex-col">
 
     {{-- Topbar --}}
-    <header class="bg-green-900 text-white border-b border-green-800 px-3 sm:px-5 h-16 flex items-center justify-between gap-2 sticky top-0 z-50 shadow-xs">
+    <header class="kasir-vt-topbar bg-green-900 text-white border-b border-green-800 px-3 sm:px-5 h-16 flex items-center justify-between gap-2 sticky top-0 z-50 shadow-xs">
         <div class="flex items-center gap-2.5 min-w-0">
             @hasSection('tombol_kembali')
                 @yield('tombol_kembali')
@@ -82,7 +82,7 @@
     </main>
 
     {{-- Bottom Nav --}}
-    <nav aria-label="Navigasi utama kasir" class="fixed bottom-0 left-0 right-0 bg-white border-t border-green-200 flex z-50">
+    <nav aria-label="Navigasi utama kasir" class="kasir-vt-nav fixed bottom-0 left-0 right-0 w-full bg-white border-t border-green-200 flex z-50">
         @yield('bottom_nav')
     </nav>
 

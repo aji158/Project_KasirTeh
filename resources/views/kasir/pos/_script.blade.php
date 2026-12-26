@@ -1,14 +1,18 @@
 @php
-  $menuTerkini = $menu->map(fn ($m) => ['id' => $m->id, 'nama' => $m->nama, 'harga' => $m->harga, 'tersedia' => (bool) $m->tersedia])->values();
+  $menuTerkini = $menu->map(fn ($m) => ['id' => $m->id, 'nama' => $m->nama, 'kategori' => $m->kategori, 'harga' => $m->harga, 'tersedia' => (bool) $m->tersedia])->values();
 @endphp
 <script>
 function pos() {
   return {
     kategori: 'semua',
+    cariMenu: '',
     keranjang: [],
+    keranjangPop: false,
+    keranjangPopTimer: null,
     promoTerpilih: null,
     promoTemp: null,
     promoList: [],
+    promoError: '',
     loadingPromo: false,
     modalPromo: false,
     modalBayar: false,
@@ -17,6 +21,13 @@ function pos() {
     nominal: 0,
     errorPesan: '',
     prosesLoading: false,
+    transaksiPending: null,
+    cekStatusLoading: false,
+    batalLoading: false,
+    konfirmasiBatalQris: false,
+    konfirmasiBatalTimer: null,
+    pollTimer: null,
+    midtransPesan: '',
     hasilTransaksi: null,
     poinDidapat: 0,
     memberNoHp: '',
@@ -94,8 +105,8 @@ function pos() {
     },
     kekuranganPromo(p) {
       const totalItem = this.keranjang.reduce((s, i) => s + i.jumlah, 0);
-      if (p.min_total_belanja && this.subtotal() < p.min_total_belanja)
-        return `Kurang Rp${this.fmt(p.min_total_belanja - this.subtotal())} dari minimal belanja`;
+      if (p.min_total_belanja && this.subtotalKeranjang() < p.min_total_belanja)
+        return `Kurang Rp${this.fmt(p.min_total_belanja - this.subtotalKeranjang())} dari minimal belanja`;
       if (p.min_jumlah_item && totalItem < p.min_jumlah_item)
         return `Kurang ${p.min_jumlah_item - totalItem} item (minimal ${p.min_jumlah_item} item)`;
       return null;
@@ -119,9 +130,48 @@ function pos() {
       this.hapusSimpanan();
     },
 
+    totalItemKeranjang() {
+      return this.keranjang.reduce((s, i) => s + i.jumlah, 0);
+    },
+    cocokCari(nama) {
+      const q = (this.cariMenu || '').trim().toLowerCase();
+      return q === '' || String(nama || '').toLowerCase().includes(q);
+    },
+    grupCocok(daftarNama) {
+      const q = (this.cariMenu || '').trim().toLowerCase();
+      if (q === '') return true;
+      return (daftarNama || []).some(n => String(n).toLowerCase().includes(q));
+    },
+    jumlahHasilCari() {
+      const q = (this.cariMenu || '').trim().toLowerCase();
+      return this.menuTerkini.filter(m =>
+        (this.kategori === 'semua' || m.kategori === this.kategori)
+        && (q === '' || m.nama.toLowerCase().includes(q))
+      ).length;
+    },
+    tanganiShortcut(e) {
+      const tag = (e.target?.tagName || '').toLowerCase();
+      const sedangKetik = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable;
+      if (this.modalBayar || this.modalPromo || this.modalSukses) return;
+
+      if (e.key === '/' && !sedangKetik && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        this.$refs.inputCari?.focus();
+      } else if (e.key === 'F9') {
+        e.preventDefault();
+        if (this.keranjang.length > 0) this.bukaModalBayar();
+      }
+    },
+    lihatPesananMobile() {
+      document.getElementById('panel-pesanan')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+
     tambah(id, nama, harga) {
       const ada = this.keranjang.find(i => i.id === id);
       ada ? ada.jumlah++ : this.keranjang.push({ id, nama, harga, jumlah: 1 });
+      this.keranjangPop = true;
+      clearTimeout(this.keranjangPopTimer);
+      this.keranjangPopTimer = setTimeout(() => { this.keranjangPop = false; }, 160);
       if (this.promoTerpilih) this.hitungDiskon();
     },
     kurang(id) {
@@ -132,16 +182,40 @@ function pos() {
       if (this.promoTerpilih) this.hitungDiskon();
     },
 
-    subtotal() { return this.keranjang.reduce((s, i) => s + i.harga * i.jumlah, 0); },
+    subtotalKeranjang() { return this.keranjang.reduce((s, i) => s + i.harga * i.jumlah, 0); },
+    itemGratisTambahan() {
+      const p = this.promoTerpilih;
+      if (!p || p.jenis !== 'gratis_item' || !p.menu_gratis) return null;
+      const sudahAda = this.keranjang.some(i => i.id === p.menu_gratis.id);
+      return sudahAda ? null : p.menu_gratis;
+    },
+    subtotal() {
+      const bonus = this.itemGratisTambahan();
+      return this.subtotalKeranjang() + (bonus ? parseInt(bonus.harga) : 0);
+    },
     diskon() {
       if (!this.promoTerpilih) return 0;
       const p = this.promoTerpilih;
-      if (p.jenis === 'persentase') return Math.round(this.subtotal() * p.nilai / 100);
+      if (p.jenis === 'persentase') return Math.round(this.subtotalKeranjang() * p.nilai / 100);
       if (p.jenis === 'nominal')    return parseInt(p.nilai);
       if (p.jenis === 'gratis_item') return p.menu_gratis ? parseInt(p.menu_gratis.harga) : 0;
       return 0;
     },
     total() { return Math.max(0, this.subtotal() - this.diskon()); },
+    opsiNominalTunai() {
+      const tot = this.total();
+      const daftar = [{ label: 'Uang Pas', nilai: tot }];
+      const pecahan = [5000, 10000, 15000, 20000, 25000, 30000, 50000, 100000];
+      let tambah = 0;
+      for (const p of pecahan) {
+        if (p > tot) {
+          daftar.push({ label: `${p / 1000}K`, nilai: p });
+          tambah++;
+          if (tambah >= 4) break;
+        }
+      }
+      return daftar;
+    },
     estimasiPoin() { return Math.floor(this.total() / {{ \App\Models\Member::RUPIAH_PER_POIN }}); },
 
     resetMember() {
@@ -227,17 +301,22 @@ function pos() {
       const p = this.promoTerpilih;
       if (!p) return;
       const totalItem = this.keranjang.reduce((s,i) => s + i.jumlah, 0);
-      if (p.jenis === 'nominal' && p.min_total_belanja && this.subtotal() < p.min_total_belanja) this.promoTerpilih = null;
+      if (p.jenis === 'nominal' && p.min_total_belanja && this.subtotalKeranjang() < p.min_total_belanja) this.promoTerpilih = null;
       if (p.jenis === 'gratis_item' && p.min_jumlah_item && totalItem < p.min_jumlah_item) this.promoTerpilih = null;
     },
 
     async bukaModalPromo() {
       this.modalPromo = true;
       this.promoTemp = this.promoTerpilih;
-      if (this.promoList.length === 0) {
-        this.loadingPromo = true;
-        const r = await fetch('{{ route("kasir.promos") }}');
+      this.promoError = '';
+      this.loadingPromo = true;
+      try {
+        const r = await fetch('{{ route("kasir.promos") }}', { headers: { 'Accept': 'application/json' } });
+        if (!r.ok) throw new Error('fetch_failed');
         this.promoList = await r.json();
+      } catch (e) {
+        this.promoError = 'Gagal memuat daftar promo. Coba buka ulang.';
+      } finally {
         this.loadingPromo = false;
       }
     },
@@ -260,7 +339,13 @@ function pos() {
     },
 
     bukaModalBayar() {
+      if (this.transaksiPending) {
+        this.lanjutkanPendingModal();
+        return;
+      }
       this.nominal = 0; this.errorPesan = ''; this.metode = 'tunai';
+      this.cekStatusLoading = false; this.batalLoading = false;
+      this.konfirmasiBatalQris = false; this.midtransPesan = '';
       this.resetMember();
       // preview invoice: INV-YYMMDD-??? sebagai placeholder sebelum server respond
       const now = new Date();
@@ -270,11 +355,24 @@ function pos() {
       this.invoicePreview = `#INV-${ymd}-???`;
       this.modalBayar = true;
     },
-    tutupModalBayar() { if (!this.prosesLoading) this.modalBayar = false; },
+    lanjutkanPendingModal() {
+      if (!this.transaksiPending) return;
+      this.metode = 'qris';
+      this.errorPesan = '';
+      this.konfirmasiBatalQris = false;
+      this.modalBayar = true;
+      this.mulaiPollingStatus();
+    },
+    tutupModalBayar() {
+      if (this.prosesLoading || this.cekStatusLoading || this.batalLoading) return;
+      this.hentikanPollingStatus();
+      this.konfirmasiBatalQris = false;
+      this.modalBayar = false;
+    },
 
     async prosesTransaksi() {
       if (this.prosesLoading) return;
-      this.errorPesan = ''; this.prosesLoading = true;
+      this.errorPesan = ''; this.midtransPesan = ''; this.prosesLoading = true;
       const payload = {
         keranjang: this.keranjang.map(i => ({ menu_id: i.id, jumlah: i.jumlah })),
         promo_id: this.promoTerpilih?.id ?? null,
@@ -291,6 +389,15 @@ function pos() {
         });
         const json = await r.json();
         if (!r.ok) { this.errorPesan = json.message ?? 'Terjadi kesalahan.'; return; }
+
+        if (this.metode === 'qris') {
+          this.transaksiPending = { ...json.transaksi, snap_token: json.snap_token };
+          this.midtransPesan = 'Popup Midtrans dibuka. Status diperiksa otomatis setelah pembayaran selesai.';
+          this.bukaSnap(json.snap_token);
+          this.mulaiPollingStatus();
+          return;
+        }
+
         this.hasilTransaksi = json.transaksi;
         this.poinDidapat = Number(json.poin_didapat ?? 0);
         this.jamSekarang = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
@@ -300,6 +407,135 @@ function pos() {
         this.errorPesan = 'Gagal terhubung ke server.';
       } finally {
         this.prosesLoading = false;
+      }
+    },
+
+    bukaSnapUlang() {
+      if (!this.transaksiPending?.snap_token) return;
+      this.errorPesan = '';
+      this.bukaSnap(this.transaksiPending.snap_token);
+      this.mulaiPollingStatus();
+    },
+
+    mulaiPollingStatus() {
+      this.hentikanPollingStatus();
+      this.pollTimer = setInterval(() => {
+        if (!this.transaksiPending || !this.modalBayar) {
+          this.hentikanPollingStatus();
+          return;
+        }
+        this.cekStatusMidtrans(true);
+      }, 4000);
+    },
+
+    hentikanPollingStatus() {
+      if (this.pollTimer) {
+        clearInterval(this.pollTimer);
+        this.pollTimer = null;
+      }
+    },
+
+    bukaSnap(token) {
+      if (!window.snap || typeof window.snap.pay !== 'function') {
+        this.errorPesan = 'Script Midtrans Snap belum termuat. Periksa koneksi internet atau konfigurasi Client Key.';
+        return;
+      }
+      window.snap.pay(token, {
+        onSuccess: () => {
+          this.midtransPesan = 'Pembayaran diterima. Memverifikasi status ke server...';
+          this.cekStatusMidtrans(true);
+        },
+        onPending: () => {
+          this.midtransPesan = 'Menunggu pelanggan menyelesaikan pembayaran. Tekan Cek Status setelah dibayar.';
+        },
+        onError: () => {
+          this.errorPesan = 'Pembayaran gagal diproses di Midtrans.';
+          this.cekStatusMidtrans(false);
+        },
+        onClose: () => {
+          this.midtransPesan = 'Popup ditutup. Tekan Buka Pembayaran untuk lanjut atau Cek Status jika sudah dibayar.';
+        },
+      });
+    },
+
+    async cekStatusMidtrans(otomatis = false) {
+      if (!this.transaksiPending || this.cekStatusLoading) return;
+      this.cekStatusLoading = true;
+      this.errorPesan = '';
+      try {
+        const csrf = document.querySelector('meta[name=csrf-token]').content;
+        const r = await fetch(`{{ url('/kasir/transaksi') }}/${this.transaksiPending.id}/cek-status`, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+        });
+        const json = await r.json();
+        if (!r.ok) {
+          if (!otomatis) this.errorPesan = json.message ?? 'Gagal memeriksa status pembayaran.';
+          return;
+        }
+
+        if (json.status === 'lunas') {
+          this.hentikanPollingStatus();
+          try { if (window.snap?.hide) window.snap.hide(); } catch (e) {}
+          this.hasilTransaksi = json.transaksi;
+          this.poinDidapat = Number(json.poin_didapat ?? 0);
+          this.jamSekarang = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+          this.transaksiPending = null;
+          this.midtransPesan = '';
+          this.modalBayar = false;
+          this.modalSukses = true;
+          this.tampilToast('Pembayaran QRIS terkonfirmasi lunas');
+        } else if (json.status === 'batal') {
+          this.hentikanPollingStatus();
+          try { if (window.snap?.hide) window.snap.hide(); } catch (e) {}
+          this.transaksiPending = null;
+          this.midtransPesan = '';
+          this.errorPesan = 'Pembayaran kedaluwarsa atau dibatalkan. Silakan buat transaksi baru.';
+        } else {
+          this.midtransPesan = json.message ?? 'Pembayaran masih menunggu konfirmasi di Midtrans.';
+          if (!otomatis) {
+            this.tampilToast('Pembayaran belum lunas', 'gagal');
+          }
+        }
+      } catch (e) {
+        if (!otomatis) this.errorPesan = 'Gagal terhubung ke server saat memeriksa status pembayaran.';
+      } finally {
+        this.cekStatusLoading = false;
+      }
+    },
+
+    async batalPendingMidtrans() {
+      if (!this.transaksiPending || this.batalLoading || this.cekStatusLoading) return;
+      if (!this.konfirmasiBatalQris) {
+        this.konfirmasiBatalQris = true;
+        clearTimeout(this.konfirmasiBatalTimer);
+        this.konfirmasiBatalTimer = setTimeout(() => { this.konfirmasiBatalQris = false; }, 3500);
+        return;
+      }
+      this.batalLoading = true;
+      this.errorPesan = '';
+      try {
+        const csrf = document.querySelector('meta[name=csrf-token]').content;
+        const r = await fetch(`{{ url('/kasir/transaksi') }}/${this.transaksiPending.id}/batal`, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+        });
+        const json = await r.json();
+        if (!r.ok) {
+          this.errorPesan = json.message ?? 'Gagal membatalkan transaksi.';
+          return;
+        }
+        this.hentikanPollingStatus();
+        try { if (window.snap?.hide) window.snap.hide(); } catch (e) {}
+        this.transaksiPending = null;
+        this.midtransPesan = '';
+        this.konfirmasiBatalQris = false;
+        this.metode = 'tunai';
+        this.tampilToast('Transaksi QRIS dibatalkan');
+      } catch (e) {
+        this.errorPesan = 'Gagal terhubung ke server saat membatalkan transaksi.';
+      } finally {
+        this.batalLoading = false;
       }
     },
 
@@ -364,8 +600,10 @@ function pos() {
     },
 
     transaksiBaruReset() {
+      this.hentikanPollingStatus();
       this.keranjang = []; this.promoTerpilih = null; this.promoTemp = null;
       this.promoList = []; this.hasilTransaksi = null; this.poinDidapat = 0;
+      this.transaksiPending = null; this.midtransPesan = ''; this.cekStatusLoading = false;
       this.strukDisalin = false; clearTimeout(this.strukDisalinTimer);
       this.resetMember();
       this.modalSukses = false; this.nominal = 0; this.invoicePreview = '';

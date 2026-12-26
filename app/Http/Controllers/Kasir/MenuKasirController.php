@@ -9,7 +9,7 @@ class MenuKasirController extends Controller
 {
     public function index()
     {
-        $menu = Menu::orderBy('kategori')->orderBy('nama')->get();
+        $menu = Menu::orderByDesc('terlaris')->orderBy('harga')->orderBy('nama')->get();
         return view('kasir.menu', compact('menu'));
     }
 }

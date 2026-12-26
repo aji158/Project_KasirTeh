@@ -53,7 +53,7 @@ class LandingPageTest extends TestCase
     {
         Menu::create([
             'nama' => 'Es Teh Terlaris',
-            'kategori' => 'ES TEH',
+            'kategori' => 'TEA SERIES',
             'harga' => 5000,
             'terlaris' => true,
             'tersedia' => true,
@@ -146,5 +146,63 @@ class LandingPageTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('Belum ada promo aktif hari ini');
+    }
+
+    public function test_menu_katalog_seeder_mengisi_35_menu_dalam_7_kategori_secara_idempoten(): void
+    {
+        $this->seed(\Database\Seeders\MenuKatalogSeeder::class);
+        $this->seed(\Database\Seeders\MenuKatalogSeeder::class);
+
+        $this->assertSame(35, Menu::count());
+        $this->assertSame(0, Menu::where('kategori', 'TEH RACIK')->count());
+        $this->assertSame(9, Menu::where('kategori', 'TEA SERIES')->count());
+        $this->assertSame(3, Menu::where('kategori', 'SIGNATURE')->count());
+        $this->assertSame(4, Menu::where('kategori', 'MACCHIATO')->count());
+        $this->assertSame(4, Menu::where('kategori', 'FRUIT SERIES')->count());
+        $this->assertSame(6, Menu::where('kategori', 'KLETIKAN')->count());
+        $this->assertSame(9, Menu::where('kategori', 'SNACK')->count());
+    }
+
+    public function test_hapus_menu_yang_tercatat_di_detail_transaksi_menjaga_riwayat(): void
+    {
+        $kasir = $this->buatPengguna('kasir');
+
+        $menu = Menu::create([
+            'nama' => 'Menu Lama Uji',
+            'kategori' => 'TEA SERIES',
+            'harga' => 4000,
+            'tersedia' => true,
+        ]);
+
+        $transaksi = \App\Models\Transaksi::create([
+            'nomor_invoice' => 'INV-261225-999',
+            'pengguna_id' => $kasir->id,
+            'subtotal' => 8000,
+            'total_diskon' => 0,
+            'total_bayar' => 8000,
+            'metode_pembayaran' => 'tunai',
+            'jumlah_dibayar' => 10000,
+            'kembalian' => 2000,
+            'status' => 'lunas',
+        ]);
+
+        $detail = \App\Models\DetailTransaksi::create([
+            'transaksi_id' => $transaksi->id,
+            'menu_id' => $menu->id,
+            'nama_menu' => $menu->nama,
+            'harga_satuan' => 4000,
+            'jumlah' => 2,
+            'subtotal' => 8000,
+        ]);
+
+        $menu->delete();
+
+        $this->assertDatabaseMissing('menu', ['id' => $menu->id]);
+        $this->assertDatabaseHas('detail_transaksi', [
+            'id' => $detail->id,
+            'menu_id' => null,
+            'nama_menu' => 'Menu Lama Uji',
+            'subtotal' => 8000,
+        ]);
     }
 }

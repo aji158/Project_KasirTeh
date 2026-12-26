@@ -22,7 +22,7 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 | K-01 | POS Utama                    | SELESAI    | grid menu, filter kategori, panel pesanan, cari & daftar kilat member |
 | K-02 | Pilih Promo                  | SELESAI    | modal, fetch `/kasir/promos`, 1 promo per trx |
 | K-03a| Bayar Tunai                  | SELESAI    | nominal, tombol cepat, kembalian otomatis |
-| K-03b| Bayar QRIS                   | SELESAI    | QR placeholder + nomor invoice |
+| K-03b| Bayar QRIS                   | SELESAI    | Midtrans Snap (Sandbox/Production via `Http` Laravel), status `pending`/`lunas`/`batal`, cek status manual & webhook |
 | K-04 | Struk Berhasil               | SELESAI    | detail item, diskon, total, info poin member, Cetak Struk (`window.print()`), Salin Struk, Transaksi Baru |
 | K-05 | Riwayat Kasir                | SELESAI    | transaksi milik kasir dengan filter tanggal (default hari ini), detail panel kanan + nama member |
 | K-06 | Menu (read-only)             | SELESAI    | nama, kategori, harga, status |
@@ -49,11 +49,11 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 | Tabel           | Kolom Penting |
 |-----------------|---------------|
 | `pengguna`      | id, nama, username, peran (enum admin/kasir), password, aktif (boolean, default true) |
-| `menu`          | id, nama, kategori (ES TEH/KLETIKAN/SUSU/SNACK), harga, gambar, terlaris, tersedia |
+| `menu`          | id, nama, kategori (VARCHAR(50): TEA SERIES / SIGNATURE / MACCHIATO / FRUIT SERIES / KLETIKAN / SNACK), harga, gambar, terlaris, tersedia |
 | `bahan`         | id, nama, jenis (bahan_baku/kemasan), satuan, stok, stok_minimum |
 | `komposisi_menu`| id, menu_id FK, bahan_id FK, jumlah (pivot resep) |
 | `promo`         | id, nama, jenis (persentase/nominal/gratis_item), nilai, min_jumlah_item, min_total_belanja, menu_gratis_id FK, berlaku_dari, berlaku_hingga, aktif |
-| `transaksi`     | id, nomor_invoice (INV-YYMMDD-NNN), pengguna_id FK, promo_id FK nullable, member_id FK nullable, subtotal, total_diskon, total_bayar, metode_pembayaran (tunai/qris), jumlah_dibayar, kembalian, status |
+| `transaksi`     | id, nomor_invoice (INV-YYMMDD-NNN), midtrans_order_id (nullable unique), snap_token (nullable), pengguna_id FK, promo_id FK nullable, member_id FK nullable, subtotal, total_diskon, total_bayar, metode_pembayaran (tunai/qris), jumlah_dibayar, kembalian, status (pending/lunas/batal) |
 | `detail_transaksi` | id, transaksi_id FK, menu_id FK, nama_menu, harga_satuan, jumlah, subtotal |
 | `riwayat_stok`  | id, bahan_id FK, pengguna_id FK, jenis (masuk/keluar/koreksi), jumlah_perubahan, stok_sebelum, stok_sesudah, keterangan, dibuat_pada |
 | `member`        | id, nama, no_hp (unique, dinormalisasi), poin (unsignedInteger default 0), aktif (boolean default true) |
@@ -69,6 +69,7 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 | GET | `/` | Landing page publik (`landing`) |
 | GET | `/member` | Portal cek poin & riwayat member read-only (`member.index`, `throttle:30,1`) |
 | POST | `/member/daftar` | Pendaftaran mandiri member baru (`member.daftar`, `throttle:5,1`) |
+| POST | `/midtrans/callback` | Webhook notifikasi Midtrans (verifikasi `signature_key` SHA-512, tanpa CSRF) |
 
 ### Auth
 | Method | URL | Fungsi |
@@ -84,7 +85,8 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 | GET | `/kasir/promos` | Daftar promo aktif hari ini (JSON) |
 | GET | `/kasir/member/cari` | Cari member aktif by `no_hp` (JSON) |
 | POST | `/kasir/member/daftar` | Daftar kilat member baru dari POS (JSON) |
-| POST | `/kasir/transaksi` | Simpan transaksi + kurangi stok + tambah poin member + catat riwayat |
+| POST | `/kasir/transaksi` | Simpan transaksi (tunai langsung lunas; QRIS pending + Snap token Midtrans) |
+| POST | `/kasir/transaksi/{transaksi}/cek-status` | Verifikasi status Midtrans Status API & pelunasan idempoten |
 | GET | `/kasir/menu` | Daftar menu read-only |
 | GET | `/kasir/stok` | Halaman stok + histori |
 | POST | `/kasir/stok/{bahan}` | Ubah stok manual (tambah/kurangi) |
@@ -530,6 +532,66 @@ Catatan: Verifikasi visual di browser (kontras logo, proporsi mobile/desktop) da
 | `wsl npm run build`, `wsl php artisan view:clear`, `wsl php artisan test` | SELESAI — 68 test lulus (393 assertions) |
 
 Catatan: Verifikasi tampilan visual langsung di browser (desktop 1280/1440px & mobile 390px) belum dilakukan.
+
+---
+
+## Integrasi Pembayaran Midtrans Snap (Sandbox/Production)
+
+| Item | Status |
+|------|--------|
+| `config/services.php` & `.env.example`: konfigurasi `services.midtrans` (`merchant_id`, `client_key`, `server_key`, `is_production`) tanpa package Composer tambahan | SELESAI |
+| `app/Models/Transaksi.php` & migrasi aman `2026_12_25_000001_add_midtrans_columns_and_status_to_transaksi_table.php` (`Schema::hasColumn()` untuk `midtrans_order_id`/`snap_token` + perluasan enum `status` ke `pending`, `lunas`, `batal`) | SELESAI |
+| `app/Services/MidtransService.php`: integrasi Midtrans Snap API & Status API lewat `Http::withBasicAuth()` serta verifikasi `signature_key` SHA-512 (`hash_equals`) | SELESAI |
+| `TransaksiController`: tunai tetap langsung lunas; QRIS menyimpan `pending` tanpa potong stok/tambah poin, meminta `snap_token`, lalu pelunasan idempoten di `DB::transaction` + `lockForUpdate` melalui `POST /kasir/transaksi/{transaksi}/cek-status` dan `POST /midtrans/callback` (dikecualikan dari CSRF di `bootstrap/app.php`) | SELESAI |
+| Frontend POS (`kasir/pos.blade.php`, `_modal_bayar.blade.php`, `_script.blade.php`): muat `snap.js` dengan `defer`, buka popup `window.snap.pay()`, tombol `Buka Pembayaran` & `Cek Status`, verifikasi server sebelum buka modal struk | SELESAI |
+| `RiwayatController`, `kasir/riwayat.blade.php`, `admin/transaksi.blade.php`, & `LaporanController`: badge status `Menunggu`/`Lunas`/`Batal`, tombol `Cek Status Pembayaran` di riwayat kasir, serta filter `status = 'lunas'` pada ringkasan kasir, KPI, grafik, dan export CSV laporan admin | SELESAI |
+| `tests/Feature/MidtransSnapTest.php` (7 test): tunai tanpa Midtrans, QRIS pending + Snap token, gagal Snap token -> batal, cek-status settlement idempoten, expire + proteksi 403 kasir lain, webhook signature + nominal + idempoten, filter laporan/riwayat | SELESAI — 75 test lulus (469 assertions) |
+| `wsl npm run build`, `wsl php artisan view:clear`, `wsl php artisan test` | SELESAI |
+
+Catatan: `php artisan migrate` tidak dijalankan terhadap DB lokal `tes_laravel` sesuai instruksi; kolom `transaksi.status` di DB lokal terdeteksi masih `enum('lunas')` sehingga perlu diperluas ke `ENUM('pending','lunas','batal')` (via `wsl php artisan migrate` yang kini aman atau SQL `ALTER TABLE`) sebelum uji transaksi QRIS lokal & di server live InfinityFree. Folder `deploy_infinityfree/` belum disinkronkan. Verifikasi visual & simulasi Midtrans Snap langsung di browser belum dilakukan.
+
+---
+
+## Polesan Animasi Scroll-Reveal Landing Page & Responsif Login
+
+| Item | Status |
+|------|--------|
+| `resources/views/landing.blade.php`: animasi scroll-reveal ringan berbasis `IntersectionObserver` (tanpa library tambahan, `.reveal-siap [data-reveal]` + stagger `0–210ms`, hormati `prefers-reduced-motion: reduce`, otomatis aman saat ganti filter kategori) + `scroll-mt-16` di semua seksi anchor | SELESAI |
+| `resources/views/landing.blade.php`: transisi `x-transition` halus pada drawer menu mobile & panel FAQ accordion (ikon `+` berotasi 45°), hover zoom halus pada foto menu, grid menu 2 kolom di mobile (tinggi seksi `#menu` mobile turun dari ~3.424px ke ~1.251px), ikon fallback pouch khusus `SNACK`/`KLETIKAN`, tombol **Buka di Google Maps**, penyeragaman alamat `Baru, Banyon, Pendowoharjo...`, serta lockup logo footer senada navbar tanpa kotak putih | SELESAI |
+| `resources/views/auth/login.blade.php`: sembunyikan panel visual besar di `< lg` + ringkasan lokasi 1 baris agar halaman login mobile `390×844` pas 1 layar tanpa scroll, rapikan urutan semantik heading (`h1` tunggal), seragamkan alamat, dan tambah catatan bantuan lupa password | SELESAI |
+| `wsl npm run build`, `wsl php artisan view:clear`, `wsl php artisan test` (75 passed, 471 assertions) + verifikasi live desktop (`1280×800`) & mobile (`390×844`) di browser (0 error, 0 overflow, 17/17 elemen reveal tampil) | SELESAI |
+
+---
+
+## Katalog 35 Menu & 7 Kategori Seri (Opsi B) + 3 Foto Contoh
+
+| Item | Status |
+|------|--------|
+| `app/Models/Menu.php`: konstanta tunggal `Menu::KATEGORI` berisi 7 kategori (`TEH RACIK`, `TEA SERIES`, `SIGNATURE`, `MACCHIATO`, `FRUIT SERIES`, `KLETIKAN`, `SNACK`) | SELESAI |
+| Migrasi aman `2026_12_25_000002_update_kategori_column_on_menu_table.php` (`menu.kategori` -> `VARCHAR(50)` agar kompatibel MySQL & SQLite tanpa hapus data lama) + dijalankan via `wsl php artisan migrate` | SELESAI |
+| Pembaruan validasi & filter kategori ke `Menu::KATEGORI` di `MenuAdminController`, `admin/menu.blade.php`, `kasir/menu.blade.php`, `kasir/pos/_filter_menu.blade.php`, dan `landing.blade.php` | SELESAI |
+| `database/seeders/MenuKatalogSeeder.php`: seeder idempoten 35 menu (20 minuman + 15 cemilan) yang otomatis menautkan file foto di `storage/app/public/menu/{slug}.{ext}` | SELESAI |
+| Foto produk di `storage/app/public/menu/`: 18 file `.jpeg` minuman baru dari pengguna dinormalisasi ke slug huruf kecil (aman URL/InfinityFree), file `:Zone.Identifier` & 5 `.jpg` minuman lama dibersihkan, `teh-original.jpg` disinkronkan dari unggahan terbaru; total **20/35 menu bergambar** (19/20 minuman + `Keripik Pedas`), tersisa `Signature Coffee` & 14 menu `KLETIKAN`/`SNACK` | SELESAI |
+| Wadah foto kartu menu di `kasir/pos/_grid_menu.blade.php` (`h-28 sm:h-34`) dan `landing.blade.php` (`aspect-[4/3]`) tetap ringkas landscape dengan titik fokus digeser ke bawah (`object-[50%_68%]`) agar detail bawah seperti sendok tidak banyak terpotong | SELESAI |
+| Penggabungan `TEH RACIK` ke `TEA SERIES` (tersisa 6 kategori resmi: `TEA SERIES`, `SIGNATURE`, `MACCHIATO`, `FRUIT SERIES`, `KLETIKAN`, `SNACK`) + helper `Menu::kelompokkan()` + garis pemisah berlabel tengah per seri di `_grid_menu.blade.php`, `landing.blade.php`, dan `kasir/menu.blade.php` | SELESAI |
+| Migrasi aman `2026_12_25_000003_make_menu_id_nullable_on_detail_transaksi_table.php` (`detail_transaksi.menu_id` -> `nullable` + `nullOnDelete`) + pembersihan 9 menu demo lama di DB lokal (promo `menu_gratis_id` dipindah ke `Teh Original`, 82 baris `detail_transaksi` utuh, tersisa 35 menu resmi) | SELESAI |
+
+---
+
+## Peningkatan Area Kasir (Sistem, Operasional, Animasi & Kompresi Foto)
+
+| Item | Status |
+|------|--------|
+| Kompresi 20 foto menu eksisting (`storage/app/public/menu/`) ke maks `800px` JPEG Q84 (`39,81 MB` -> `1,42 MB`) tanpa menambah foto makanan baru | SELESAI |
+| Perbaikan backend: bug diskon ganda promo `gratis_item` di `TransaksiController`, endpoint `POST /kasir/transaksi/{transaksi}/batal` untuk membatalkan QRIS `pending`, `lockForUpdate()` di dalam `DB::transaction` pada `StokController`, dan penyelarasan `Password::min(8)` + pesan Indonesia di `AkunController` | SELESAI |
+| Upgrade POS (`pos.blade.php`, `_filter_menu`, `_grid_menu`, `_panel_pesanan`, `_modal_promo`, `_modal_bayar`, `_modal_sukses`, `_script`, `app.css`): search bar cepat + shortcut `/` & `F9`, empty state pencarian, floating sticky cart bar mobile, tombol nominal tunai adaptif, refresh promo selalu terbaru, tombol 2 ketukan batalkan QRIS pending + banner pending, ikon pouch khusus `SNACK`/`KLETIKAN`, hapus teks kategori dobel di kartu, serta transisi taktil `150–260ms` (modal, toast, pop badge, centang sukses) yang hormati `prefers-reduced-motion` | SELESAI |
+| Upgrade `kasir/riwayat.blade.php` & `kasir/stok.blade.php`: filter chip status cepat, tombol `Cetak Struk` (80mm) & `Salin Struk` untuk transaksi lunas, tombol 2 ketukan `Batalkan Transaksi` untuk QRIS pending; kolom `Keterangan` & `Oleh` di histori stok + transisi modal ubah stok | SELESAI |
+| Pembaruan bottom nav kasir (`layouts/bottom_nav_kasir.blade.php`, `layouts/app.blade.php`, `resources/css/app.css`): Gaya A — wrapper luar full-width, container terpusat `max-w-5xl mx-auto grid grid-cols-5`, vertikal di mobile (`60px`, ikon `20px`, garis `w-12`) & horizontal di desktop (`md+`: `64px`, ikon `24px`, teks `14px`, garis `w-16`, hover tint + icon scale), ditambah CSS Cross-Document View Transitions (`@view-transition { navigation: auto; }`) pada topbar/bottom-nav/indikator dengan fallback `sessionStorage` 200ms `cubic-bezier(0.22, 1, 0.36, 1)`, icon pop & lift, serta `active:scale-95` (patuh `prefers-reduced-motion`) | SELESAI |
+| Pembaruan katalog 35 menu Landing Page (`resources/views/landing.blade.php`): tab filter 7 item sejajar 1 baris di desktop & strip scroll horizontal 1 baris di mobile (tanpa orphan tab `Snack`), lipatan cerdas default 2 seri pertama (`Tea Series` & `Signature`) + tombol `Lihat Semua 35 Menu` / `Tampilkan Lebih Ringkas` sambil menjaga layout kartu foto penuh untuk semua 35 menu, hapus teks kategori dobel di dalam kartu, serta percepat scroll-reveal (`320ms`, `rootMargin: 80px`); terverifikasi di browser desktop (`#menu` `4.066px -> 1.695px`) & mobile (`#menu` `5.029px -> 1.976px`, 0 error, 0 overflow) | SELESAI |
+| Redesign Hero Showcase & sinkronisasi penuh Landing Page (`resources/views/landing.blade.php`, `resources/css/app.css`): menerapkan koreografi curved-arc 520ms (keluar kiri-atas + masuk kanan-bawah melengkung, 0° tegak, crossfade warna latar 5 tema `ori`/`matcha`/`mango`/`choco`/`berry` via token CSS tanpa hex di view, mini-preview kanan-bawah, panah keyboard & swipe mobile, data harga/foto dinamis dari DB dengan fallback aman), ditambah floating sticky pill nav saat scroll melewati hero, Quick Info bar, katalog `#menu` di permukaan putih `rounded-[28px]` dengan pill filter dark-olive, `#promo` pada panel `bg-primary-soft` bergaya tiket, `#lokasi` pada kartu bookend `bg-green-900`, `#faq` editorial 2 kolom, dan footer `rounded-[28px]` 3 kolom; terverifikasi desktop (`1280×800`), tablet (`768×1024`), dan mobile (`390×844`) di browser (0 error, 0 overflow) | SELESAI |
+| `tests/Feature/KasirPeningkatanTest.php` (6 test baru) + `wsl npm run build`, `wsl php artisan view:clear`, `wsl php artisan test` (**83 passed, 527 assertions**) | SELESAI |
+
+Catatan: verifikasi visual langsung di browser dibatalkan pengguna sebelum selesai; foto makanan/snack baru belum dibuat.
 
 ---
 

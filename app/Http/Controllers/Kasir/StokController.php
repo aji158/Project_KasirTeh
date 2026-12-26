@@ -35,32 +35,39 @@ class StokController extends Controller
         $jenis   = $data['alasan'] === 'stok_masuk' ? 'masuk' : 'koreksi';
         $delta   = $tambah ? $jumlah : -$jumlah;
 
-        if (! $tambah && $bahan->stok < $jumlah) {
-            $msg = "Stok {$bahan->nama} tidak mencukupi untuk dikurangi sejumlah {$jumlah}.";
-            if (request()->expectsJson()) {
-                return response()->json(['message' => $msg], 422);
+        try {
+            DB::transaction(function () use ($bahan, $tambah, $jumlah, $delta, $jenis, $data) {
+                $bahanTerkunci = Bahan::lockForUpdate()->findOrFail($bahan->id);
+
+                if (! $tambah && $bahanTerkunci->stok < $jumlah) {
+                    throw new \RuntimeException("Stok {$bahanTerkunci->nama} tidak mencukupi untuk dikurangi sejumlah {$jumlah}.");
+                }
+
+                $sebelum = $bahanTerkunci->stok;
+                $bahanTerkunci->increment('stok', $delta);
+
+                RiwayatStok::create([
+                    'bahan_id'         => $bahanTerkunci->id,
+                    'pengguna_id'      => auth()->id(),
+                    'jenis'            => $jenis,
+                    'jumlah_perubahan' => $delta,
+                    'stok_sebelum'     => $sebelum,
+                    'stok_sesudah'     => $sebelum + $delta,
+                    'keterangan'       => $data['keterangan'] ?? null,
+                ]);
+            });
+        } catch (\RuntimeException $e) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $e->getMessage()], 422);
             }
-            return back()->with('pesan_error', $msg);
+
+            return back()->with('pesan_error', $e->getMessage());
         }
 
-        DB::transaction(function () use ($bahan, $delta, $jenis, $data) {
-            $sebelum = $bahan->stok;
-            $bahan->increment('stok', $delta);
-
-            RiwayatStok::create([
-                'bahan_id'         => $bahan->id,
-                'pengguna_id'      => auth()->id(),
-                'jenis'            => $jenis,
-                'jumlah_perubahan' => $delta,
-                'stok_sebelum'     => $sebelum,
-                'stok_sesudah'     => $sebelum + $delta,
-                'keterangan'       => $data['keterangan'] ?? null,
-            ]);
-        });
-
-        if (request()->expectsJson()) {
+        if ($request->expectsJson()) {
             return response()->json(['message' => "Stok {$bahan->nama} berhasil diperbarui."]);
         }
+
         return back()->with('pesan_sukses', "Stok {$bahan->nama} berhasil diperbarui.");
     }
 }

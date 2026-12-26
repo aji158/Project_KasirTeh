@@ -1,8 +1,25 @@
-    {{-- Grid Menu --}}
-    <div class="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(175px,1fr))] gap-3 sm:gap-4 pb-2">
-      @foreach($menu as $m)
-      <div x-show="kategori==='semua'||kategori==='{{ $m->kategori }}'"
-        class="group rounded-2xl border overflow-hidden relative flex flex-col transition duration-150 ease-out motion-reduce:transition-none {{ !$m->tersedia
+    {{-- Grid Menu per Kategori --}}
+    @php
+      $kelompokMenu = \App\Models\Menu::kelompokkan($menu);
+    @endphp
+    <div class="space-y-5 pb-2">
+      @foreach($kelompokMenu as $grup)
+      @php
+        $namaDalamGrup = $grup['items']->pluck('nama')->values()->all();
+      @endphp
+      <section x-show="(kategori==='semua'||kategori==='{{ $grup['kode'] }}') && grupCocok(@js($namaDalamGrup))">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="flex-1 h-px bg-green-300/90" aria-hidden="true"></span>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-green-800 whitespace-nowrap">
+            {{ $grup['label'] }}
+            <span class="font-medium text-green-700/80 normal-case tracking-normal">({{ $grup['items']->count() }})</span>
+          </h2>
+          <span class="flex-1 h-px bg-green-300/90" aria-hidden="true"></span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(175px,1fr))] gap-3 sm:gap-4">
+          @foreach($grup['items'] as $m)
+          <div x-show="cocokCari(@js($m->nama))"
+            class="group rounded-2xl border overflow-hidden relative flex flex-col transition duration-150 ease-out motion-reduce:transition-none {{ !$m->tersedia
           ? 'bg-white border-gray-200 opacity-65'
           : 'cursor-pointer shadow-xs hover:shadow-md motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary' }}"
         @if($m->tersedia)
@@ -25,18 +42,25 @@
         <div class="{{ $m->tersedia ? 'bg-primary-soft border border-green-100' : 'bg-gray-100 border border-gray-200' }} h-28 sm:h-34 mx-2 mt-2 rounded-xl overflow-hidden flex items-center justify-center shrink-0">
           @if($m->gambar)
           <img src="{{ asset('storage/'.$m->gambar) }}" alt="{{ $m->nama }}" loading="lazy" width="240" height="160"
-            class="w-full h-full object-cover {{ $m->tersedia ? 'transition-transform duration-200 ease-out motion-safe:group-hover:scale-[1.03] motion-reduce:transition-none' : '' }}">
+            class="w-full h-full object-cover object-[50%_68%] {{ $m->tersedia ? 'transition-transform duration-200 ease-out motion-safe:group-hover:scale-[1.03] motion-reduce:transition-none' : '' }}">
           @else
           <div class="w-12 h-12 rounded-full {{ $m->tersedia ? 'bg-green-200/90 transition-transform duration-200 ease-out motion-safe:group-hover:scale-[1.05] motion-reduce:transition-none' : 'bg-gray-200' }} flex items-center justify-center" aria-hidden="true">
-            <svg class="w-6 h-6 {{ $m->tersedia ? 'text-primary' : 'text-gray-500' }}" fill="currentColor" viewBox="0 0 24 24"><path d="M18.5 3H6C4.9 3 4 3.9 4 5v2c0 1.1.9 2 2 2h12.5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 10H6c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h12.5c1.1 0 2-.9 2-2v-2c0-1.1-.9-2-2-2z"/></svg>
+            @if(in_array($m->kategori, ['SNACK', 'KLETIKAN'], true))
+            <svg class="w-6 h-6 {{ $m->tersedia ? 'text-primary' : 'text-gray-500' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12l-1 12a2 2 0 01-2 2H9a2 2 0 01-2-2L6 7zm3-3h6l1 3H8l1-3zm1 7h4m-4 4h4"/>
+            </svg>
+            @else
+            <svg class="w-6 h-6 {{ $m->tersedia ? 'text-primary' : 'text-gray-500' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10l-1 11a2 2 0 01-2 2H10a2 2 0 01-2-2L7 7zm2-4h6m-3 0v4"/>
+            </svg>
+            @endif
           </div>
           @endif
         </div>
         <div class="p-3 flex-1 flex flex-col justify-between gap-2">
           <div>
             <p class="font-bold text-sm text-ink leading-snug line-clamp-2">{{ $m->nama }}</p>
-            <p class="text-[11px] font-semibold text-green-700 uppercase tracking-wide mt-0.5">{{ $m->kategori }}</p>
-            <p class="text-primary font-extrabold text-sm sm:text-base mt-1.5 tabular-nums">Rp{{ number_format($m->harga,0,',','.') }}</p>
+            <p class="text-primary font-extrabold text-sm sm:text-base mt-1 tabular-nums">Rp{{ number_format($m->harga,0,',','.') }}</p>
           </div>
           <div class="flex items-center justify-end gap-1.5 pt-2 border-t border-green-100/80">
             @if($m->tersedia)
@@ -65,6 +89,19 @@
             @endif
           </div>
         </div>
-      </div>
+          </div>
+          @endforeach
+        </div>
+      </section>
       @endforeach
+
+      <div x-show="cariMenu.trim() !== '' && jumlahHasilCari() === 0" x-cloak
+        class="bg-white border border-green-200 rounded-2xl p-8 text-center">
+        <p class="text-sm font-bold text-ink">Menu tidak ditemukan</p>
+        <p class="text-xs text-gray-600 mt-1" x-text="`Tidak ada menu yang cocok dengan kata kunci &quot;${cariMenu.trim()}&quot;.`"></p>
+        <button type="button" @click="cariMenu = ''; kategori = 'semua'"
+          class="mt-3.5 min-h-11 px-4 rounded-xl bg-primary-soft border border-green-300 hover:bg-green-100 text-ink text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          Reset Pencarian
+        </button>
+      </div>
     </div>

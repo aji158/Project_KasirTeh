@@ -7,6 +7,7 @@ use App\Models\Bahan;
 use App\Models\Menu;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class MenuAdminController extends Controller
 {
@@ -22,7 +23,7 @@ class MenuAdminController extends Controller
     {
         $data = $request->validate([
             'nama'           => 'required|string|max:100',
-            'kategori'       => 'required|in:ES TEH,KLETIKAN,SUSU,SNACK',
+            'kategori'       => ['required', Rule::in(array_keys(Menu::KATEGORI))],
             'harga'          => 'required|integer|min:0',
             'terlaris'       => 'boolean',
             'tersedia'       => 'boolean',
@@ -48,7 +49,7 @@ class MenuAdminController extends Controller
     {
         $data = $request->validate([
             'nama'           => 'required|string|max:100',
-            'kategori'       => 'required|in:ES TEH,KLETIKAN,SUSU,SNACK',
+            'kategori'       => ['required', Rule::in(array_keys(Menu::KATEGORI))],
             'harga'          => 'required|integer|min:0',
             'terlaris'       => 'boolean',
             'tersedia'       => 'boolean',

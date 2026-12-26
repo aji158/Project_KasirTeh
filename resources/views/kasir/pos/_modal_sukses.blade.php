@@ -1,7 +1,21 @@
 <div x-show="modalSukses" x-cloak role="dialog" aria-modal="true" aria-labelledby="judul-modal-sukses"
   class="struk-modal-bungkus fixed inset-0 z-50 flex items-center justify-center p-4">
-  <div class="struk-tanpa-cetak absolute inset-0 bg-green-900/60" aria-hidden="true"></div>
-  <div class="struk-cetak relative bg-white border border-green-200 rounded-2xl shadow-xl w-full max-w-md p-6 text-center max-h-[92dvh] overflow-y-auto print:border-0 print:max-h-none print:overflow-visible">
+  <div x-show="modalSukses"
+    x-transition:enter="transition ease-out duration-150"
+    x-transition:enter-start="opacity-0"
+    x-transition:enter-end="opacity-100"
+    x-transition:leave="transition ease-in duration-120"
+    x-transition:leave-start="opacity-100"
+    x-transition:leave-end="opacity-0"
+    class="struk-tanpa-cetak absolute inset-0 bg-green-900/60" aria-hidden="true"></div>
+  <div x-show="modalSukses"
+    x-transition:enter="transition ease-out duration-180"
+    x-transition:enter-start="opacity-0 scale-95"
+    x-transition:enter-end="opacity-100 scale-100"
+    x-transition:leave="transition ease-in duration-120"
+    x-transition:leave-start="opacity-100 scale-100"
+    x-transition:leave-end="opacity-0 scale-95"
+    class="struk-cetak relative bg-white border border-green-200 rounded-2xl shadow-xl w-full max-w-md p-6 text-center max-h-[92dvh] overflow-y-auto print:border-0 print:max-h-none print:overflow-visible">
     <div class="hidden print:block text-center border-b border-dashed border-gray-400 pb-2 mb-3">
       <img
         src="{{ asset('images/logo-monokrom.svg') }}"
@@ -13,7 +27,7 @@
       <p class="text-xs text-gray-600">Pendowoharjo, Sewon, Bantul</p>
     </div>
 
-    <div class="struk-tanpa-cetak w-14 h-14 bg-primary-soft border border-green-200 rounded-full flex items-center justify-center mx-auto mb-3" aria-hidden="true">
+    <div class="struk-tanpa-cetak pos-anim-sukses w-14 h-14 bg-primary-soft border border-green-200 rounded-full flex items-center justify-center mx-auto mb-3" aria-hidden="true">
       <svg class="w-7 h-7 text-primary" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
       </svg>

@@ -12,7 +12,8 @@ class Transaksi extends Model
     protected $table = 'transaksi';
 
     protected $fillable = [
-        'nomor_invoice', 'pengguna_id', 'promo_id', 'member_id', 'subtotal',
+        'nomor_invoice', 'midtrans_order_id', 'snap_token',
+        'pengguna_id', 'promo_id', 'member_id', 'subtotal',
         'total_diskon', 'total_bayar', 'metode_pembayaran',
         'jumlah_dibayar', 'kembalian', 'status',
     ];

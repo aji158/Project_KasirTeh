@@ -15,13 +15,7 @@
     $totalMenu = $menu->count();
     $menuTersedia = $menu->where('tersedia', true)->count();
     $menuHabis = $totalMenu - $menuTersedia;
-    $kategoriList = [
-        'semua' => 'Semua',
-        'ES TEH' => 'Es Teh',
-        'KLETIKAN' => 'Kletikan',
-        'SUSU' => 'Susu',
-        'SNACK' => 'Snack',
-    ];
+    $kategoriList = ['semua' => 'Semua'] + \App\Models\Menu::KATEGORI;
 @endphp
 
 <div x-data="{ kategori: 'semua' }" class="max-w-4xl mx-auto px-4 pt-5 pb-8 space-y-5">
@@ -65,10 +59,23 @@
       <p class="text-sm text-gray-600 mt-1">Menu yang ditambahkan admin akan muncul otomatis di sini.</p>
     </div>
   @else
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-      @foreach($menu as $m)
-      <article x-show="kategori === 'semua' || kategori === '{{ $m->kategori }}'"
-        class="bg-white border rounded-2xl shadow-xs flex items-center gap-3.5 p-3.5 transition {{ $m->tersedia ? 'border-green-200/80' : 'border-red-200/80 opacity-80' }}">
+    @php
+      $kelompokMenu = \App\Models\Menu::kelompokkan($menu);
+    @endphp
+    <div class="space-y-6">
+      @foreach($kelompokMenu as $grup)
+      <section x-show="kategori === 'semua' || kategori === '{{ $grup['kode'] }}'">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="flex-1 h-px bg-green-300/90" aria-hidden="true"></span>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-green-800 whitespace-nowrap">
+            {{ $grup['label'] }}
+            <span class="font-medium text-green-700/80 normal-case tracking-normal">({{ $grup['items']->count() }})</span>
+          </h2>
+          <span class="flex-1 h-px bg-green-300/90" aria-hidden="true"></span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          @foreach($grup['items'] as $m)
+          <article class="bg-white border rounded-2xl shadow-xs flex items-center gap-3.5 p-3.5 transition {{ $m->tersedia ? 'border-green-200/80' : 'border-red-200/80 opacity-80' }}">
         <div class="w-16 h-16 rounded-xl {{ $m->tersedia ? 'bg-primary-soft border border-green-100' : 'bg-gray-100 border border-gray-200' }} overflow-hidden flex items-center justify-center shrink-0">
           @if($m->gambar)
             <img src="{{ asset('storage/'.$m->gambar) }}" alt="{{ $m->nama }}" width="64" height="64" loading="lazy"
@@ -98,7 +105,10 @@
             <span class="inline-flex items-center bg-red-50 text-bahaya border border-red-200 text-xs font-semibold px-2.5 py-1 rounded-md">Habis</span>
           @endif
         </div>
-      </article>
+          </article>
+          @endforeach
+        </div>
+      </section>
       @endforeach
     </div>
   @endif

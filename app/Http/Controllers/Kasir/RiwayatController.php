@@ -32,12 +32,13 @@ class RiwayatController extends Controller
             ->latest()
             ->get();
 
+        $transaksiLunas = $transaksi->where('status', 'lunas');
         $adalahHariIni = $tanggal->isSameDay($hariIni);
 
         return view('kasir.riwayat', [
             'transaksi'       => $transaksi,
-            'jumlah_hari_ini' => $transaksi->count(),
-            'total_saya'      => $transaksi->sum('total_bayar'),
+            'jumlah_hari_ini' => $transaksiLunas->count(),
+            'total_saya'      => $transaksiLunas->sum('total_bayar'),
             'tanggal'         => $tanggal->toDateString(),
             'tanggal_label'   => $tanggal->locale('id')->translatedFormat('d M Y'),
             'adalah_hari_ini' => $adalahHariIni,

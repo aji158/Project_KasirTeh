@@ -16,6 +16,7 @@
           <th class="text-left px-3 py-3 text-xs font-semibold text-gray-500 uppercase">Kasir</th>
           <th class="text-left px-3 py-3 text-xs font-semibold text-gray-500 uppercase">Waktu</th>
           <th class="text-left px-3 py-3 text-xs font-semibold text-gray-500 uppercase">Metode</th>
+          <th class="text-left px-3 py-3 text-xs font-semibold text-gray-500 uppercase">Status</th>
           <th class="text-right px-3 py-3 text-xs font-semibold text-gray-500 uppercase">Total</th>
         </tr></thead>
         <tbody>
@@ -26,7 +27,16 @@
             <td class="px-5 py-3.5 font-semibold text-gray-800">#{{ $t->nomor_invoice }}</td>
             <td class="px-3 py-3.5 text-gray-600">{{ $t->pengguna?->nama }}</td>
             <td class="px-3 py-3.5 text-gray-600 tabular-nums">{{ $t->created_at->format('d/m H:i') }}</td>
-            <td class="px-3 py-3.5 text-gray-600">{{ ucfirst($t->metode_pembayaran) }}</td>
+            <td class="px-3 py-3.5 text-gray-600">{{ $t->metode_pembayaran === 'qris' ? 'QRIS' : ucfirst($t->metode_pembayaran) }}</td>
+            <td class="px-3 py-3.5 whitespace-nowrap">
+              @if($t->status === 'pending')
+                <span class="inline-flex items-center bg-aksen/25 text-ink border border-amber-400/70 text-xs font-semibold px-2.5 py-0.5 rounded-md">Menunggu</span>
+              @elseif($t->status === 'batal')
+                <span class="inline-flex items-center bg-red-50 text-bahaya border border-red-200 text-xs font-semibold px-2.5 py-0.5 rounded-md">Batal</span>
+              @else
+                <span class="inline-flex items-center bg-primary-soft text-primary border border-green-200 text-xs font-semibold px-2.5 py-0.5 rounded-md">Lunas</span>
+              @endif
+            </td>
             <td class="px-3 py-3.5 text-right font-semibold text-gray-800 tabular-nums">Rp{{ number_format($t->total_bayar,0,',','.') }}</td>
           </tr>
           @endforeach
@@ -41,7 +51,8 @@
         <div class="bg-white rounded-2xl shadow-sm p-5">
           <p class="font-bold text-base mb-0.5" x-text="`#${pilihan.nomor_invoice}`"></p>
           <p class="text-xs text-gray-600 mb-1" x-text="pilihan.pengguna?.nama ?? ''"></p>
-          <p class="text-xs text-gray-500 mb-3">Hanya baca</p>
+          <p class="text-xs text-gray-500 mb-3"
+            x-text="pilihan.status === 'pending' ? 'Hanya baca · menunggu pembayaran' : (pilihan.status === 'batal' ? 'Hanya baca · batal' : 'Hanya baca · lunas')"></p>
           <template x-if="pilihan.member">
             <div class="bg-primary-soft border border-green-200 rounded-xl px-3 py-2 mb-3 text-xs text-ink">
               <span class="text-green-700 font-medium">Member:</span>

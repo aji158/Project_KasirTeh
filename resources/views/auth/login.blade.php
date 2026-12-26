@@ -25,8 +25,8 @@
 @endphp
 <body class="min-h-screen bg-halaman text-ink antialiased">
     <main class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
-        {{-- Panel Visual Kiri (Desktop) / Info Bawah (Mobile) --}}
-        <section aria-label="Tentang 3 Berkah Esteh" class="order-2 lg:order-1 lg:col-span-6 xl:col-span-7 relative bg-green-900 text-white overflow-hidden flex flex-col justify-between p-6 sm:p-10 lg:p-14">
+        {{-- Panel Visual Kiri (Desktop) --}}
+        <section aria-label="Tentang 3 Berkah Esteh" class="hidden lg:flex lg:col-span-6 xl:col-span-7 relative bg-green-900 text-white overflow-hidden flex-col justify-between p-10 lg:p-14">
             @if ($adaHeroFoto)
                 <img
                     src="{{ asset('images/hero-esteh.jpg') }}"
@@ -57,9 +57,9 @@
                 <p class="text-xs font-semibold uppercase tracking-wider text-aksen">
                     Portal Internal Kedai
                 </p>
-                <h2 class="mt-2.5 text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-tight text-white">
+                <p class="mt-2.5 text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-tight text-white">
                     Operasional Harian Kasir, Stok, dan Laporan Kedai
-                </h2>
+                </p>
                 <p class="mt-4 text-sm sm:text-base text-green-100 leading-relaxed">
                     Satu tempat untuk melayani transaksi harian di meja kasir, menjaga ketersediaan bahan baku, mengatur promo, serta memantau omzet dan poin member.
                 </p>
@@ -67,7 +67,7 @@
                 <dl class="mt-8 pt-6 border-t border-green-800 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                     <div>
                         <dt class="text-green-300 text-xs font-semibold uppercase tracking-wider">Lokasi Kedai</dt>
-                        <dd class="mt-1 font-semibold text-white">Banyon, Pendowoharjo, Sewon, Bantul</dd>
+                        <dd class="mt-1 font-semibold text-white">Baru, Banyon, Pendowoharjo, Sewon, Bantul</dd>
                     </div>
                     <div>
                         <dt class="text-green-300 text-xs font-semibold uppercase tracking-wider">Jam Operasional</dt>
@@ -81,8 +81,8 @@
             </p>
         </section>
 
-        {{-- Panel Form Login Kanan (Desktop) / Utama di Atas (Mobile) --}}
-        <section aria-label="Form masuk karyawan" class="order-1 lg:order-2 lg:col-span-6 xl:col-span-5 flex flex-col items-center justify-center px-4 sm:px-8 py-8 sm:py-12">
+        {{-- Panel Form Login Kanan (Desktop) / Utama Penuh (Mobile) --}}
+        <section aria-label="Form masuk karyawan" class="lg:col-span-6 xl:col-span-5 flex flex-col items-center justify-center px-4 sm:px-8 py-8 sm:py-12">
             <div class="w-full max-w-md">
                 {{-- Header brand ringkas khusus mobile agar konteks langsung jelas --}}
                 <div class="flex lg:hidden items-center justify-center mb-6">
@@ -175,15 +175,23 @@
                             <span x-show="!sedangMasuk">Masuk</span>
                             <span x-show="sedangMasuk" x-cloak>Memproses...</span>
                         </button>
+
+                        <p class="text-xs text-gray-600 text-center pt-1">
+                            Lupa password? Hubungi Admin kedai untuk reset akun.
+                        </p>
                     </form>
 
-                    <div class="mt-6 pt-5 border-t border-gray-100 text-center">
+                    <div class="mt-5 pt-4 border-t border-gray-100 text-center">
                         <a href="{{ route('landing') }}"
                             class="min-h-11 px-3 inline-flex items-center justify-center rounded-lg text-sm font-medium text-primary hover:text-primary-hover hover:underline underline-offset-4 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                             Kembali ke halaman utama
                         </a>
                     </div>
                 </div>
+
+                <p class="lg:hidden text-center text-xs text-gray-600 mt-5">
+                    Baru, Banyon, Pendowoharjo, Sewon, Bantul · 09.00 - 21.00 WIB
+                </p>
             </div>
         </section>
     </main>

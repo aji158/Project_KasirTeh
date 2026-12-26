@@ -1,8 +1,22 @@
 <div x-show="modalPromo" x-cloak @keydown.escape.window="if (modalPromo) tutupModalPromo()"
   role="dialog" aria-modal="true" aria-labelledby="judul-modal-promo"
   class="fixed inset-0 z-50 flex items-center justify-center p-4">
-  <div class="absolute inset-0 bg-green-900/60" @click="tutupModalPromo()" aria-hidden="true"></div>
-  <div class="relative bg-white border border-green-200 rounded-2xl shadow-xl w-full max-w-md p-6">
+  <div x-show="modalPromo"
+    x-transition:enter="transition ease-out duration-150"
+    x-transition:enter-start="opacity-0"
+    x-transition:enter-end="opacity-100"
+    x-transition:leave="transition ease-in duration-120"
+    x-transition:leave-start="opacity-100"
+    x-transition:leave-end="opacity-0"
+    class="absolute inset-0 bg-green-900/60" @click="tutupModalPromo()" aria-hidden="true"></div>
+  <div x-show="modalPromo"
+    x-transition:enter="transition ease-out duration-180"
+    x-transition:enter-start="opacity-0 scale-95"
+    x-transition:enter-end="opacity-100 scale-100"
+    x-transition:leave="transition ease-in duration-120"
+    x-transition:leave-start="opacity-100 scale-100"
+    x-transition:leave-end="opacity-0 scale-95"
+    class="relative bg-white border border-green-200 rounded-2xl shadow-xl w-full max-w-md p-6">
     <div class="flex items-center justify-between gap-2 mb-4">
       <h3 id="judul-modal-promo" class="font-bold text-xl text-ink">Pilih Promo</h3>
       <button type="button" @click="tutupModalPromo()" aria-label="Tutup modal promo"
@@ -29,7 +43,10 @@
           </div>
         </button>
       </template>
-      <template x-if="!loadingPromo && promoList.length===0">
+      <template x-if="!loadingPromo && promoError">
+        <p class="text-sm text-bahaya font-medium text-center py-6" x-text="promoError"></p>
+      </template>
+      <template x-if="!loadingPromo && !promoError && promoList.length===0">
         <p class="text-sm text-gray-600 text-center py-6">Tidak ada promo aktif saat ini.</p>
       </template>
     </div>

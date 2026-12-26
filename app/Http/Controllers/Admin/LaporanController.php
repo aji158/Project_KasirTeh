@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Bahan;
 use App\Models\DetailTransaksi;
+use App\Models\Member;
+use App\Models\RiwayatPoin;
 use App\Models\Transaksi;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -18,7 +20,9 @@ class LaporanController extends Controller
         $period = request('period', 'harian');
         $periode = $this->rentangPeriode($period, $hariIni);
 
-        $transaksi = Transaksi::whereBetween('created_at', [$periode['dari'], Carbon::now()])->get();
+        $transaksi = Transaksi::where('status', 'lunas')
+            ->whereBetween('created_at', [$periode['dari'], Carbon::now()])
+            ->get();
 
         $kpi = [
             'omzet' => (int) $transaksi->sum('total_bayar'),
@@ -104,13 +108,19 @@ class LaporanController extends Controller
         $promo_jumlah = $transaksi->whereNotNull('promo_id')->count();
         $promo_diskon = (int) $transaksi->whereNotNull('promo_id')->sum('total_diskon');
 
+        $member_transaksi = $transaksi->whereNotNull('member_id')->count();
+        $member_poin_masuk = (int) RiwayatPoin::whereIn('transaksi_id', $transaksi->pluck('id'))
+            ->where('jenis', 'masuk')
+            ->sum('jumlah_poin');
+        $member_aktif_total = Member::where('aktif', true)->count();
+
         $ringkasan = $this->ringkasan($kpi, $banding, $periode, $period, $chart, $chart_idx_max, $terlaris);
 
         return view('admin.laporan', compact(
             'kpi', 'banding', 'chart', 'judul_chart', 'chart_max', 'chart_idx_max', 'chart_catatan',
             'metode_jumlah', 'metode_persen', 'metode_tooltip', 'terlaris', 'terlaris_max',
             'jam', 'jam_max', 'jam_tersibuk', 'stok_menipis', 'ringkasan', 'period',
-            'promo_jumlah', 'promo_diskon'
+            'promo_jumlah', 'promo_diskon', 'member_transaksi', 'member_poin_masuk', 'member_aktif_total'
         ));
     }
 
@@ -141,7 +151,9 @@ class LaporanController extends Controller
 
     private function agregat(Carbon $dari, Carbon $sampai): array
     {
-        $trx = Transaksi::whereBetween('created_at', [$dari, $sampai])->get();
+        $trx = Transaksi::where('status', 'lunas')
+            ->whereBetween('created_at', [$dari, $sampai])
+            ->get();
         $omzet = (int) $trx->sum('total_bayar');
         $jumlah = $trx->count();
 
@@ -200,7 +212,8 @@ class LaporanController extends Controller
     /** Omzet per jam untuk satu hari. */
     private function chartPerJam(Carbon $hari): Collection
     {
-        $perJam = Transaksi::whereBetween('created_at', [$hari->copy()->startOfDay(), Carbon::now()])
+        $perJam = Transaksi::where('status', 'lunas')
+            ->whereBetween('created_at', [$hari->copy()->startOfDay(), Carbon::now()])
             ->get(['created_at', 'total_bayar'])
             ->groupBy(fn ($t) => $t->created_at->format('H'))
             ->map(fn ($g) => ['total' => (int) $g->sum('total_bayar'), 'jumlah' => $g->count()]);
@@ -226,7 +239,8 @@ class LaporanController extends Controller
     {
         $namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
-        $perHari = Transaksi::whereBetween('created_at', [$mulai->copy()->startOfDay(), Carbon::now()])
+        $perHari = Transaksi::where('status', 'lunas')
+            ->whereBetween('created_at', [$mulai->copy()->startOfDay(), Carbon::now()])
             ->get(['created_at', 'total_bayar'])
             ->groupBy(fn ($t) => $t->created_at->format('Y-m-d'))
             ->map(fn ($g) => ['total' => (int) $g->sum('total_bayar'), 'jumlah' => $g->count()]);
@@ -294,6 +308,7 @@ class LaporanController extends Controller
         };
 
         $rows = Transaksi::with(['pengguna', 'detail'])
+            ->where('status', 'lunas')
             ->whereBetween('created_at', [$from->startOfDay(), Carbon::now()])
             ->latest()->get();
 
