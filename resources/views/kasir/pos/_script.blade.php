@@ -30,6 +30,7 @@ function pos() {
     midtransPesan: '',
     hasilTransaksi: null,
     poinDidapat: 0,
+    poinDipakaiHasil: 0,
     memberNoHp: '',
     memberNoHpNormal: '',
     memberTerpilih: null,
@@ -39,6 +40,14 @@ function pos() {
     memberBelumTerdaftar: false,
     daftarKilatNama: '',
     daftarKilatLoading: false,
+    modeTukarPoin: 'tidak',
+    poinDipakai: 0,
+    hadiahPoinList: [],
+    hadiahPoinLoading: false,
+    hadiahPoinError: '',
+    hadiahTerpilih: null,
+    nilaiTukarPoin: {{ \App\Models\Member::NILAI_TUKAR_POIN }},
+    kelipatanTukarPoin: {{ \App\Models\Member::KELIPATAN_TUKAR_POIN }},
     invoicePreview: '',
     jamSekarang: '',
     strukDisalin: false,
@@ -184,25 +193,92 @@ function pos() {
     },
 
     subtotalKeranjang() { return this.keranjang.reduce((s, i) => s + i.harga * i.jumlah, 0); },
+    hadiahMenuAktif() {
+      if (this.modeTukarPoin !== 'hadiah' || !this.hadiahTerpilih?.menu) return null;
+      return this.hadiahTerpilih.menu;
+    },
+    hadiahTambahan() {
+      const m = this.hadiahMenuAktif();
+      if (!m) return null;
+      return this.keranjang.some(i => i.id === m.id) ? null : m;
+    },
+    subtotalBerbayar() {
+      const m = this.hadiahMenuAktif();
+      if (!m) return this.subtotalKeranjang();
+      const ada = this.keranjang.some(i => i.id === m.id);
+      return ada ? Math.max(0, this.subtotalKeranjang() - parseInt(m.harga)) : this.subtotalKeranjang();
+    },
     itemGratisTambahan() {
       const p = this.promoTerpilih;
       if (!p || p.jenis !== 'gratis_item' || !p.menu_gratis) return null;
-      const sudahAda = this.keranjang.some(i => i.id === p.menu_gratis.id);
-      return sudahAda ? null : p.menu_gratis;
+      const qtyAda = this.keranjang
+        .filter(i => i.id === p.menu_gratis.id)
+        .reduce((s, i) => s + i.jumlah, 0);
+      const hadiahMenu = this.hadiahMenuAktif();
+      const butuhQty = (hadiahMenu && hadiahMenu.id === p.menu_gratis.id) ? 2 : 1;
+      return qtyAda < butuhQty ? p.menu_gratis : null;
     },
     subtotal() {
-      const bonus = this.itemGratisTambahan();
-      return this.subtotalKeranjang() + (bonus ? parseInt(bonus.harga) : 0);
+      const bonusPromo = this.itemGratisTambahan();
+      const bonusHadiah = this.hadiahTambahan();
+      return this.subtotalKeranjang()
+        + (bonusPromo ? parseInt(bonusPromo.harga) : 0)
+        + (bonusHadiah ? parseInt(bonusHadiah.harga) : 0);
     },
-    diskon() {
+    diskonPromo() {
       if (!this.promoTerpilih) return 0;
       const p = this.promoTerpilih;
-      if (p.jenis === 'persentase') return Math.round(this.subtotalKeranjang() * p.nilai / 100);
-      if (p.jenis === 'nominal')    return parseInt(p.nilai);
+      const basis = this.subtotalBerbayar();
+      if (p.jenis === 'persentase') return Math.round(basis * p.nilai / 100);
+      if (p.jenis === 'nominal') {
+        if (p.min_total_belanja && basis < p.min_total_belanja) return 0;
+        return Math.min(parseInt(p.nilai), basis);
+      }
       if (p.jenis === 'gratis_item') return p.menu_gratis ? parseInt(p.menu_gratis.harga) : 0;
       return 0;
     },
+    tagihanSetelahPromo() {
+      return Math.max(0, this.subtotal() - this.diskonPromo());
+    },
+    maksPoinPotongan() {
+      if (!this.memberTerpilih) return 0;
+      const saldo = Number(this.memberTerpilih.poin ?? 0);
+      const step = this.kelipatanTukarPoin;
+      const minRp = step * this.nilaiTukarPoin;
+      const tagihan = this.tagihanSetelahPromo();
+      if (saldo < step || tagihan < minRp) return 0;
+      return Math.min(Math.floor(saldo / step) * step, Math.floor(tagihan / minRp) * step);
+    },
+    opsiPoinPotongan() {
+      const maks = this.maksPoinPotongan();
+      if (maks < this.kelipatanTukarPoin) return [];
+      const kandidat = [10, 20, 30, 50].filter(v => v <= maks);
+      if (!kandidat.includes(maks)) kandidat.push(maks);
+      return kandidat;
+    },
+    diskonPoin() {
+      if (!this.memberTerpilih) return 0;
+      if (this.modeTukarPoin === 'potongan') return Math.max(0, Number(this.poinDipakai || 0)) * this.nilaiTukarPoin;
+      if (this.modeTukarPoin === 'hadiah' && this.hadiahTerpilih?.menu) return parseInt(this.hadiahTerpilih.menu.harga);
+      return 0;
+    },
+    poinTerpakaiSekarang() {
+      if (!this.memberTerpilih) return 0;
+      if (this.modeTukarPoin === 'potongan') return Math.max(0, Number(this.poinDipakai || 0));
+      if (this.modeTukarPoin === 'hadiah' && this.hadiahTerpilih) return Number(this.hadiahTerpilih.poin_dibutuhkan || 0);
+      return 0;
+    },
+    diskon() { return Math.min(this.subtotal(), this.diskonPromo() + this.diskonPoin()); },
     total() { return Math.max(0, this.subtotal() - this.diskon()); },
+    penukaranBelumLengkap() {
+      if (!this.memberTerpilih) return false;
+      if (this.modeTukarPoin === 'potongan') {
+        const maks = this.maksPoinPotongan();
+        return this.poinDipakai < this.kelipatanTukarPoin || this.poinDipakai > maks;
+      }
+      if (this.modeTukarPoin === 'hadiah') return !this.hadiahTerpilih;
+      return false;
+    },
     opsiNominalTunai() {
       const tot = this.total();
       const daftar = [{ label: 'Uang Pas', nilai: tot }];
@@ -219,6 +295,65 @@ function pos() {
     },
     estimasiPoin() { return Math.floor(this.total() / {{ \App\Models\Member::RUPIAH_PER_POIN }}); },
 
+    resetPenukaranPoin() {
+      this.modeTukarPoin = 'tidak';
+      this.poinDipakai = 0;
+      this.hadiahTerpilih = null;
+    },
+    pilihModeTukarPoin(mode) {
+      if (this.transaksiPending) return;
+      this.modeTukarPoin = mode;
+      this.errorPesan = '';
+      if (mode === 'tidak') {
+        this.poinDipakai = 0;
+        this.hadiahTerpilih = null;
+      } else if (mode === 'potongan') {
+        this.hadiahTerpilih = null;
+        const maks = this.maksPoinPotongan();
+        this.poinDipakai = maks >= this.kelipatanTukarPoin ? this.kelipatanTukarPoin : 0;
+      } else if (mode === 'hadiah') {
+        this.poinDipakai = 0;
+        this.hadiahTerpilih = null;
+        if (this.hadiahPoinList.length === 0 || this.hadiahPoinError) {
+          this.muatHadiahPoin();
+        }
+      }
+      if (this.total() === 0 && this.metode === 'qris') {
+        this.metode = 'tunai';
+        this.nominal = 0;
+      }
+    },
+    pilihPoinPotongan(poin) {
+      if (this.transaksiPending) return;
+      this.poinDipakai = poin;
+      if (this.total() === 0 && this.metode === 'qris') {
+        this.metode = 'tunai';
+        this.nominal = 0;
+      }
+    },
+    pilihHadiahPoin(hadiah) {
+      if (this.transaksiPending) return;
+      const saldo = Number(this.memberTerpilih?.poin ?? 0);
+      if (!hadiah?.menu?.tersedia || saldo < Number(hadiah.poin_dibutuhkan)) return;
+      this.hadiahTerpilih = hadiah;
+      if (this.total() === 0 && this.metode === 'qris') {
+        this.metode = 'tunai';
+        this.nominal = 0;
+      }
+    },
+    async muatHadiahPoin() {
+      this.hadiahPoinLoading = true;
+      this.hadiahPoinError = '';
+      try {
+        const r = await fetch('{{ route("kasir.hadiah_poin") }}', { headers: { 'Accept': 'application/json' } });
+        if (!r.ok) throw new Error('fetch_failed');
+        this.hadiahPoinList = await r.json();
+      } catch (e) {
+        this.hadiahPoinError = 'Gagal memuat katalog hadiah poin. Ketuk Muat Ulang untuk mencoba lagi.';
+      } finally {
+        this.hadiahPoinLoading = false;
+      }
+    },
     resetMember() {
       this.memberNoHp = '';
       this.memberNoHpNormal = '';
@@ -229,6 +364,7 @@ function pos() {
       this.memberBelumTerdaftar = false;
       this.daftarKilatNama = '';
       this.daftarKilatLoading = false;
+      this.resetPenukaranPoin();
     },
     lepasMember() {
       this.resetMember();
@@ -238,6 +374,7 @@ function pos() {
       this.memberHasilCari = [];
       this.memberBelumTerdaftar = false;
       this.memberError = '';
+      this.resetPenukaranPoin();
     },
     cariMemberOtomatis() {
       const input = (this.memberNoHp || '').trim();
@@ -377,6 +514,7 @@ function pos() {
       this.cekStatusLoading = false; this.batalLoading = false;
       this.konfirmasiBatalQris = false; this.midtransPesan = '';
       this.resetMember();
+      this.muatHadiahPoin();
       // preview invoice: INV-YYMMDD-??? sebagai placeholder sebelum server respond
       const now = new Date();
       const ymd = String(now.getFullYear()).slice(2)
@@ -407,6 +545,9 @@ function pos() {
         keranjang: this.keranjang.map(i => ({ menu_id: i.id, jumlah: i.jumlah })),
         promo_id: this.promoTerpilih?.id ?? null,
         member_id: this.memberTerpilih?.id ?? null,
+        mode_tukar_poin: this.memberTerpilih ? this.modeTukarPoin : 'tidak',
+        poin_dipakai: this.memberTerpilih && this.modeTukarPoin === 'potongan' ? this.poinDipakai : 0,
+        hadiah_poin_id: this.memberTerpilih && this.modeTukarPoin === 'hadiah' ? (this.hadiahTerpilih?.id ?? null) : null,
         metode_pembayaran: this.metode,
         jumlah_dibayar: this.metode === 'tunai' ? this.nominal : null,
         _token: document.querySelector('meta[name=csrf-token]').content,
@@ -430,6 +571,7 @@ function pos() {
 
         this.hasilTransaksi = json.transaksi;
         this.poinDidapat = Number(json.poin_didapat ?? 0);
+        this.poinDipakaiHasil = Number(json.poin_dipakai ?? json.transaksi?.poin_dipakai ?? 0);
         this.jamSekarang = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
         this.modalBayar = false;
         this.modalSukses = true;
@@ -509,6 +651,7 @@ function pos() {
           try { if (window.snap?.hide) window.snap.hide(); } catch (e) {}
           this.hasilTransaksi = json.transaksi;
           this.poinDidapat = Number(json.poin_didapat ?? 0);
+          this.poinDipakaiHasil = Number(json.poin_dipakai ?? json.transaksi?.poin_dipakai ?? 0);
           this.jamSekarang = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
           this.transaksiPending = null;
           this.midtransPesan = '';
@@ -581,20 +724,31 @@ function pos() {
         '--------------------------------',
         `Subtotal: Rp${this.fmt(t.subtotal)}`,
       ];
-      if (t.total_diskon > 0) {
-        baris.push(`${t.promo ? t.promo.nama : 'Diskon'}: -Rp${this.fmt(t.total_diskon)}`);
+      const diskonPoin = Number(t.diskon_poin ?? 0);
+      const diskonPromo = Math.max(0, Number(t.total_diskon ?? 0) - diskonPoin);
+      if (diskonPromo > 0) {
+        baris.push(`${t.promo ? t.promo.nama : 'Diskon'}: -Rp${this.fmt(diskonPromo)}`);
+      }
+      if (diskonPoin > 0) {
+        const labelPoin = t.hadiah_poin?.menu?.nama
+          ? `Hadiah Poin (${t.hadiah_poin.menu.nama})`
+          : `Potongan Poin (${this.fmt(t.poin_dipakai ?? 0)} poin)`;
+        baris.push(`${labelPoin}: -Rp${this.fmt(diskonPoin)}`);
       }
       baris.push(`Total   : Rp${this.fmt(t.total_bayar)}`);
       if (t.metode_pembayaran === 'tunai') {
-        baris.push(`Bayar   : Rp${this.fmt(t.jumlah_dibayar)}`);
-        baris.push(`Kembali : Rp${this.fmt(t.kembalian)}`);
+        baris.push(`Bayar   : Rp${this.fmt(t.jumlah_dibayar ?? 0)}`);
+        baris.push(`Kembali : Rp${this.fmt(t.kembalian ?? 0)}`);
       } else {
         baris.push(`Metode  : ${String(t.metode_pembayaran || '').toUpperCase()}`);
       }
       if (t.member) {
         baris.push('--------------------------------');
         baris.push(`Member  : ${t.member.nama}`);
-        baris.push(`Poin    : +${this.fmt(this.poinDidapat)} (Saldo ${this.fmt(t.member.poin)})`);
+        if (this.poinDipakaiHasil > 0) {
+          baris.push(`Dipakai : -${this.fmt(this.poinDipakaiHasil)} poin`);
+        }
+        baris.push(`Didapat : +${this.fmt(this.poinDidapat)} poin (Saldo ${this.fmt(t.member.poin)})`);
       }
       baris.push('Terima kasih!');
       return baris.join('\n');
@@ -632,7 +786,7 @@ function pos() {
     transaksiBaruReset() {
       this.hentikanPollingStatus();
       this.keranjang = []; this.promoTerpilih = null; this.promoTemp = null;
-      this.promoList = []; this.hasilTransaksi = null; this.poinDidapat = 0;
+      this.promoList = []; this.hasilTransaksi = null; this.poinDidapat = 0; this.poinDipakaiHasil = 0;
       this.transaksiPending = null; this.midtransPesan = ''; this.cekStatusLoading = false;
       this.strukDisalin = false; clearTimeout(this.strukDisalinTimer);
       this.resetMember();

@@ -14,20 +14,13 @@
   ])->values();
 @endphp
 <div x-data="menuAdmin(@js($daftarMenuJs))" @keydown.escape.window="if (modal) modal = false" class="max-w-7xl mx-auto px-4 lg:px-6 py-5 sm:py-6 space-y-4">
-  {{-- Tab Katalog --}}
-  <div class="flex items-center justify-between flex-wrap gap-3">
-    <div class="flex gap-2">
-      <a href="{{ route('admin.menu') }}"
-        class="min-h-11 px-4 inline-flex items-center rounded-xl bg-primary text-white text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Menu</a>
-      <a href="{{ route('admin.promo') }}"
-        class="min-h-11 px-4 inline-flex items-center rounded-xl bg-white border border-gray-200 text-ink text-sm font-semibold hover:bg-gray-50 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Promo</a>
-    </div>
-
-    <button type="button" @click="bukaForm(null)"
-      class="min-h-11 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center gap-1.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-      <span>+ Tambah Menu</span>
-    </button>
-  </div>
+  {{-- Sub-tab Katalog (mobile saja; desktop sudah di sidebar) --}}
+  <nav aria-label="Sub-menu Katalog" class="flex gap-2 lg:hidden">
+    <a href="{{ route('admin.menu') }}" aria-current="page"
+      class="min-h-11 px-4 inline-flex items-center rounded-xl bg-primary text-white text-sm font-semibold motion-safe:active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Menu</a>
+    <a href="{{ route('admin.promo') }}"
+      class="min-h-11 px-4 inline-flex items-center rounded-xl bg-white border border-gray-200 text-ink text-sm font-semibold hover:bg-gray-50 motion-safe:active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Promo</a>
+  </nav>
 
   @if($errors->any())
   <div role="alert" class="px-4 py-3 bg-red-50 border border-red-200 text-bahaya rounded-xl text-sm">
@@ -41,11 +34,18 @@
   @endif
 
   {{-- Header & Ringkasan --}}
-  <div>
-    <h1 class="text-xl sm:text-2xl font-bold text-ink">Kelola Menu &amp; Resep</h1>
-    <p class="text-sm text-gray-600 mt-0.5 tabular-nums">
-      {{ $menu->count() }} menu terdaftar · {{ $jumlahTersedia }} tersedia{{ $jumlahHabis > 0 ? ' · '.$jumlahHabis.' habis' : '' }}
-    </p>
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-bold text-ink">Kelola Menu &amp; Resep</h1>
+      <p class="text-sm text-gray-600 mt-0.5 tabular-nums">
+        {{ $menu->count() }} menu terdaftar · {{ $jumlahTersedia }} tersedia{{ $jumlahHabis > 0 ? ' · '.$jumlahHabis.' habis' : '' }}
+      </p>
+    </div>
+
+    <button type="button" @click="bukaForm(null)"
+      class="h-11 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 motion-safe:active:scale-[0.98] transition shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+      <span>+ Tambah Menu</span>
+    </button>
   </div>
 
   {{-- Toolbar Pencarian & Filter Kategori --}}
@@ -71,7 +71,7 @@
             @click="filterStatus = '{{ $kode }}'"
             :aria-pressed="(filterStatus === '{{ $kode }}').toString()"
             :class="filterStatus === '{{ $kode }}' ? 'bg-primary text-white border-primary' : 'bg-gray-50 text-ink border-gray-200 hover:bg-primary-soft'"
-            class="min-h-11 px-3.5 rounded-xl border text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            class="min-h-11 px-3.5 rounded-xl border text-xs font-semibold motion-safe:active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             {{ $label }}
           </button>
@@ -85,7 +85,7 @@
         @click="filterKategori = 'semua'"
         :aria-pressed="(filterKategori === 'semua').toString()"
         :class="filterKategori === 'semua' ? 'bg-primary text-white border-primary' : 'bg-white text-ink border-gray-200 hover:bg-primary-soft'"
-        class="min-h-11 px-3.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary tabular-nums"
+        class="min-h-11 px-3.5 rounded-xl border text-xs font-semibold whitespace-nowrap motion-safe:active:scale-[0.98] transition shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary tabular-nums"
       >
         Semua ({{ $menu->count() }})
       </button>
@@ -96,7 +96,7 @@
           @click="filterKategori = '{{ $kode }}'"
           :aria-pressed="(filterKategori === '{{ $kode }}').toString()"
           :class="filterKategori === '{{ $kode }}' ? 'bg-primary text-white border-primary' : 'bg-white text-ink border-gray-200 hover:bg-primary-soft'"
-          class="min-h-11 px-3.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary tabular-nums"
+          class="min-h-11 px-3.5 rounded-xl border text-xs font-semibold whitespace-nowrap motion-safe:active:scale-[0.98] transition shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary tabular-nums"
         >
           {{ $label }} ({{ $jmlKat }})
         </button>
@@ -114,13 +114,13 @@
     @else
     <div class="overflow-x-auto">
       <table class="w-full text-sm">
-        <thead>
+        <thead class="hidden sm:table-header-group">
           <tr class="border-b border-gray-100 bg-gray-50/70">
             <th class="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase">Menu</th>
-            <th class="text-left px-3 py-3 text-xs font-semibold text-gray-600 uppercase hidden sm:table-cell">Kategori</th>
+            <th class="text-left px-3 py-3 text-xs font-semibold text-gray-600 uppercase">Kategori</th>
             <th class="text-left px-3 py-3 text-xs font-semibold text-gray-600 uppercase hidden md:table-cell">Resep</th>
             <th class="text-right px-3 py-3 text-xs font-semibold text-gray-600 uppercase">Harga</th>
-            <th class="text-center px-3 py-3 text-xs font-semibold text-gray-600 uppercase hidden sm:table-cell">Status</th>
+            <th class="text-center px-3 py-3 text-xs font-semibold text-gray-600 uppercase">Status</th>
             <th class="text-center px-4 py-3 text-xs font-semibold text-gray-600 uppercase">Aksi</th>
           </tr>
         </thead>
@@ -129,6 +129,7 @@
           @php
             $labelKategori = \App\Models\Menu::KATEGORI[$m->kategori] ?? $m->kategori;
             $jumlahBahan = $m->bahan->count();
+            $bahanJson = $m->bahan->map(fn($b)=>['id'=>$b->id,'nama'=>$b->nama,'jumlah'=>$b->pivot->jumlah])->toJson();
           @endphp
           <tr
             x-show="cocokMenu({{ $m->id }})"
@@ -152,7 +153,7 @@
                     </svg>
                   </div>
                 @endif
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <p class="font-bold text-ink truncate">{{ $m->nama }}</p>
                     @if($m->terlaris)
@@ -161,12 +162,41 @@
                   </div>
                   <div class="flex items-center gap-2 mt-1 sm:hidden text-xs">
                     <span class="text-gray-600">{{ $labelKategori }}</span>
+                    <span class="text-gray-300" aria-hidden="true">&middot;</span>
                     @if($m->tersedia)
                       <span class="text-primary font-semibold">Tersedia</span>
                     @else
                       <span class="text-bahaya font-semibold">Habis</span>
                     @endif
                   </div>
+                </div>
+              </div>
+              {{-- Baris harga & aksi khusus mobile agar tidak tersembunyi di luar layar --}}
+              <div class="sm:hidden flex items-center justify-between gap-3 mt-2.5 pt-2.5 border-t border-gray-100">
+                <p class="font-bold text-ink tabular-nums">Rp{{ number_format($m->harga, 0, ',', '.') }}</p>
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    @click="bukaForm({{ $m->toJson() }}, {{ $bahanJson }})"
+                    aria-label="Edit menu {{ $m->nama }}"
+                    class="w-11 h-11 rounded-xl border border-gray-200 bg-white flex items-center justify-center text-ink hover:bg-primary-soft hover:border-green-300 motion-safe:active:scale-95 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                    </svg>
+                  </button>
+                  <form method="POST" action="{{ route('admin.menu.destroy', $m) }}" onsubmit="return confirm('Hapus menu {{ addslashes($m->nama) }}?')">
+                    @csrf @method('DELETE')
+                    <button
+                      type="submit"
+                      aria-label="Hapus menu {{ $m->nama }}"
+                      class="w-11 h-11 rounded-xl border border-red-200 bg-white flex items-center justify-center text-bahaya hover:bg-red-50 motion-safe:active:scale-95 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                      </svg>
+                    </button>
+                  </form>
                 </div>
               </div>
             </td>
@@ -182,7 +212,7 @@
                 <span class="text-xs text-gray-500">Tanpa resep</span>
               @endif
             </td>
-            <td class="px-3 py-3 text-right font-bold text-ink tabular-nums whitespace-nowrap">
+            <td class="px-3 py-3 text-right font-bold text-ink tabular-nums whitespace-nowrap hidden sm:table-cell">
               Rp{{ number_format($m->harga, 0, ',', '.') }}
             </td>
             <td class="px-3 py-3 text-center hidden sm:table-cell whitespace-nowrap">
@@ -192,13 +222,13 @@
                 <span class="inline-flex items-center bg-red-50 text-bahaya border border-red-200 text-xs font-semibold px-2.5 py-1 rounded-lg">Habis</span>
               @endif
             </td>
-            <td class="px-4 py-3 text-center">
+            <td class="px-4 py-3 text-center hidden sm:table-cell">
               <div class="flex items-center justify-center gap-2">
                 <button
                   type="button"
-                  @click="bukaForm({{ $m->toJson() }}, {{ $m->bahan->map(fn($b)=>['id'=>$b->id,'nama'=>$b->nama,'jumlah'=>$b->pivot->jumlah])->toJson() }})"
+                  @click="bukaForm({{ $m->toJson() }}, {{ $bahanJson }})"
                   aria-label="Edit menu {{ $m->nama }}"
-                  class="w-11 h-11 rounded-xl border border-gray-200 bg-white flex items-center justify-center text-ink hover:bg-primary-soft hover:border-green-300 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  class="w-11 h-11 rounded-xl border border-gray-200 bg-white flex items-center justify-center text-ink hover:bg-primary-soft hover:border-green-300 motion-safe:active:scale-95 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
@@ -209,7 +239,7 @@
                   <button
                     type="submit"
                     aria-label="Hapus menu {{ $m->nama }}"
-                    class="w-11 h-11 rounded-xl border border-red-200 bg-white flex items-center justify-center text-bahaya hover:bg-red-50 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    class="w-11 h-11 rounded-xl border border-red-200 bg-white flex items-center justify-center text-bahaya hover:bg-red-50 motion-safe:active:scale-95 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
@@ -236,10 +266,24 @@
 
   {{-- Modal Form Tambah/Edit --}}
   <div x-show="modal" x-cloak role="dialog" aria-modal="true" aria-labelledby="judul-modal-menu" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-    <div class="absolute inset-0 bg-green-900/60" @click="modal=false" aria-hidden="true"></div>
-    <div class="relative bg-white border border-gray-200 rounded-2xl shadow-xl w-full max-w-lg max-h-[90dvh] overflow-y-auto">
+    <div x-show="modal"
+         x-transition:enter="transition ease-out duration-150"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-120"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="absolute inset-0 bg-green-900/60" @click="modal=false" aria-hidden="true"></div>
+    <div x-show="modal"
+         x-transition:enter="transition ease-out duration-180"
+         x-transition:enter-start="opacity-0 scale-95 translate-y-2"
+         x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-120"
+         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+         x-transition:leave-end="opacity-0 scale-95 translate-y-2"
+         class="relative bg-white border border-gray-200 rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
       <form :action="form.id ? `/admin/menu/${form.id}` : '{{ route('admin.menu.store') }}'"
-            method="POST" enctype="multipart/form-data" class="p-6">
+            method="POST" enctype="multipart/form-data" class="max-h-[90dvh] overflow-y-auto p-6">
         @csrf
         <template x-if="form.id">
           <input type="hidden" name="_method" value="PUT">
@@ -255,12 +299,12 @@
           <div class="sm:col-span-2">
             <label for="input-nama-menu" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Nama Menu</label>
             <input id="input-nama-menu" type="text" name="nama" x-model="form.nama" required
-              class="w-full min-h-11 border border-gray-300 rounded-xl px-4 text-sm text-ink focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary">
+              class="w-full h-11 border border-gray-300 rounded-xl px-4 text-sm text-ink focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary">
           </div>
           <div>
             <label for="input-kategori-menu" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Kategori</label>
             <select id="input-kategori-menu" name="kategori" x-model="form.kategori" required
-              class="w-full min-h-11 border border-gray-300 rounded-xl px-3.5 text-sm text-ink bg-white focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary">
+              class="w-full h-11 border border-gray-300 rounded-xl px-3.5 text-sm text-ink bg-white focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary">
               @foreach(\App\Models\Menu::KATEGORI as $kode => $label)
                 <option value="{{ $kode }}">{{ $label }}</option>
               @endforeach
@@ -269,7 +313,7 @@
           <div>
             <label for="input-harga-menu" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Harga (Rp)</label>
             <input id="input-harga-menu" type="number" name="harga" x-model="form.harga" min="0" required
-              class="w-full min-h-11 border border-gray-300 rounded-xl px-4 text-sm text-ink tabular-nums focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary">
+              class="w-full h-11 border border-gray-300 rounded-xl px-4 text-sm text-ink tabular-nums focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary">
           </div>
         </div>
 
@@ -310,16 +354,16 @@
             <template x-for="(b, i) in form.bahan" :key="i">
               <div class="flex gap-2 items-center">
                 <select :name="`bahan[${i}][id]`" x-model="b.id" required aria-label="Pilih bahan"
-                  class="flex-1 min-h-11 border border-gray-300 rounded-xl px-3 text-sm text-ink bg-white focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary">
+                  class="flex-1 h-11 border border-gray-300 rounded-xl px-3 text-sm text-ink bg-white focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary">
                   <option value="">Pilih bahan</option>
                   @foreach($bahan as $bhn)
                   <option value="{{ $bhn->id }}">{{ $bhn->nama }} ({{ $bhn->satuan }})</option>
                   @endforeach
                 </select>
                 <input type="number" :name="`bahan[${i}][jumlah]`" x-model="b.jumlah" min="0.01" step="0.01" placeholder="Jml" required aria-label="Jumlah bahan"
-                  class="w-24 min-h-11 border border-gray-300 rounded-xl px-3 text-sm text-ink tabular-nums focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary">
+                  class="w-24 h-11 border border-gray-300 rounded-xl px-3 text-sm text-ink tabular-nums focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary">
                 <button type="button" @click="form.bahan.splice(i,1)" aria-label="Hapus baris bahan"
-                  class="w-11 h-11 rounded-xl border border-red-200 flex items-center justify-center hover:bg-red-50 text-bahaya shrink-0 transition">&times;</button>
+                  class="w-11 h-11 rounded-xl border border-red-200 flex items-center justify-center hover:bg-red-50 text-bahaya shrink-0 motion-safe:active:scale-95 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">&times;</button>
               </div>
             </template>
             <template x-if="form.bahan.length===0">
@@ -332,9 +376,9 @@
 
         <div class="flex gap-3">
           <button type="button" @click="modal=false"
-            class="flex-1 min-h-12 border border-gray-300 rounded-xl font-semibold text-ink hover:bg-gray-50 transition">Batal</button>
+            class="flex-1 min-h-12 border border-gray-300 rounded-xl font-semibold text-ink hover:bg-gray-50 motion-safe:active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Batal</button>
           <button type="submit"
-            class="flex-1 min-h-12 bg-primary hover:bg-primary-hover text-white rounded-xl font-semibold transition"
+            class="flex-1 min-h-12 bg-primary hover:bg-primary-hover text-white rounded-xl font-semibold motion-safe:active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             x-text="form.id ? 'Simpan Perubahan' : 'Tambah Menu'"></button>
         </div>
       </form>

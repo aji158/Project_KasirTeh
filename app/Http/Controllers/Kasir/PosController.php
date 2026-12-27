@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Kasir;
 
 use App\Http\Controllers\Controller;
+use App\Models\HadiahPoin;
 use App\Models\Menu;
 use App\Models\Promo;
 use Illuminate\Support\Carbon;
@@ -25,5 +26,17 @@ class PosController extends Controller
             ->get();
 
         return response()->json($promos);
+    }
+
+    public function hadiahPoin()
+    {
+        $hadiah = HadiahPoin::with('menu:id,nama,kategori,harga,tersedia')
+            ->where('aktif', true)
+            ->whereHas('menu')
+            ->orderBy('poin_dibutuhkan')
+            ->orderBy('id')
+            ->get();
+
+        return response()->json($hadiah);
     }
 }

@@ -60,6 +60,23 @@ Dokumen ini merangkum status terbaru proyek, seluruh perubahan sesi 26–27 Dese
   - Dua sisi dipisah kurva organik: sisi kiri putih murni berbasis tipografi & informasi kedai (tanpa gambar/foto) + logo besar tanpa kotak, sisi kanan hijau zaitun gelap untuk form masuk + tautan cepat Beranda & Cek Poin.
 - *(Catatan percobaan batal: eksperimen background monogram landing page & file `public/monogram-preview.html` + `public/images/bg-monogram-esteh.svg` sudah dibatalkan dan dihapus bersih atas permintaan pengguna.)*
 
+### G. Redesign Landing Page Full-Layar, Scroll-Snap, & Menu Scroll Mandiri
+- `resources/css/app.css` & `resources/views/landing.blade.php`:
+  - Seluruh 4 layar (`Hero`, `Menu`, `Promo & Lokasi/Maps`, `FAQ + Footer`) kini **full-layar edge-to-edge** tanpa bingkai kotak `rounded-[28px]` dan tanpa margin abu-abu luar.
+  - Menerapkan **CSS scroll-snap khusus desktop** (`html.landing-snap` `scroll-snap-type: y mandatory` pada `>= 1024px`; mobile tetap scroll normal) dilengkapi **indikator dot vertikal** di sisi kanan yang otomatis melacak seksi aktif (`IntersectionObserver`) dan tombol cepat kembali ke atas.
+  - Seksi **Menu** dikunci 1 layar (`lg:h-screen`): judul + **search bar penuh** di atas, **sidebar kategori vertikal diam di kiri** (dengan aksen garis kiri aktif + jumlah menu & subjudul), dan **panel grid 4 kolom kompak berisi semua 35 menu di kanan dengan scroll mandiri** (`overflow-y-auto` + fade bawah lembut agar 2 baris penuh muat rapi tanpa terpotong tanggung).
+  - **Promo Aktif dan Lokasi + Peta Google Maps** digabung dalam 1 layar seimbang (kiri Promo, kanan kartu Lokasi + embed Google Maps + Jam Buka), lalu **FAQ dan Footer** digabung sebagai layar penutup terakhir.
+
+### H. Audit & Polesan Menyeluruh Desain + Animasi Panel Admin
+- **Shell & Navigasi (`resources/css/app.css`, `resources/views/layouts/admin.blade.php`):**
+  - Menambahkan CSS Cross-Document View Transitions (`.admin-vt-sidebar`, `.admin-vt-topbar`, `.admin-vt-nav`, `.admin-vt-nav-indicator`, `.admin-vt-sidebar-indicator`, `210ms`) + fallback `sessionStorage` (`admin_nav_idx`) dan animasi ikon `nav-admin-icon-pop` di bottom nav mobile, drawer slide + backdrop fade `x-transition`, flash alert dismissible dengan transisi, serta `prefers-reduced-motion: reduce`.
+- **Perbaikan Kritis Grafik & Laporan (`resources/views/admin/laporan.blade.php`):**
+  - Memperbaiki bug atribut `:viewBox` Alpine yang diubah menjadi lowercase `viewbox` oleh parser HTML (mengakibatkan kurva melenceng/meluber) menjadi `viewBox="0 0 720 196"` statis dalam `overflow-hidden`.
+  - Mencegah tabrakan label sumbu X & overflow mobile `390px` (termasuk pengurangan kepadatan label kartu `Jam ramai` agar 23 jam muat rapi tanpa scroll horizontal), menjaga tooltip dalam batas layar mobile, `whitespace-nowrap` pada header tabel `Kinerja Kasir`, serta menambahkan `x-transition` pada mode grafik & tooltip kartu.
+- **Polesan 6 Halaman Admin Lainnya (`menu`, `stok`, `promo`, `transaksi`, `akun`, `member`):**
+  - Menyeragamkan wrapper `max-w-7xl`, menyembunyikan sub-tab duplikat di desktop (`lg:hidden`), menampilkan tombol Edit & Hapus langsung di kartu mobile `/admin/menu` tanpa scroll horizontal, membesarkan tombol Edit Stok & tutup detail Transaksi ke `44×44 px`, menyamakan tinggi `select`/`input` (`h-11`), mencegah kolom Invoice/Kasir pecah baris, dan memodernisasi seluruh modal dengan `rounded-2xl overflow-hidden`, `x-transition`, tombol tutup `×`, `Escape`, dan `aria-labelledby`.
+  - Diverifikasi langsung oleh Browser Agent pada `1280×800` & `390×844` (0 console error, 0 broken image).
+
 ---
 
 ## 3. Ringkasan Perubahan File Sesi Ini
@@ -71,7 +88,7 @@ Dokumen ini merangkum status terbaru proyek, seluruh perubahan sesi 26–27 Dese
 ### File Dimodifikasi
 - **Controllers:** `app/Http/Controllers/Admin/{LaporanController,MenuAdminController,TransaksiAdminController}.php`, `app/Http/Controllers/Kasir/MemberKasirController.php`
 - **Aset Logo:** `public/images/{logo-icon,logo-utama}.svg`
-- **Views:** `resources/views/auth/login.blade.php`, `resources/views/landing.blade.php`, `resources/views/layouts/{admin,app}.blade.php`, `resources/views/member/index.blade.php`, `resources/views/admin/{laporan,menu,transaksi}.blade.php`, `resources/views/kasir/pos/{_modal_bayar,_script}.blade.php`
+- **Views:** `resources/css/app.css`, `resources/views/auth/login.blade.php`, `resources/views/landing.blade.php`, `resources/views/layouts/{admin,app}.blade.php`, `resources/views/member/index.blade.php`, `resources/views/admin/{laporan,menu,stok,promo,transaksi,akun,member}.blade.php`, `resources/views/kasir/pos/{_modal_bayar,_script}.blade.php`
 - **Dokumentasi:** `PROGRESS.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/koreksi_rancangan.md`, `docs/laporan_sesi_untuk_gemini.md`
 
 ---

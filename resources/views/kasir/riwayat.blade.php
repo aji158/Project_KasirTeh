@@ -156,11 +156,19 @@
       '--------------------------------',
       `Subtotal: Rp${this.fmt(t.subtotal)}`,
     ];
-    if (t.total_diskon > 0) {
-      baris.push(`${t.promo ? t.promo.nama : 'Diskon'}: -Rp${this.fmt(t.total_diskon)}`);
+    const diskonPoin = Number(t.diskon_poin ?? 0);
+    const diskonPromo = Math.max(0, Number(t.total_diskon ?? 0) - diskonPoin);
+    if (diskonPromo > 0) {
+      baris.push(`${t.promo ? t.promo.nama : 'Diskon'}: -Rp${this.fmt(diskonPromo)}`);
+    }
+    if (diskonPoin > 0) {
+      const labelPoin = t.hadiah_poin?.menu?.nama
+        ? `Hadiah Poin (${t.hadiah_poin.menu.nama})`
+        : `Potongan Poin (${this.fmt(t.poin_dipakai ?? 0)} poin)`;
+      baris.push(`${labelPoin}: -Rp${this.fmt(diskonPoin)}`);
     }
     baris.push(`Total   : Rp${this.fmt(t.total_bayar)}`);
-    if (t.metode_pembayaran === 'tunai' && t.jumlah_dibayar) {
+    if (t.metode_pembayaran === 'tunai' && t.jumlah_dibayar !== null && t.jumlah_dibayar !== undefined) {
       baris.push(`Bayar   : Rp${this.fmt(t.jumlah_dibayar)}`);
       baris.push(`Kembali : Rp${this.fmt(t.kembalian ?? 0)}`);
     } else {
@@ -169,6 +177,9 @@
     if (t.member) {
       baris.push('--------------------------------');
       baris.push(`Member  : ${t.member.nama}`);
+      if (Number(t.poin_dipakai ?? 0) > 0) {
+        baris.push(`Poin    : -${this.fmt(t.poin_dipakai)} poin dipakai`);
+      }
     }
     baris.push('Terima kasih!');
     return baris.join('\n');
@@ -349,9 +360,15 @@
           </div>
 
           <template x-if="pilihan.member">
-            <div class="bg-primary-soft border border-green-200 rounded-xl px-3.5 py-2.5 mb-3 text-xs text-ink">
-              <span class="text-green-700 font-semibold">Member:</span>
-              <span class="font-bold" x-text="pilihan.member.nama"></span>
+            <div class="bg-primary-soft border border-green-200 rounded-xl px-3.5 py-2.5 mb-3 text-xs text-ink flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <span class="text-green-700 font-semibold">Member:</span>
+                <span class="font-bold" x-text="pilihan.member.nama"></span>
+              </div>
+              <template x-if="Number(pilihan.poin_dipakai ?? 0) > 0">
+                <span class="bg-red-50 text-bahaya border border-red-200 font-bold px-2 py-0.5 rounded-md tabular-nums"
+                  x-text="`-${fmt(pilihan.poin_dipakai)} poin`"></span>
+              </template>
             </div>
           </template>
 
@@ -365,17 +382,23 @@
           </div>
 
           <div class="border-t border-dashed border-green-200 mt-3.5 pt-3 space-y-1.5 text-sm">
-            <template x-if="pilihan.total_diskon > 0">
+            <template x-if="Math.max(0, Number(pilihan.total_diskon ?? 0) - Number(pilihan.diskon_poin ?? 0)) > 0">
               <div class="flex justify-between font-medium text-bahaya">
-                <span x-text="pilihan.promo ? pilihan.promo.nama : 'Diskon'"></span>
-                <span class="tabular-nums" x-text="`-Rp${Number(pilihan.total_diskon).toLocaleString('id-ID')}`"></span>
+                <span x-text="pilihan.promo ? pilihan.promo.nama : 'Diskon Promo'"></span>
+                <span class="tabular-nums" x-text="`-Rp${fmt(Math.max(0, Number(pilihan.total_diskon ?? 0) - Number(pilihan.diskon_poin ?? 0)))}`"></span>
+              </div>
+            </template>
+            <template x-if="Number(pilihan.diskon_poin ?? 0) > 0">
+              <div class="flex justify-between font-medium text-bahaya">
+                <span x-text="pilihan.hadiah_poin?.menu?.nama ? `Hadiah Poin (${pilihan.hadiah_poin.menu.nama})` : `Potongan Poin (${fmt(pilihan.poin_dipakai ?? 0)} poin)`"></span>
+                <span class="tabular-nums" x-text="`-Rp${fmt(pilihan.diskon_poin)}`"></span>
               </div>
             </template>
             <div class="flex justify-between font-extrabold text-base text-ink pt-1">
               <span>Total</span>
               <span class="text-primary tabular-nums" x-text="`Rp${Number(pilihan.total_bayar).toLocaleString('id-ID')}`"></span>
             </div>
-            <template x-if="pilihan.metode_pembayaran === 'tunai' && pilihan.jumlah_dibayar">
+            <template x-if="pilihan.metode_pembayaran === 'tunai' && pilihan.jumlah_dibayar !== null && pilihan.jumlah_dibayar !== undefined">
               <div class="pt-1.5 space-y-0.5 text-xs text-gray-600">
                 <div class="flex justify-between">
                   <span>Bayar (Tunai)</span>
@@ -457,17 +480,23 @@
         <span>Subtotal</span>
         <span class="tabular-nums" x-text="`Rp${fmt(pilihan.subtotal)}`"></span>
       </div>
-      <template x-if="pilihan.total_diskon > 0">
+      <template x-if="Math.max(0, Number(pilihan.total_diskon ?? 0) - Number(pilihan.diskon_poin ?? 0)) > 0">
         <div class="flex justify-between">
-          <span x-text="pilihan.promo ? pilihan.promo.nama : 'Diskon'"></span>
-          <span class="tabular-nums" x-text="`-Rp${fmt(pilihan.total_diskon)}`"></span>
+          <span x-text="pilihan.promo ? pilihan.promo.nama : 'Diskon Promo'"></span>
+          <span class="tabular-nums" x-text="`-Rp${fmt(Math.max(0, Number(pilihan.total_diskon ?? 0) - Number(pilihan.diskon_poin ?? 0)))}`"></span>
+        </div>
+      </template>
+      <template x-if="Number(pilihan.diskon_poin ?? 0) > 0">
+        <div class="flex justify-between">
+          <span x-text="pilihan.hadiah_poin?.menu?.nama ? `Hadiah Poin (${pilihan.hadiah_poin.menu.nama})` : `Potongan Poin (${fmt(pilihan.poin_dipakai ?? 0)} poin)`"></span>
+          <span class="tabular-nums" x-text="`-Rp${fmt(pilihan.diskon_poin)}`"></span>
         </div>
       </template>
       <div class="flex justify-between font-bold text-sm pt-1">
         <span>Total</span>
         <span class="tabular-nums" x-text="`Rp${fmt(pilihan.total_bayar)}`"></span>
       </div>
-      <template x-if="pilihan.metode_pembayaran === 'tunai' && pilihan.jumlah_dibayar">
+      <template x-if="pilihan.metode_pembayaran === 'tunai' && pilihan.jumlah_dibayar !== null && pilihan.jumlah_dibayar !== undefined">
         <div class="pt-1 space-y-0.5">
           <div class="flex justify-between">
             <span>Bayar (Tunai)</span>

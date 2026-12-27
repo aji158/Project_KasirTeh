@@ -156,7 +156,14 @@
       aktifIdx: idxMax,
       kalenderIdx: idxMax,
       rataPeriode,
+      lebarKecil: window.innerWidth < 520,
       W, H,
+
+      init() {
+        window.addEventListener('resize', () => {
+          this.lebarKecil = window.innerWidth < 520;
+        });
+      },
 
       fmtRp,
       fmtSingkat,
@@ -202,9 +209,16 @@
       },
       labelX() {
         const pts = this.titik();
-        if (pts.length <= 7) return pts;
-        const langkah = pts.length === 24 ? 4 : 5;
-        return pts.filter((p) => p.i % langkah === 0 || p.i === pts.length - 1);
+        const n = pts.length;
+        if (this.lebarKecil) {
+          const langkah = n <= 7 ? 2 : (n === 24 ? 6 : 7);
+          const jarakMinAkhir = Math.max(2, Math.ceil(langkah / 2));
+          return pts.filter((p) => (p.i % langkah === 0 && (n - 1 - p.i) >= jarakMinAkhir) || p.i === n - 1);
+        }
+        if (n <= 7) return pts;
+        const langkah = n === 24 ? 4 : 5;
+        const jarakMinAkhir = Math.max(2, Math.ceil(langkah / 2));
+        return pts.filter((p) => (p.i % langkah === 0 && (n - 1 - p.i) >= jarakMinAkhir) || p.i === n - 1);
       },
       titikAktif() {
         const pts = this.titik();
@@ -223,8 +237,14 @@
       gayaTooltip() {
         const p = this.titikAktif();
         if (!p) return 'display:none';
-        const clampKiri = Math.max(16, Math.min(84, p.persenX));
-        return `left:${clampKiri.toFixed(2)}%; top:${p.persenY.toFixed(2)}%;`;
+        const batasTepi = this.lebarKecil ? 32 : 20;
+        if (p.persenX < batasTepi) {
+          return `left:0%; top:${p.persenY.toFixed(2)}%; transform:translate(0, calc(-100% - 12px));`;
+        }
+        if (p.persenX > 100 - batasTepi) {
+          return `left:100%; top:${p.persenY.toFixed(2)}%; transform:translate(-100%, calc(-100% - 12px));`;
+        }
+        return `left:${p.persenX.toFixed(2)}%; top:${p.persenY.toFixed(2)}%; transform:translate(-50%, calc(-100% - 12px));`;
       },
       kelasIntensitas(total) {
         if (!total) return 'bg-gray-50 border-gray-200 text-gray-500';
@@ -253,14 +273,14 @@
     <div class="flex gap-2 flex-wrap items-center">
       @foreach(['harian'=>'Hari Ini','mingguan'=>'7 Hari','bulanan'=>'30 Hari'] as $k=>$l)
         <a href="{{ route('admin.laporan', array_filter(['period' => $k, 'tab' => $tab === 'kasir' ? 'kasir' : null])) }}"
-          class="px-3.5 min-h-11 inline-flex items-center justify-center rounded-xl text-xs sm:text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $period===$k
+          class="px-3.5 min-h-11 inline-flex items-center justify-center rounded-xl text-xs sm:text-sm font-semibold motion-safe:active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $period===$k
             ? 'bg-primary text-white'
             : 'bg-white border border-gray-300 text-ink hover:bg-gray-50' }}">
           {{ $l }}
         </a>
       @endforeach
       <a href="{{ route('admin.laporan.export', ['period'=>$period]) }}"
-        class="px-3.5 min-h-11 inline-flex items-center justify-center rounded-xl text-xs sm:text-sm font-semibold bg-white border border-gray-300 text-ink hover:bg-gray-50 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+        class="px-3.5 min-h-11 inline-flex items-center justify-center rounded-xl text-xs sm:text-sm font-semibold bg-white border border-gray-300 text-ink hover:bg-gray-50 motion-safe:active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
         Unduh CSV
       </a>
     </div>
@@ -271,14 +291,14 @@
     <div class="inline-flex gap-2" role="tablist" aria-label="Bagian laporan">
       <a href="{{ route('admin.laporan', ['period' => $period]) }}"
         role="tab" aria-selected="{{ $tab === 'ringkasan' ? 'true' : 'false' }}"
-        class="min-h-11 px-4 inline-flex items-center rounded-xl text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $tab === 'ringkasan'
+        class="min-h-11 px-4 inline-flex items-center rounded-xl text-sm font-semibold motion-safe:active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $tab === 'ringkasan'
           ? 'bg-primary text-white'
           : 'bg-white border border-gray-200 text-ink hover:bg-gray-50' }}">
         Ringkasan Kedai
       </a>
       <a href="{{ route('admin.laporan', ['period' => $period, 'tab' => 'kasir']) }}"
         role="tab" aria-selected="{{ $tab === 'kasir' ? 'true' : 'false' }}"
-        class="min-h-11 px-4 inline-flex items-center gap-2 rounded-xl text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $tab === 'kasir'
+        class="min-h-11 px-4 inline-flex items-center gap-2 rounded-xl text-sm font-semibold motion-safe:active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $tab === 'kasir'
           ? 'bg-primary text-white'
           : 'bg-white border border-gray-200 text-ink hover:bg-gray-50' }}">
         <span>Kinerja Kasir</span>
@@ -341,14 +361,14 @@
           <table class="w-full text-sm">
             <thead>
               <tr class="border-b border-gray-100 bg-gray-50/70">
-                <th class="text-left px-5 py-3 text-xs font-semibold text-gray-600 uppercase">Kasir</th>
-                <th class="text-right px-3 py-3 text-xs font-semibold text-gray-600 uppercase">Trx Lunas</th>
-                <th class="text-right px-3 py-3 text-xs font-semibold text-gray-600 uppercase">Tunai (Laci)</th>
-                <th class="text-right px-3 py-3 text-xs font-semibold text-gray-600 uppercase hidden sm:table-cell">QRIS</th>
-                <th class="text-right px-3 py-3 text-xs font-semibold text-gray-600 uppercase">Total Omzet</th>
-                <th class="text-right px-3 py-3 text-xs font-semibold text-gray-600 uppercase hidden md:table-cell">Rata-rata</th>
-                <th class="text-center px-3 py-3 text-xs font-semibold text-gray-600 uppercase hidden lg:table-cell">Member / Batal</th>
-                <th class="text-center px-4 py-3 text-xs font-semibold text-gray-600 uppercase">Aksi</th>
+                <th class="text-left px-5 py-3 text-xs font-semibold text-gray-600 uppercase whitespace-nowrap">Kasir</th>
+                <th class="text-right px-3 py-3 text-xs font-semibold text-gray-600 uppercase whitespace-nowrap">Trx Lunas</th>
+                <th class="text-right px-3 py-3 text-xs font-semibold text-gray-600 uppercase whitespace-nowrap">Tunai (Laci)</th>
+                <th class="text-right px-3 py-3 text-xs font-semibold text-gray-600 uppercase whitespace-nowrap hidden sm:table-cell">QRIS</th>
+                <th class="text-right px-3 py-3 text-xs font-semibold text-gray-600 uppercase whitespace-nowrap">Total Omzet</th>
+                <th class="text-right px-3 py-3 text-xs font-semibold text-gray-600 uppercase whitespace-nowrap hidden md:table-cell">Rata-rata</th>
+                <th class="text-center px-3 py-3 text-xs font-semibold text-gray-600 uppercase whitespace-nowrap hidden lg:table-cell">Member / Batal</th>
+                <th class="text-center px-4 py-3 text-xs font-semibold text-gray-600 uppercase whitespace-nowrap">Aksi</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -475,7 +495,7 @@
               @click="mode = 'area'; aktifIdx = idxMax"
               :aria-pressed="(mode === 'area').toString()"
               :class="mode === 'area' ? 'bg-primary text-white shadow-xs' : 'text-gray-700 hover:text-ink'"
-              class="min-h-11 px-3 rounded-lg inline-flex items-center gap-1.5 text-xs font-semibold transition whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              class="min-h-11 px-3 rounded-lg inline-flex items-center gap-1.5 text-xs font-semibold motion-safe:active:scale-[0.98] transition whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 17l5-6 4 3 7-8"/>
@@ -489,7 +509,7 @@
                 @click="mode = 'kalender'"
                 :aria-pressed="(mode === 'kalender').toString()"
                 :class="mode === 'kalender' ? 'bg-primary text-white shadow-xs' : 'text-gray-700 hover:text-ink'"
-                class="min-h-11 px-3 rounded-lg inline-flex items-center gap-1.5 text-xs font-semibold transition whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                class="min-h-11 px-3 rounded-lg inline-flex items-center gap-1.5 text-xs font-semibold motion-safe:active:scale-[0.98] transition whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
@@ -503,7 +523,7 @@
               @click="mode = 'akumulasi'; aktifIdx = data.length - 1"
               :aria-pressed="(mode === 'akumulasi').toString()"
               :class="mode === 'akumulasi' ? 'bg-primary text-white shadow-xs' : 'text-gray-700 hover:text-ink'"
-              class="min-h-11 px-3 rounded-lg inline-flex items-center gap-1.5 text-xs font-semibold transition whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              class="min-h-11 px-3 rounded-lg inline-flex items-center gap-1.5 text-xs font-semibold motion-safe:active:scale-[0.98] transition whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 18l5-4 4-2 7-6"/>
@@ -527,8 +547,14 @@
         </div>
 
         {{-- Mode Area Chart & Akumulasi --}}
-        <div x-show="mode === 'area' || mode === 'akumulasi'" class="w-full pt-8 pb-1">
-          <div class="flex gap-2.5">
+        <div
+          x-show="mode === 'area' || mode === 'akumulasi'"
+          x-transition:enter="transition ease-out duration-180"
+          x-transition:enter-start="opacity-0"
+          x-transition:enter-end="opacity-100"
+          class="w-full pt-9 pb-1 overflow-hidden"
+        >
+          <div class="flex gap-2.5 pr-1">
             {{-- Sumbu Y (HTML) --}}
             <div class="relative w-11 h-48 shrink-0 text-[11px] text-gray-500 tabular-nums select-none">
               <template x-for="t in ticksY()" :key="t.nilai">
@@ -577,23 +603,25 @@
                   ></div>
                 </template>
 
-                {{-- Kurva SVG Mulus + Area Gradasi --}}
-                <svg
-                  :viewBox="`0 0 ${W} ${H}`"
-                  preserveAspectRatio="none"
-                  class="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
-                  role="img"
-                  aria-label="{{ $judul_chart }}"
-                >
-                  <defs>
-                    <linearGradient id="omzetAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#2E6B41" stop-opacity="0.28"/>
-                      <stop offset="100%" stop-color="#2E6B41" stop-opacity="0.02"/>
-                    </linearGradient>
-                  </defs>
-                  <path :d="areaPath()" fill="url(#omzetAreaGrad)"/>
-                  <path :d="garisPath()" fill="none" stroke="#2E6B41" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
+                {{-- Kurva SVG Mulus + Area Gradasi (viewBox statis agar tidak diubah lowercase oleh HTML/Alpine) --}}
+                <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                  <svg
+                    viewBox="0 0 720 196"
+                    preserveAspectRatio="none"
+                    class="w-full h-full block"
+                    role="img"
+                    aria-label="{{ $judul_chart }}"
+                  >
+                    <defs>
+                      <linearGradient id="omzetAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#2E6B41" stop-opacity="0.28"/>
+                        <stop offset="100%" stop-color="#2E6B41" stop-opacity="0.02"/>
+                      </linearGradient>
+                    </defs>
+                    <path :d="areaPath()" fill="url(#omzetAreaGrad)"/>
+                    <path :d="garisPath()" fill="none" stroke="#2E6B41" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
 
                 {{-- Titik Data Interaktif --}}
                 <template x-for="p in titik()" :key="'dot-'+p.i">
@@ -611,19 +639,18 @@
                   ></button>
                 </template>
 
-                {{-- Tooltip Mengambang --}}
+                {{-- Tooltip Mengambang (terklem rapi dalam batas area plot) --}}
                 <template x-if="titikAktif()">
                   <div
                     :style="gayaTooltip()"
-                    class="absolute z-30 -translate-x-1/2 -translate-y-[calc(100%+12px)] pointer-events-none transition-all duration-100"
+                    class="absolute z-30 pointer-events-none transition-all duration-100 max-w-full"
                   >
-                    <div class="bg-ink text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-md whitespace-nowrap tabular-nums">
+                    <div class="bg-ink text-white text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg shadow-md whitespace-nowrap tabular-nums">
                       <span x-text="`${labelJudulTitik(titikAktif())} · ${fmtRp(titikAktif().nilai)}`"></span>
                       <span x-show="mode === 'area' && titikAktif().jumlah > 0" class="text-green-200 font-normal" x-text="` (${titikAktif().jumlah} trx)`"></span>
                       <span x-show="mode === 'area' && titikAktif().i === idxMax && idxMax !== null" class="text-aksen"> · Tertinggi</span>
                       <span x-show="mode === 'akumulasi'" class="text-green-200 font-normal"> · Akumulasi</span>
                     </div>
-                    <div class="w-2.5 h-2.5 bg-ink rotate-45 mx-auto -mt-1.5" aria-hidden="true"></div>
                   </div>
                 </template>
               </div>
@@ -645,14 +672,21 @@
 
         {{-- Mode Kalender (7 Hari & 30 Hari) --}}
         @if($period !== 'harian')
-          <div x-show="mode === 'kalender'" x-cloak class="my-2 space-y-2.5">
+          <div
+            x-show="mode === 'kalender'"
+            x-cloak
+            x-transition:enter="transition ease-out duration-180"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            class="my-2 space-y-2.5"
+          >
             <div class="grid gap-1.5 {{ $period === 'mingguan' ? 'grid-cols-2 sm:grid-cols-7' : 'grid-cols-5 sm:grid-cols-6 md:grid-cols-10' }}">
               <template x-for="(d, idx) in data" :key="idx">
                 <button
                   type="button"
                   @click="kalenderIdx = idx"
                   :class="[kelasIntensitas(d.total), kalenderIdx === idx ? 'ring-2 ring-offset-1 ring-ink' : '']"
-                  class="min-h-12 p-1.5 rounded-xl border text-left transition flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  class="min-h-12 p-1.5 rounded-xl border text-left motion-safe:active:scale-95 transition flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <span class="text-[11px] font-semibold tabular-nums opacity-85" x-text="d.label"></span>
                   <span class="text-xs font-bold tabular-nums truncate" x-text="d.total > 0 ? fmtSingkat(d.total) : '0'"></span>
@@ -727,6 +761,12 @@
           </div>
 
           <div x-ref="tip" x-show="terbuka" x-cloak :style="gaya"
+            x-transition:enter="transition ease-out duration-120"
+            x-transition:enter-start="opacity-0 scale-95"
+            x-transition:enter-end="opacity-100 scale-100"
+            x-transition:leave="transition ease-in duration-100"
+            x-transition:leave-start="opacity-100 scale-100"
+            x-transition:leave-end="opacity-0 scale-95"
             class="fixed z-50 w-max max-w-56 bg-ink text-white text-xs rounded-lg px-3 py-2 shadow-lg pointer-events-none">
             <p class="font-semibold" x-text="judul"></p>
             <template x-for="(b, i) in baris" :key="i">
@@ -752,9 +792,13 @@
           @if($jam->isEmpty())
             <p class="text-sm text-gray-600 py-4">Belum ada data transaksi.</p>
           @else
-            <div class="flex items-end gap-1 h-20">
+            @php
+              $jumlahJam = $jam->count();
+              $langkahJam = $jumlahJam > 14 ? 3 : ($jumlahJam > 8 ? 2 : 1);
+            @endphp
+            <div class="flex items-end gap-0.5 sm:gap-1 h-20 overflow-hidden">
               @foreach($jam as $j)
-                <div class="flex-1 h-full flex items-end">
+                <div class="flex-1 min-w-0 h-full flex items-end">
                   <div class="w-full rounded-t-md {{ $j['label'] === sprintf('%02d', $jam_tersibuk) ? 'bg-primary' : 'bg-green-200' }} hover:brightness-90 cursor-pointer transition"
                     style="height: {{ max(4, round($j['jumlah'] / max(1, $jam_max) * 100)) }}%"
                     tabindex="0" data-tip="{{ $j['tooltip'] }}" aria-label="{{ $j['tooltip'] }}"
@@ -764,14 +808,26 @@
                 </div>
               @endforeach
             </div>
-            <div class="flex gap-1 mt-2 text-xs text-gray-500 tabular-nums">
+            <div class="flex gap-0.5 sm:gap-1 mt-2 text-[10px] sm:text-[11px] text-gray-500 tabular-nums overflow-hidden">
               @foreach($jam as $j)
-                <span class="flex-1 text-center">{{ $j['label'] }}</span>
+                @php
+                  $tampilLabelJam = $langkahJam === 1
+                    || $loop->first
+                    || $loop->last
+                    || ($loop->index % $langkahJam === 0 && ($jumlahJam - 1 - $loop->index) >= $langkahJam);
+                @endphp
+                <span class="flex-1 min-w-0 text-center leading-none whitespace-nowrap">{{ $tampilLabelJam ? $j['label'] : '' }}</span>
               @endforeach
             </div>
           @endif
 
           <div x-ref="tip" x-show="terbuka" x-cloak :style="gaya"
+            x-transition:enter="transition ease-out duration-120"
+            x-transition:enter-start="opacity-0 scale-95"
+            x-transition:enter-end="opacity-100 scale-100"
+            x-transition:leave="transition ease-in duration-100"
+            x-transition:leave-start="opacity-100 scale-100"
+            x-transition:leave-end="opacity-0 scale-95"
             class="fixed z-50 w-max max-w-56 bg-ink text-white text-xs rounded-lg px-3 py-2 shadow-lg pointer-events-none">
             <p class="font-semibold" x-text="judul"></p>
             <template x-for="(b, i) in baris" :key="i">
@@ -815,6 +871,12 @@
         @endif
 
         <div x-ref="tip" x-show="terbuka" x-cloak :style="gaya"
+          x-transition:enter="transition ease-out duration-120"
+          x-transition:enter-start="opacity-0 scale-95"
+          x-transition:enter-end="opacity-100 scale-100"
+          x-transition:leave="transition ease-in duration-100"
+          x-transition:leave-start="opacity-100 scale-100"
+          x-transition:leave-end="opacity-0 scale-95"
           class="fixed z-50 w-max max-w-56 bg-ink text-white text-xs rounded-lg px-3 py-2 shadow-lg pointer-events-none">
           <p class="font-semibold" x-text="judul"></p>
           <template x-for="(b, i) in baris" :key="i">
@@ -836,7 +898,7 @@
         @forelse($stok_menipis as $b)
           <div class="flex items-center justify-between gap-2 py-2 border-b border-gray-100 last:border-b-0 text-sm">
             <span class="text-ink font-medium truncate">{{ $b->nama }}</span>
-            <span class="bg-amber-100 text-ink text-xs font-semibold px-2.5 py-0.5 rounded-md whitespace-nowrap tabular-nums">
+            <span class="bg-aksen/25 border border-amber-400/60 text-ink text-xs font-semibold px-2.5 py-0.5 rounded-md whitespace-nowrap tabular-nums">
               {{ $angka($b->stok) }} {{ $b->satuan }}, min {{ $angka($b->stok_minimum) }}
             </span>
           </div>
@@ -872,6 +934,15 @@
             <div class="flex items-center justify-between gap-2">
               <dt class="text-gray-600">Poin masuk periode</dt>
               <dd class="font-bold text-primary tabular-nums">+{{ number_format($member_poin_masuk, 0, ',', '.') }} poin</dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-gray-600">Poin ditukar periode</dt>
+              <dd class="font-bold text-bahaya tabular-nums">
+                -{{ number_format($member_poin_keluar, 0, ',', '.') }} poin
+                @if ($member_diskon_poin > 0)
+                  <span class="text-xs font-medium text-gray-600">(Rp{{ number_format($member_diskon_poin, 0, ',', '.') }})</span>
+                @endif
+              </dd>
             </div>
             <div class="flex items-center justify-between gap-2">
               <dt class="text-gray-600">Total member aktif</dt>

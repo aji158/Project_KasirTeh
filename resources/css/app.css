@@ -35,6 +35,38 @@
     --color-halaman: #e8e8e8;
 }
 
+/* ===== Landing Full-Screen Scroll-Snap (Desktop lg+) ===== */
+@media (min-width: 1024px) {
+    html.landing-snap {
+        scroll-snap-type: y mandatory;
+        scroll-behavior: smooth;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.landing-snap {
+        scroll-behavior: auto;
+    }
+}
+
+.landing-scroll-panel {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-green-200) transparent;
+}
+
+.landing-scroll-panel::-webkit-scrollbar {
+    width: 6px;
+}
+
+.landing-scroll-panel::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.landing-scroll-panel::-webkit-scrollbar-thumb {
+    background-color: var(--color-green-200);
+    border-radius: 9999px;
+}
+
 /* ===== Landing Hero Showcase (curved-arc choreography + per-drink themes) ===== */
 .hero-showcase {
     --hero-bg: var(--color-green-900);
@@ -316,33 +348,62 @@
     view-transition-name: kasir-nav-indicator;
 }
 
+.admin-vt-sidebar {
+    view-transition-name: admin-sidebar;
+}
+
+.admin-vt-topbar {
+    view-transition-name: admin-topbar;
+}
+
+.admin-vt-nav {
+    view-transition-name: admin-bottom-nav;
+}
+
+.admin-vt-nav-indicator {
+    view-transition-name: admin-nav-indicator;
+}
+
+.admin-vt-sidebar-indicator {
+    view-transition-name: admin-sidebar-indicator;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
     animation-duration: 150ms;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-::view-transition-group(kasir-nav-indicator) {
-    animation-duration: 200ms;
+::view-transition-group(kasir-nav-indicator),
+::view-transition-group(admin-nav-indicator),
+::view-transition-group(admin-sidebar-indicator) {
+    animation-duration: 210ms;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 ::view-transition-old(kasir-nav-indicator),
-::view-transition-new(kasir-nav-indicator) {
+::view-transition-new(kasir-nav-indicator),
+::view-transition-old(admin-nav-indicator),
+::view-transition-new(admin-nav-indicator),
+::view-transition-old(admin-sidebar-indicator),
+::view-transition-new(admin-sidebar-indicator) {
     height: 100%;
     width: 100%;
 }
 
-.nav-kasir-slide {
+.nav-kasir-slide,
+.nav-admin-slide {
     transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform;
 }
 
-.nav-kasir-item {
+.nav-kasir-item,
+.nav-admin-item {
     transition: color 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.nav-kasir-icon {
+.nav-kasir-icon,
+.nav-admin-icon {
     transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -358,7 +419,8 @@
     }
 }
 
-.nav-kasir-icon-pop {
+.nav-kasir-icon-pop,
+.nav-admin-icon-pop {
     animation: nav-kasir-icon-pop 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -370,13 +432,17 @@
     }
 
     .pos-anim-sukses,
-    .nav-kasir-icon-pop {
+    .nav-kasir-icon-pop,
+    .nav-admin-icon-pop {
         animation: none;
     }
 
     .nav-kasir-slide,
     .nav-kasir-item,
-    .nav-kasir-icon {
+    .nav-kasir-icon,
+    .nav-admin-slide,
+    .nav-admin-item,
+    .nav-admin-icon {
         transition: none;
     }
 }

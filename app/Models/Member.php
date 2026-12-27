@@ -12,6 +12,10 @@ class Member extends Model
 
     public const RUPIAH_PER_POIN = 3000;
 
+    public const NILAI_TUKAR_POIN = 300;
+
+    public const KELIPATAN_TUKAR_POIN = 10;
+
     protected $table = 'member';
 
     protected $fillable = ['nama', 'no_hp', 'poin', 'aktif'];
@@ -54,6 +58,23 @@ class Member extends Model
     public static function hitungPoin(int $totalBayar): int
     {
         return intdiv(max(0, $totalBayar), self::RUPIAH_PER_POIN);
+    }
+
+    public static function hitungPotonganPoin(int $poin): int
+    {
+        return max(0, $poin) * self::NILAI_TUKAR_POIN;
+    }
+
+    public static function maksPoinPotongan(int $saldo, int $tagihan): int
+    {
+        if ($saldo < self::KELIPATAN_TUKAR_POIN || $tagihan < self::hitungPotonganPoin(self::KELIPATAN_TUKAR_POIN)) {
+            return 0;
+        }
+
+        $maksDariSaldo = intdiv($saldo, self::KELIPATAN_TUKAR_POIN) * self::KELIPATAN_TUKAR_POIN;
+        $maksDariTagihan = intdiv($tagihan, self::hitungPotonganPoin(self::KELIPATAN_TUKAR_POIN)) * self::KELIPATAN_TUKAR_POIN;
+
+        return min($maksDariSaldo, $maksDariTagihan);
     }
 
     public function riwayatPoin()

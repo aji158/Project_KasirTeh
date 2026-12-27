@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Kasir;
 use App\Http\Controllers\Controller;
 use App\Models\Bahan;
 use App\Models\DetailTransaksi;
+use App\Models\HadiahPoin;
 use App\Models\Member;
 use App\Models\Menu;
 use App\Models\Promo;
@@ -26,9 +27,17 @@ class TransaksiController extends Controller
             'keranjang.*.jumlah'    => 'required|integer|min:1',
             'promo_id'              => 'nullable|integer|exists:promo,id',
             'member_id'             => 'nullable|integer|exists:member,id',
+            'mode_tukar_poin'       => 'nullable|in:tidak,potongan,hadiah',
+            'poin_dipakai'          => 'nullable|integer|min:0',
+            'hadiah_poin_id'        => 'nullable|integer|exists:hadiah_poin,id',
             'metode_pembayaran'     => 'required|in:tunai,qris',
             'jumlah_dibayar'        => 'nullable|integer',
         ]);
+
+        $modeTukar = $data['mode_tukar_poin'] ?? 'tidak';
+        if ($modeTukar !== 'tidak' && empty($data['member_id'])) {
+            return response()->json(['message' => 'Pilih member terlebih dahulu untuk menukar poin.'], 422);
+        }
 
         // Muat semua menu yang dibutuhkan sekaligus
         $menuIds  = collect($data['keranjang'])->pluck('menu_id');
@@ -42,21 +51,54 @@ class TransaksiController extends Controller
             }
         }
 
-        // Hitung subtotal
-        $subtotal = 0;
+        // Validasi hadiah poin jika mode tukar hadiah
+        $hadiahPoin = null;
+        $menuHadiah = null;
+        $poinDipakai = 0;
+        $diskonPoin = 0;
+        $tambahanHadiah = false;
+
+        if ($modeTukar === 'hadiah') {
+            if (empty($data['hadiah_poin_id'])) {
+                return response()->json(['message' => 'Pilih hadiah poin yang ingin ditukar.'], 422);
+            }
+            $hadiahPoin = HadiahPoin::with('menu.bahan')->find($data['hadiah_poin_id']);
+            if (! $hadiahPoin || ! $hadiahPoin->aktif || ! $hadiahPoin->menu || ! $hadiahPoin->menu->tersedia) {
+                return response()->json(['message' => 'Hadiah poin tidak aktif atau menu sedang tidak tersedia.'], 422);
+            }
+            $menuHadiah = $hadiahPoin->menu;
+            $poinDipakai = (int) $hadiahPoin->poin_dibutuhkan;
+            $diskonPoin = (int) $menuHadiah->harga;
+        }
+
+        // Hitung subtotal keranjang & subtotal berbayar (tanpa 1 pcs hadiah poin)
+        $subtotalKeranjang = 0;
         foreach ($data['keranjang'] as $item) {
-            $subtotal += $menuMap[$item['menu_id']]->harga * $item['jumlah'];
+            $subtotalKeranjang += $menuMap[$item['menu_id']]->harga * $item['jumlah'];
         }
         $totalItem = collect($data['keranjang'])->sum('jumlah');
 
-        // Validasi & hitung diskon
-        $totalDiskon  = 0;
-        $promo        = null;
-        $itemGratis   = null;
+        $subtotal = $subtotalKeranjang;
+        $subtotalBerbayar = $subtotalKeranjang;
+        if ($menuHadiah) {
+            $adaDiKeranjang = collect($data['keranjang'])->contains('menu_id', $menuHadiah->id);
+            if ($adaDiKeranjang) {
+                $subtotalBerbayar = max(0, $subtotalKeranjang - (int) $menuHadiah->harga);
+            } else {
+                $tambahanHadiah = true;
+                $subtotal += (int) $menuHadiah->harga;
+            }
+        }
+
+        // Validasi & hitung diskon promo (basis subtotal berbayar agar tidak diskon ganda atas item hadiah)
+        $diskonPromo = 0;
+        $promo = null;
+        $itemGratis = null;
+        $tambahanPromoGratis = false;
 
         if (! empty($data['promo_id'])) {
             $today = Carbon::today();
-            $promo = Promo::with('menuGratis')->find($data['promo_id']);
+            $promo = Promo::with('menuGratis.bahan')->find($data['promo_id']);
 
             if (
                 ! $promo || ! $promo->aktif
@@ -67,32 +109,57 @@ class TransaksiController extends Controller
             }
 
             if ($promo->jenis === 'persentase') {
-                $totalDiskon = (int) round($subtotal * $promo->nilai / 100);
+                $diskonPromo = (int) round($subtotalBerbayar * $promo->nilai / 100);
             } elseif ($promo->jenis === 'nominal') {
-                if ($promo->min_total_belanja && $subtotal < $promo->min_total_belanja) {
+                if ($promo->min_total_belanja && $subtotalBerbayar < $promo->min_total_belanja) {
                     return response()->json(['message' => 'Subtotal belum memenuhi syarat promo.'], 422);
                 }
-                $totalDiskon = (int) $promo->nilai;
+                $diskonPromo = min((int) $promo->nilai, $subtotalBerbayar);
             } elseif ($promo->jenis === 'gratis_item') {
                 if ($promo->min_jumlah_item && $totalItem < $promo->min_jumlah_item) {
                     return response()->json(['message' => 'Jumlah item belum memenuhi syarat promo.'], 422);
                 }
-                $itemGratis  = $promo->menuGratis;
-                $totalDiskon = $itemGratis->harga;
-                // Jika menu gratis belum ada di keranjang, tambahkan ke subtotal agar tidak terjadi diskon ganda
-                if (! collect($data['keranjang'])->contains('menu_id', $itemGratis->id)) {
-                    $subtotal += $itemGratis->harga;
+                $itemGratis = $promo->menuGratis;
+                $diskonPromo = (int) $itemGratis->harga;
+                $qtyItemGratis = (int) collect($data['keranjang'])
+                    ->where('menu_id', $itemGratis->id)
+                    ->sum('jumlah');
+                $butuhQty = ($menuHadiah && $menuHadiah->id === $itemGratis->id) ? 2 : 1;
+                if ($qtyItemGratis < $butuhQty) {
+                    $tambahanPromoGratis = true;
+                    $subtotal += (int) $itemGratis->harga;
                 }
             }
         }
 
+        // Validasi penukaran potongan harga (kelipatan 10 poin = Rp3.000)
+        if ($modeTukar === 'potongan') {
+            $tagihanSetelahPromo = max(0, $subtotal - $diskonPromo);
+            $poinDipakai = (int) ($data['poin_dipakai'] ?? 0);
+
+            if (
+                $poinDipakai < Member::KELIPATAN_TUKAR_POIN
+                || ($poinDipakai % Member::KELIPATAN_TUKAR_POIN) !== 0
+            ) {
+                return response()->json([
+                    'message' => 'Penukaran potongan harga harus kelipatan ' . Member::KELIPATAN_TUKAR_POIN . ' poin.',
+                ], 422);
+            }
+
+            $diskonPoin = Member::hitungPotonganPoin($poinDipakai);
+            if ($diskonPoin > $tagihanSetelahPromo) {
+                return response()->json(['message' => 'Potongan poin melebihi total tagihan setelah promo.'], 422);
+            }
+        }
+
+        $totalDiskon = min($subtotal, $diskonPromo + $diskonPoin);
         $totalBayar = max(0, $subtotal - $totalDiskon);
 
         // Validasi nominal sesuai metode pembayaran
         if ($data['metode_pembayaran'] === 'tunai') {
             $request->validate(['jumlah_dibayar' => "required|integer|min:{$totalBayar}"]);
         } elseif ($totalBayar < 1) {
-            return response()->json(['message' => 'Total pembayaran QRIS minimal Rp1.'], 422);
+            return response()->json(['message' => 'Total pembayaran QRIS minimal Rp1. Gunakan metode Tunai untuk transaksi Rp0.'], 422);
         }
 
         $adalahQris = $data['metode_pembayaran'] === 'qris';
@@ -100,7 +167,9 @@ class TransaksiController extends Controller
 
         try {
             DB::transaction(function () use (
-                $data, $menuMap, $subtotal, $totalDiskon, $totalBayar, $promo, $itemGratis, $adalahQris, &$transaksi, &$poinDidapat
+                $data, $menuMap, $subtotal, $totalDiskon, $diskonPoin, $totalBayar,
+                $promo, $itemGratis, $tambahanPromoGratis, $hadiahPoin, $menuHadiah,
+                $tambahanHadiah, $poinDipakai, $adalahQris, &$transaksi, &$poinDidapat
             ) {
                 $member = null;
                 if (! empty($data['member_id'])) {
@@ -108,31 +177,38 @@ class TransaksiController extends Controller
                     if (! $member || ! $member->aktif) {
                         throw new \Exception('Member tidak aktif atau tidak ditemukan.');
                     }
+                    if ($poinDipakai > 0 && $member->poin < $poinDipakai) {
+                        throw new \Exception('Saldo poin member tidak mencukupi.');
+                    }
                 }
 
-                // Susun keranjang lengkap (termasuk item gratis jika ada)
-                $keranjang = collect($data['keranjang']);
-                if ($itemGratis) {
-                    $existing = $keranjang->firstWhere('menu_id', $itemGratis->id);
-                    if ($existing) {
-                        // item gratis sudah ada di keranjang — diskon = harga × 1 (tidak kalikan qty)
-                    } else {
-                        $keranjang->push(['menu_id' => $itemGratis->id, 'jumlah' => 1]);
-                        $menuMap[$itemGratis->id] = $itemGratis->loadMissing('bahan');
-                    }
+                // Susun keranjang lengkap (gabungkan qty per menu_id termasuk item hadiah & promo gratis)
+                $qtyPerMenu = [];
+                foreach ($data['keranjang'] as $item) {
+                    $mid = (int) $item['menu_id'];
+                    $qtyPerMenu[$mid] = ($qtyPerMenu[$mid] ?? 0) + (int) $item['jumlah'];
+                }
+                if ($tambahanHadiah && $menuHadiah) {
+                    $qtyPerMenu[$menuHadiah->id] = ($qtyPerMenu[$menuHadiah->id] ?? 0) + 1;
+                    $menuMap[$menuHadiah->id] = $menuHadiah->loadMissing('bahan');
+                }
+                if ($tambahanPromoGratis && $itemGratis) {
+                    $qtyPerMenu[$itemGratis->id] = ($qtyPerMenu[$itemGratis->id] ?? 0) + 1;
+                    $menuMap[$itemGratis->id] = $itemGratis->loadMissing('bahan');
                 }
 
                 // Cek stok bahan
                 $kebutuhan = [];
-                foreach ($keranjang as $item) {
-                    $menu = $menuMap[$item['menu_id']];
+                foreach ($qtyPerMenu as $menuId => $qty) {
+                    $menu = $menuMap[$menuId];
                     foreach ($menu->bahan as $bahan) {
                         $kebutuhan[$bahan->id] = ($kebutuhan[$bahan->id] ?? 0)
-                            + ($bahan->pivot->jumlah * $item['jumlah']);
+                            + ($bahan->pivot->jumlah * $qty);
                     }
                 }
 
                 // Kunci, cek, dan simpan instance terkunci untuk dipakai saat decrement
+                ksort($kebutuhan);
                 $bahanTerkunci = [];
                 foreach ($kebutuhan as $bahanId => $jumlah) {
                     $bahan = Bahan::lockForUpdate()->find($bahanId);
@@ -162,8 +238,11 @@ class TransaksiController extends Controller
                     'pengguna_id'        => auth()->id(),
                     'promo_id'           => $promo?->id,
                     'member_id'          => $member?->id,
+                    'hadiah_poin_id'     => $hadiahPoin?->id,
+                    'poin_dipakai'       => $poinDipakai,
                     'subtotal'           => $subtotal,
                     'total_diskon'       => $totalDiskon,
+                    'diskon_poin'        => $diskonPoin,
                     'total_bayar'        => $totalBayar,
                     'metode_pembayaran'  => $data['metode_pembayaran'],
                     'jumlah_dibayar'     => $adalahQris ? null : ($data['jumlah_dibayar'] ?? null),
@@ -171,19 +250,41 @@ class TransaksiController extends Controller
                     'status'             => $adalahQris ? 'pending' : 'lunas',
                 ]);
 
-                foreach ($keranjang as $item) {
-                    $menu = $menuMap[$item['menu_id']];
+                foreach ($qtyPerMenu as $menuId => $qty) {
+                    $menu = $menuMap[$menuId];
                     DetailTransaksi::create([
                         'transaksi_id' => $transaksi->id,
                         'menu_id'      => $menu->id,
                         'nama_menu'    => $menu->nama,
                         'harga_satuan' => $menu->harga,
-                        'jumlah'       => $item['jumlah'],
-                        'subtotal'     => $menu->harga * $item['jumlah'],
+                        'jumlah'       => $qty,
+                        'subtotal'     => $menu->harga * $qty,
                     ]);
                 }
 
-                // QRIS: stok & poin baru diproses saat pembayaran terkonfirmasi lunas
+                // Potong poin yang ditukar (Tunai maupun QRIS, agar tidak terjadi double-spend pada QRIS pending)
+                if ($member && $poinDipakai > 0) {
+                    $poinSebelum = $member->poin;
+                    $poinSesudah = $poinSebelum - $poinDipakai;
+                    $member->decrement('poin', $poinDipakai);
+                    $member->poin = $poinSesudah;
+
+                    $keteranganTukar = $menuHadiah
+                        ? "Tukar hadiah {$menuHadiah->nama} ({$invoice})"
+                        : "Tukar potongan harga ({$invoice})";
+
+                    RiwayatPoin::create([
+                        'member_id'    => $member->id,
+                        'transaksi_id' => $transaksi->id,
+                        'jenis'        => 'keluar',
+                        'jumlah_poin'  => -$poinDipakai,
+                        'poin_sebelum' => $poinSebelum,
+                        'poin_sesudah' => $poinSesudah,
+                        'keterangan'   => $keteranganTukar,
+                    ]);
+                }
+
+                // QRIS: stok & poin baru didapat baru diproses saat pembayaran terkonfirmasi lunas
                 if ($adalahQris) {
                     return;
                 }
@@ -204,7 +305,7 @@ class TransaksiController extends Controller
                     ]);
                 }
 
-                // Tambah poin member & catat riwayat di dalam transaksi DB yang sama
+                // Tambah poin baru member dari total_bayar akhir di dalam transaksi DB yang sama
                 if ($member) {
                     $poinDidapat = Member::hitungPoin($totalBayar);
                     if ($poinDidapat > 0) {
@@ -233,7 +334,14 @@ class TransaksiController extends Controller
                 $snapToken = $midtrans->buatSnapToken($transaksi);
                 $transaksi->update(['snap_token' => $snapToken]);
             } catch (\Throwable $e) {
-                $transaksi->update(['status' => 'batal']);
+                DB::transaction(function () use ($transaksi) {
+                    $trx = Transaksi::whereKey($transaksi->id)->lockForUpdate()->first();
+                    if ($trx && $trx->status === 'pending') {
+                        $trx->status = 'batal';
+                        $trx->save();
+                        $this->kembalikanPoinTransaksi($trx, 'QRIS gagal dibuat');
+                    }
+                });
 
                 return response()->json([
                     'message' => 'Gagal memulai pembayaran Midtrans: ' . $e->getMessage(),
@@ -241,14 +349,18 @@ class TransaksiController extends Controller
             }
 
             return response()->json([
-                'transaksi' => $transaksi->fresh()->load('detail', 'promo', 'member'),
+                'transaksi' => $transaksi->fresh()->load('detail', 'promo', 'member', 'hadiahPoin.menu'),
                 'snap_token' => $snapToken,
+                'poin_dipakai' => $poinDipakai,
+                'diskon_poin' => $diskonPoin,
                 'poin_didapat' => 0,
             ]);
         }
 
         return response()->json([
-            'transaksi' => $transaksi->load('detail', 'promo', 'member'),
+            'transaksi' => $transaksi->fresh()->load('detail', 'promo', 'member', 'hadiahPoin.menu'),
+            'poin_dipakai' => $poinDipakai,
+            'diskon_poin' => $diskonPoin,
             'poin_didapat' => $poinDidapat,
         ]);
     }
@@ -271,7 +383,8 @@ class TransaksiController extends Controller
             return response()->json([
                 'status' => $transaksi->status,
                 'midtrans_status' => $transaksi->status === 'lunas' ? 'settlement' : 'cancel',
-                'transaksi' => $transaksi->load('detail', 'promo', 'member'),
+                'transaksi' => $transaksi->load('detail', 'promo', 'member', 'hadiahPoin.menu'),
+                'poin_dipakai' => (int) $transaksi->poin_dipakai,
                 'poin_didapat' => $poinDidapat,
             ]);
         }
@@ -290,7 +403,8 @@ class TransaksiController extends Controller
                 'status' => 'pending',
                 'midtrans_status' => 'not_found',
                 'message' => 'Pelanggan belum memilih metode pembayaran di Midtrans.',
-                'transaksi' => $transaksi->load('detail', 'promo', 'member'),
+                'transaksi' => $transaksi->load('detail', 'promo', 'member', 'hadiahPoin.menu'),
+                'poin_dipakai' => (int) $transaksi->poin_dipakai,
                 'poin_didapat' => 0,
             ]);
         }
@@ -301,6 +415,7 @@ class TransaksiController extends Controller
             'status' => $hasil['transaksi']->status,
             'midtrans_status' => $transactionStatus,
             'transaksi' => $hasil['transaksi'],
+            'poin_dipakai' => (int) $hasil['transaksi']->poin_dipakai,
             'poin_didapat' => $hasil['poin_didapat'],
         ]);
     }
@@ -321,6 +436,7 @@ class TransaksiController extends Controller
 
                 $trx->status = 'batal';
                 $trx->save();
+                $this->kembalikanPoinTransaksi($trx, 'QRIS dibatalkan kasir');
 
                 return $trx;
             });
@@ -331,7 +447,7 @@ class TransaksiController extends Controller
         return response()->json([
             'status' => 'batal',
             'message' => 'Transaksi QRIS berhasil dibatalkan.',
-            'transaksi' => $terbaru->fresh()->load('detail', 'promo', 'member'),
+            'transaksi' => $terbaru->fresh()->load('detail', 'promo', 'member', 'hadiahPoin.menu'),
         ]);
     }
 
@@ -447,14 +563,55 @@ class TransaksiController extends Controller
             } elseif ($batal) {
                 $trx->status = 'batal';
                 $trx->save();
+                $this->kembalikanPoinTransaksi($trx, 'QRIS ' . $transactionStatus);
             }
 
             return $trx;
         });
 
         return [
-            'transaksi' => $terbaru->fresh()->load('detail', 'promo', 'member'),
+            'transaksi' => $terbaru->fresh()->load('detail', 'promo', 'member', 'hadiahPoin.menu'),
             'poin_didapat' => $poinDidapat,
         ];
+    }
+
+    /** Kembalikan poin member secara idempoten saat transaksi QRIS batal/kedaluwarsa. */
+    private function kembalikanPoinTransaksi(Transaksi $trx, string $alasan): void
+    {
+        $poinKembali = (int) $trx->poin_dipakai;
+        if (! $trx->member_id || $poinKembali <= 0) {
+            return;
+        }
+
+        $adaPotongan = RiwayatPoin::where('transaksi_id', $trx->id)
+            ->where('jenis', 'keluar')
+            ->exists();
+        $sudahKembali = RiwayatPoin::where('transaksi_id', $trx->id)
+            ->where('jenis', 'koreksi')
+            ->where('jumlah_poin', '>', 0)
+            ->exists();
+
+        if (! $adaPotongan || $sudahKembali) {
+            return;
+        }
+
+        $member = Member::lockForUpdate()->find($trx->member_id);
+        if (! $member) {
+            return;
+        }
+
+        $poinSebelum = $member->poin;
+        $poinSesudah = $poinSebelum + $poinKembali;
+        $member->increment('poin', $poinKembali);
+
+        RiwayatPoin::create([
+            'member_id'    => $member->id,
+            'transaksi_id' => $trx->id,
+            'jenis'        => 'koreksi',
+            'jumlah_poin'  => $poinKembali,
+            'poin_sebelum' => $poinSebelum,
+            'poin_sesudah' => $poinSesudah,
+            'keterangan'   => "Pengembalian poin ({$alasan}) {$trx->nomor_invoice}",
+        ]);
     }
 }

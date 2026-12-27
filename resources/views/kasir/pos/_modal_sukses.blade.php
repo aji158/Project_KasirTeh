@@ -46,10 +46,16 @@
         <div class="flex justify-between text-sm text-gray-600">
           <span>Subtotal</span><span class="tabular-nums" x-text="hasilTransaksi ? `Rp${fmt(hasilTransaksi.subtotal)}` : ''"></span>
         </div>
-        <template x-if="hasilTransaksi?.total_diskon > 0">
+        <template x-if="Math.max(0, (hasilTransaksi?.total_diskon ?? 0) - (hasilTransaksi?.diskon_poin ?? 0)) > 0">
           <div class="flex justify-between text-sm font-medium text-bahaya">
-            <span x-text="hasilTransaksi?.promo ? hasilTransaksi.promo.nama : 'Diskon'"></span>
-            <span class="tabular-nums" x-text="hasilTransaksi ? `-Rp${fmt(hasilTransaksi.total_diskon)}` : ''"></span>
+            <span x-text="hasilTransaksi?.promo ? hasilTransaksi.promo.nama : 'Diskon Promo'"></span>
+            <span class="tabular-nums" x-text="`-Rp${fmt(Math.max(0, (hasilTransaksi?.total_diskon ?? 0) - (hasilTransaksi?.diskon_poin ?? 0)))}`"></span>
+          </div>
+        </template>
+        <template x-if="(hasilTransaksi?.diskon_poin ?? 0) > 0">
+          <div class="flex justify-between text-sm font-medium text-bahaya">
+            <span x-text="hasilTransaksi?.hadiah_poin?.menu?.nama ? `Hadiah Poin (${hasilTransaksi.hadiah_poin.menu.nama})` : `Potongan Poin (${fmt(hasilTransaksi?.poin_dipakai ?? 0)} poin)`"></span>
+            <span class="tabular-nums" x-text="`-Rp${fmt(hasilTransaksi.diskon_poin)}`"></span>
           </div>
         </template>
         <div class="flex justify-between font-extrabold text-base text-ink pt-1">
@@ -75,10 +81,16 @@
 
     <template x-if="hasilTransaksi?.member">
       <div class="bg-primary-soft border border-green-200 rounded-xl px-4 py-2.5 text-left text-xs text-ink mb-3">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
           <span class="font-bold" x-text="hasilTransaksi.member.nama"></span>
-          <span class="bg-aksen text-ink font-bold px-2 py-0.5 rounded-md tabular-nums"
-            x-text="poinDidapat > 0 ? `+${fmt(poinDidapat)} poin` : '+0 poin'"></span>
+          <div class="flex items-center gap-1.5">
+            <template x-if="poinDipakaiHasil > 0">
+              <span class="bg-red-50 text-bahaya border border-red-200 font-bold px-2 py-0.5 rounded-md tabular-nums"
+                x-text="`-${fmt(poinDipakaiHasil)} poin`"></span>
+            </template>
+            <span class="bg-aksen text-ink font-bold px-2 py-0.5 rounded-md tabular-nums"
+              x-text="poinDidapat > 0 ? `+${fmt(poinDidapat)} poin` : '+0 poin'"></span>
+          </div>
         </div>
         <p class="text-green-700 mt-0.5 tabular-nums"
           x-text="`Saldo poin sekarang: ${fmt(hasilTransaksi.member.poin)} poin`"></p>

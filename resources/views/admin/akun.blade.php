@@ -4,24 +4,24 @@
 @section('judul_topbar', 'Pengguna & Loyalitas · ' . ($tab === 'profil' ? 'Profil Admin' : 'Akun Kasir'))
 
 @section('konten')
-<div x-data="akunAdmin()" class="{{ $tab === 'profil' ? 'max-w-4xl' : 'max-w-5xl' }} mx-auto px-4 lg:px-6 pt-6 pb-8 space-y-5">
+<div x-data="akunAdmin()" class="max-w-7xl mx-auto px-4 lg:px-6 py-5 sm:py-6 space-y-5">
 
     {{-- Navigasi sub-bagian Pengguna & Loyalitas (mobile saja; desktop sudah di sidebar) --}}
     <nav aria-label="Sub-menu Pengguna dan Loyalitas" class="flex flex-wrap gap-2 lg:hidden">
         <a href="{{ route('admin.akun', ['tab' => 'kasir']) }}"
             @if ($tab === 'kasir') aria-current="page" @endif
-            class="h-11 px-4 inline-flex items-center rounded-xl text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $tab === 'kasir'
+            class="h-11 px-4 inline-flex items-center rounded-xl text-sm font-semibold motion-safe:active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $tab === 'kasir'
                 ? 'bg-primary text-white'
                 : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50' }}">
             Akun Kasir
         </a>
         <a href="{{ route('admin.member') }}"
-            class="h-11 px-4 inline-flex items-center rounded-xl text-sm font-semibold bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            class="h-11 px-4 inline-flex items-center rounded-xl text-sm font-semibold bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 motion-safe:active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
             Member
         </a>
         <a href="{{ route('admin.akun', ['tab' => 'profil']) }}"
             @if ($tab === 'profil') aria-current="page" @endif
-            class="h-11 px-4 inline-flex items-center rounded-xl text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $tab === 'profil'
+            class="h-11 px-4 inline-flex items-center rounded-xl text-sm font-semibold motion-safe:active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $tab === 'profil'
                 ? 'bg-primary text-white'
                 : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50' }}">
             Profil Admin
@@ -84,7 +84,7 @@
                 <form method="POST" action="{{ route('logout') }}" class="pt-5 border-t border-gray-100">
                     @csrf
                     <button type="submit"
-                        class="w-full min-h-11 px-4 rounded-xl border border-gray-300 bg-white text-sm font-semibold text-ink hover:border-red-300 hover:bg-red-50 hover:text-bahaya active:bg-red-100 transition inline-flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                        class="w-full min-h-11 px-4 rounded-xl border border-gray-300 bg-white text-sm font-semibold text-ink hover:border-red-300 hover:bg-red-50 hover:text-bahaya active:bg-red-100 motion-safe:active:scale-[0.98] transition inline-flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                         </svg>
@@ -129,7 +129,7 @@
 
                     <div class="pt-2">
                         <button type="submit"
-                            class="w-full sm:w-auto min-h-11 px-6 bg-primary hover:bg-primary-hover active:bg-green-800 text-white font-semibold rounded-xl transition text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                            class="w-full sm:w-auto min-h-11 px-6 bg-primary hover:bg-primary-hover active:bg-green-800 text-white font-semibold rounded-xl motion-safe:active:scale-[0.98] transition text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                             Simpan Password
                         </button>
                     </div>
@@ -144,14 +144,14 @@
                 <p class="text-sm text-gray-600 mt-0.5">Tambah akun kasir baru, ubah nama, reset password, atau atur status aktif.</p>
             </div>
             <button type="button" @click="bukaTambah()"
-                class="bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-4 h-11 rounded-xl transition shrink-0">
+                class="bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-4 h-11 rounded-xl motion-safe:active:scale-[0.98] transition shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                 + Tambah Kasir
             </button>
         </div>
 
         <div class="bg-white border border-gray-200 rounded-2xl shadow-xs divide-y divide-gray-200 overflow-hidden">
             @forelse ($kasir as $k)
-                <div class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-primary-soft/40 transition">
                     <div class="min-w-0">
                         <div class="flex items-center gap-2 flex-wrap">
                             <p class="font-bold text-ink">{{ $k->nama }}</p>
@@ -166,17 +166,17 @@
 
                     <div class="flex items-center gap-2 flex-wrap shrink-0">
                         <button type="button" @click="bukaEdit(@js(['id' => $k->id, 'nama' => $k->nama]))"
-                            class="h-11 px-3.5 rounded-xl border border-gray-300 text-xs sm:text-sm font-semibold text-ink hover:bg-gray-50 transition">
+                            class="h-11 px-3.5 rounded-xl border border-gray-300 bg-white text-xs sm:text-sm font-semibold text-ink hover:bg-gray-50 motion-safe:active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                             Ubah
                         </button>
                         <button type="button" @click="bukaReset(@js(['id' => $k->id, 'nama' => $k->nama]))"
-                            class="h-11 px-3.5 rounded-xl border border-gray-300 text-xs sm:text-sm font-semibold text-ink hover:bg-gray-50 transition">
+                            class="h-11 px-3.5 rounded-xl border border-gray-300 bg-white text-xs sm:text-sm font-semibold text-ink hover:bg-gray-50 motion-safe:active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                             Reset
                         </button>
                         <form method="POST" action="{{ route('admin.akun.kasir.toggle', $k) }}">
                             @csrf
                             <button type="submit"
-                                class="h-11 px-3.5 rounded-xl border text-xs sm:text-sm font-semibold transition {{ $k->aktif ? 'border-red-300 text-bahaya hover:bg-red-50' : 'border-green-300 text-primary hover:bg-primary-soft' }}">
+                                class="h-11 px-3.5 rounded-xl border bg-white text-xs sm:text-sm font-semibold motion-safe:active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $k->aktif ? 'border-red-300 text-bahaya hover:bg-red-50' : 'border-green-300 text-primary hover:bg-primary-soft' }}">
                                 {{ $k->aktif ? 'Nonaktifkan' : 'Aktifkan' }}
                             </button>
                         </form>
@@ -191,32 +191,46 @@
         </div>
 
         {{-- Modal Tambah / Ubah Nama --}}
-        <div x-show="modal" x-cloak @keydown.escape.window="modal=false" class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-            <div class="absolute inset-0 bg-green-900/70" @click="modal=false" aria-hidden="true"></div>
-            <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90dvh] overflow-y-auto">
+        <div x-show="modal" x-cloak @keydown.escape.window="modal=false" class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="judul-modal-kasir">
+            <div x-show="modal"
+                 x-transition:enter="transition ease-out duration-150"
+                 x-transition:enter-start="opacity-0"
+                 x-transition:enter-end="opacity-100"
+                 x-transition:leave="transition ease-in duration-120"
+                 x-transition:leave-start="opacity-100"
+                 x-transition:leave-end="opacity-0"
+                 class="absolute inset-0 bg-green-900/60" @click="modal=false" aria-hidden="true"></div>
+            <div x-show="modal"
+                 x-transition:enter="transition ease-out duration-180"
+                 x-transition:enter-start="opacity-0 scale-95 translate-y-2"
+                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                 x-transition:leave="transition ease-in duration-120"
+                 x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                 x-transition:leave-end="opacity-0 scale-95 translate-y-2"
+                 class="relative bg-white border border-gray-200 rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
                 <form :action="form.id ? '/admin/akun/kasir/' + form.id : '{{ route('admin.akun.kasir.store') }}'"
-                    method="POST" class="p-6">
+                    method="POST" class="max-h-[90dvh] overflow-y-auto p-6">
                     @csrf
                     <template x-if="form.id">
                         <input type="hidden" name="_method" value="PUT">
                     </template>
                     <div class="flex items-center justify-between gap-2 mb-5">
-                        <h2 class="font-bold text-xl text-ink" x-text="form.id ? 'Ubah Nama Kasir' : 'Tambah Kasir'"></h2>
+                        <h2 id="judul-modal-kasir" class="font-bold text-xl text-ink" x-text="form.id ? 'Ubah Nama Kasir' : 'Tambah Kasir'"></h2>
                         <button type="button" @click="modal=false" aria-label="Tutup dialog"
-                            class="w-11 h-11 -mr-2 rounded-xl text-gray-600 hover:bg-gray-100 inline-flex items-center justify-center text-2xl leading-none">&times;</button>
+                            class="w-11 h-11 -mr-2 rounded-xl text-gray-600 hover:bg-gray-100 inline-flex items-center justify-center text-2xl leading-none transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">&times;</button>
                     </div>
 
                     <div class="mb-3">
                         <label for="kasir_nama" class="block text-xs font-semibold text-ink uppercase mb-1.5">Nama</label>
                         <input id="kasir_nama" type="text" name="nama" x-model="form.nama" required maxlength="100"
-                            class="w-full min-h-11 border border-gray-300 rounded-xl px-4 text-sm focus:border-primary focus:outline-none">
+                            class="w-full h-11 border border-gray-300 rounded-xl px-4 text-sm focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary">
                     </div>
 
                     <template x-if="!form.id">
                         <div class="mb-3">
                             <label for="kasir_username" class="block text-xs font-semibold text-ink uppercase mb-1.5">Username</label>
                             <input id="kasir_username" type="text" name="username" x-model="form.username" required maxlength="50"
-                                class="w-full min-h-11 border border-gray-300 rounded-xl px-4 text-sm focus:border-primary focus:outline-none">
+                                class="w-full h-11 border border-gray-300 rounded-xl px-4 text-sm focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary">
                         </div>
                     </template>
 
@@ -225,15 +239,15 @@
                             <label for="kasir_password" class="block text-xs font-semibold text-ink uppercase mb-1.5">Password Awal</label>
                             <input id="kasir_password" type="password" name="password" x-model="form.password" required minlength="8"
                                 autocomplete="new-password"
-                                class="w-full min-h-11 border border-gray-300 rounded-xl px-4 text-sm focus:border-primary focus:outline-none">
+                                class="w-full h-11 border border-gray-300 rounded-xl px-4 text-sm focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary">
                         </div>
                     </template>
 
                     <div class="flex gap-3 mt-5">
                         <button type="button" @click="modal=false"
-                            class="flex-1 h-11 border border-gray-300 rounded-xl font-semibold text-ink hover:bg-gray-50">Batal</button>
+                            class="flex-1 h-11 border border-gray-300 rounded-xl font-semibold text-ink hover:bg-gray-50 motion-safe:active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Batal</button>
                         <button type="submit"
-                            class="flex-1 h-11 bg-primary text-white rounded-xl font-semibold hover:bg-primary-hover"
+                            class="flex-1 h-11 bg-primary text-white rounded-xl font-semibold hover:bg-primary-hover motion-safe:active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                             x-text="form.id ? 'Simpan' : 'Tambah'"></button>
                     </div>
                 </form>
@@ -241,35 +255,47 @@
         </div>
 
         {{-- Modal Reset Password --}}
-        <template x-if="modalReset">
-            <div @keydown.escape.window="modalReset=null" class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-                <div class="absolute inset-0 bg-green-900/70" @click="modalReset=null" aria-hidden="true"></div>
-                <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90dvh] overflow-y-auto">
-                    <form :action="'/admin/akun/kasir/' + modalReset.id + '/reset'" method="POST" class="p-6">
-                        @csrf
-                        <div class="flex items-center justify-between gap-2 mb-1">
-                            <h2 class="font-bold text-xl text-ink">Reset Password</h2>
-                            <button type="button" @click="modalReset=null" aria-label="Tutup dialog"
-                                class="w-11 h-11 -mr-2 rounded-xl text-gray-600 hover:bg-gray-100 inline-flex items-center justify-center text-2xl leading-none">&times;</button>
-                        </div>
-                        <p class="text-sm text-gray-600 mb-5" x-text="modalReset.nama"></p>
+        <div x-show="Boolean(modalReset)" x-cloak @keydown.escape.window="modalReset=null" class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="judul-modal-reset">
+            <div x-show="Boolean(modalReset)"
+                 x-transition:enter="transition ease-out duration-150"
+                 x-transition:enter-start="opacity-0"
+                 x-transition:enter-end="opacity-100"
+                 x-transition:leave="transition ease-in duration-120"
+                 x-transition:leave-start="opacity-100"
+                 x-transition:leave-end="opacity-0"
+                 class="absolute inset-0 bg-green-900/60" @click="modalReset=null" aria-hidden="true"></div>
+            <div x-show="Boolean(modalReset)"
+                 x-transition:enter="transition ease-out duration-180"
+                 x-transition:enter-start="opacity-0 scale-95 translate-y-2"
+                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                 x-transition:leave="transition ease-in duration-120"
+                 x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                 x-transition:leave-end="opacity-0 scale-95 translate-y-2"
+                 class="relative bg-white border border-gray-200 rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+                <form :action="modalReset ? '/admin/akun/kasir/' + modalReset.id + '/reset' : '#'" method="POST" class="max-h-[90dvh] overflow-y-auto p-6">
+                    @csrf
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <h2 id="judul-modal-reset" class="font-bold text-xl text-ink">Reset Password</h2>
+                        <button type="button" @click="modalReset=null" aria-label="Tutup dialog"
+                            class="w-11 h-11 -mr-2 rounded-xl text-gray-600 hover:bg-gray-100 inline-flex items-center justify-center text-2xl leading-none transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">&times;</button>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-5" x-text="modalReset ? modalReset.nama : ''"></p>
 
-                        <div class="mb-5">
-                            <label for="reset_password_kasir" class="block text-xs font-semibold text-ink uppercase mb-1.5">Password Baru</label>
-                            <input id="reset_password_kasir" type="password" name="password" required minlength="8" autocomplete="new-password"
-                                class="w-full min-h-11 border border-gray-300 rounded-xl px-4 text-sm focus:border-primary focus:outline-none">
-                        </div>
+                    <div class="mb-5">
+                        <label for="reset_password_kasir" class="block text-xs font-semibold text-ink uppercase mb-1.5">Password Baru</label>
+                        <input id="reset_password_kasir" type="password" name="password" required minlength="8" autocomplete="new-password"
+                            class="w-full h-11 border border-gray-300 rounded-xl px-4 text-sm focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary">
+                    </div>
 
-                        <div class="flex gap-3">
-                            <button type="button" @click="modalReset=null"
-                                class="flex-1 h-11 border border-gray-300 rounded-xl font-semibold text-ink hover:bg-gray-50">Batal</button>
-                            <button type="submit"
-                                class="flex-1 h-11 bg-primary text-white rounded-xl font-semibold hover:bg-primary-hover">Simpan</button>
-                        </div>
-                    </form>
-                </div>
+                    <div class="flex gap-3">
+                        <button type="button" @click="modalReset=null"
+                            class="flex-1 h-11 border border-gray-300 rounded-xl font-semibold text-ink hover:bg-gray-50 motion-safe:active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Batal</button>
+                        <button type="submit"
+                            class="flex-1 h-11 bg-primary text-white rounded-xl font-semibold hover:bg-primary-hover motion-safe:active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Simpan</button>
+                    </div>
+                </form>
             </div>
-        </template>
+        </div>
     @endif
 </div>
 

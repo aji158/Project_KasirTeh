@@ -26,7 +26,7 @@ class RiwayatController extends Controller
             }
         }
 
-        $transaksi = Transaksi::with(['detail', 'promo', 'member'])
+        $transaksi = Transaksi::with(['detail', 'promo', 'member', 'hadiahPoin.menu'])
             ->where('pengguna_id', auth()->id())
             ->whereDate('created_at', $tanggal)
             ->latest()

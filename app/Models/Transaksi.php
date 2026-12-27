@@ -13,10 +13,18 @@ class Transaksi extends Model
 
     protected $fillable = [
         'nomor_invoice', 'midtrans_order_id', 'snap_token',
-        'pengguna_id', 'promo_id', 'member_id', 'subtotal',
-        'total_diskon', 'total_bayar', 'metode_pembayaran',
-        'jumlah_dibayar', 'kembalian', 'status',
+        'pengguna_id', 'promo_id', 'member_id', 'hadiah_poin_id',
+        'poin_dipakai', 'subtotal', 'total_diskon', 'diskon_poin',
+        'total_bayar', 'metode_pembayaran', 'jumlah_dibayar', 'kembalian', 'status',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'poin_dipakai' => 'integer',
+            'diskon_poin' => 'integer',
+        ];
+    }
 
     public function pengguna()
     {
@@ -31,6 +39,11 @@ class Transaksi extends Model
     public function member()
     {
         return $this->belongsTo(Member::class, 'member_id');
+    }
+
+    public function hadiahPoin()
+    {
+        return $this->belongsTo(HadiahPoin::class, 'hadiah_poin_id');
     }
 
     public function detail()

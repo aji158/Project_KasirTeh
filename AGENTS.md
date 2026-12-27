@@ -107,6 +107,7 @@ Latar halaman: `#E8E8E8` (kelas `bg-[#E8E8E8]` di `layouts/app.blade.php`); kart
 - Tailwind CSS v4 hanya men-generate kelas yang ditemukan saat build. Kelas arbitrary (misal `w-[380px]`) tidak tersedia jika belum di-build.
 - Saat development: jalankan `wsl composer run dev` (server + Vite HMR).
 - Sebelum deploy/dipakai: jalankan `wsl npm run build` agar semua kelas ter-generate.
+- **Preview HTML wajib lewat link lokal (`127.0.0.1`):** jika diminta membuat gambaran/mockup HTML sebelum implementasi, simpan file sementara di `public/preview/<nama>.html` (sudah di-gitignore) lalu berikan link HTTP lokal `http://127.0.0.1:8000/preview/<nama>.html` (bukan link `file:///...` Windows/artifact). Pastikan server lokal di port `8000` aktif, dan hapus file preview setelah diterapkan.
 
 ## Batasan Kerja
 

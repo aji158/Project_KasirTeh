@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\HadiahPoin;
 use App\Models\Member;
 use Illuminate\Http\Request;
 
@@ -40,6 +41,13 @@ class MemberPortalController extends Controller
             }
         }
 
+        $daftarHadiah = HadiahPoin::with('menu:id,nama,kategori,harga,tersedia')
+            ->where('aktif', true)
+            ->whereHas('menu', fn ($q) => $q->where('tersedia', true))
+            ->orderBy('poin_dibutuhkan')
+            ->orderBy('id')
+            ->get();
+
         return view('member.index', [
             'noHpInput' => $noHpInput,
             'noHpNormal' => $noHpNormal,
@@ -47,6 +55,9 @@ class MemberPortalController extends Controller
             'member' => $member,
             'riwayatPoin' => $riwayatPoin,
             'rupiahPerPoin' => Member::RUPIAH_PER_POIN,
+            'nilaiTukarPoin' => Member::NILAI_TUKAR_POIN,
+            'kelipatanTukarPoin' => Member::KELIPATAN_TUKAR_POIN,
+            'daftarHadiah' => $daftarHadiah,
         ]);
     }
 

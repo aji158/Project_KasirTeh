@@ -40,7 +40,7 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 | A-04 | Semua Transaksi              | SELESAI    | seluruh kasir, filter preset & rentang tanggal + filter kasir, ringkasan omzet terfilter, detail panel kanan + nama member |
 | A-05 | Akun Kasir                   | SELESAI    | tab Kasir di akun admin: tambah, ubah nama, reset password, aktif/nonaktif |
 | A-06 | Promo Admin                  | SELESAI    | daftar + modal tambah/edit, validasi per jenis, toggle aktif/nonaktif, tab Menu \| Promo |
-| A-07 | Kelola Member                | SELESAI    | pencarian, daftar member, toggle aktif/nonaktif (`/admin/member`) |
+| A-07 | Kelola Member                | SELESAI    | pencarian, daftar member, koreksi poin manual wajib alasan, toggle aktif/nonaktif, tab katalog Hadiah Poin CRUD (`/admin/member`) |
 
 ---
 
@@ -53,7 +53,8 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 | `bahan`         | id, nama, jenis (bahan_baku/kemasan), satuan, stok, stok_minimum |
 | `komposisi_menu`| id, menu_id FK, bahan_id FK, jumlah (pivot resep) |
 | `promo`         | id, nama, jenis (persentase/nominal/gratis_item), nilai, min_jumlah_item, min_total_belanja, menu_gratis_id FK, berlaku_dari, berlaku_hingga, aktif |
-| `transaksi`     | id, nomor_invoice (INV-YYMMDD-NNN), midtrans_order_id (nullable unique), snap_token (nullable), pengguna_id FK, promo_id FK nullable, member_id FK nullable, subtotal, total_diskon, total_bayar, metode_pembayaran (tunai/qris), jumlah_dibayar, kembalian, status (pending/lunas/batal) |
+| `transaksi`     | id, nomor_invoice (INV-YYMMDD-NNN), midtrans_order_id (nullable unique), snap_token (nullable), pengguna_id FK, promo_id FK nullable, member_id FK nullable, hadiah_poin_id FK nullable, poin_dipakai (default 0), subtotal, total_diskon, diskon_poin (default 0), total_bayar, metode_pembayaran (tunai/qris), jumlah_dibayar, kembalian, status (pending/lunas/batal) |
+| `hadiah_poin`   | id, menu_id FK unique, poin_dibutuhkan (unsignedInteger), aktif (boolean default true) |
 | `detail_transaksi` | id, transaksi_id FK, menu_id FK, nama_menu, harga_satuan, jumlah, subtotal |
 | `riwayat_stok`  | id, bahan_id FK, pengguna_id FK, jenis (masuk/keluar/koreksi), jumlah_perubahan, stok_sebelum, stok_sesudah, keterangan, dibuat_pada |
 | `member`        | id, nama, no_hp (unique, dinormalisasi), poin (unsignedInteger default 0), aktif (boolean default true) |
@@ -83,6 +84,7 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 |--------|-----|--------|
 | GET | `/kasir` | POS utama (pos.index) |
 | GET | `/kasir/promos` | Daftar promo aktif hari ini (JSON) |
+| GET | `/kasir/hadiah-poin` | Daftar katalog hadiah poin aktif (JSON) |
 | GET | `/kasir/member/cari` | Cari member aktif by nama atau `no_hp` (`?q=` / `?no_hp=`, JSON) |
 | POST | `/kasir/member/daftar` | Daftar kilat member baru dari POS (JSON) |
 | POST | `/kasir/transaksi` | Simpan transaksi (tunai langsung lunas; QRIS pending + Snap token Midtrans) |
@@ -117,7 +119,12 @@ Dua peran: **Kasir** (operasional harian) dan **Admin** (kelola & laporan).
 | POST | `/admin/promo` | Tambah promo (`admin.promo.store`) |
 | PUT | `/admin/promo/{promo}` | Edit promo (`admin.promo.update`) |
 | POST | `/admin/promo/{promo}/nonaktifkan` | Toggle aktif/nonaktif promo (`admin.promo.nonaktifkan`) |
-| GET | `/admin/member` | Kelola member ringkas (`admin.member`) |
+| GET | `/admin/member` | Kelola member & katalog hadiah poin (`admin.member`, `?tab=daftar\|hadiah`) |
+| POST | `/admin/member/{member}/koreksi-poin` | Koreksi saldo poin manual dengan alasan wajib (`admin.member.koreksi_poin`) |
+| POST | `/admin/member/hadiah` | Tambah katalog hadiah poin (`admin.member.hadiah.store`) |
+| PUT | `/admin/member/hadiah/{hadiahPoin}` | Ubah poin dibutuhkan hadiah (`admin.member.hadiah.update`) |
+| POST | `/admin/member/hadiah/{hadiahPoin}/toggle` | Toggle aktif/nonaktif hadiah poin (`admin.member.hadiah.toggle`) |
+| DELETE | `/admin/member/hadiah/{hadiahPoin}` | Hapus hadiah poin (`admin.member.hadiah.destroy`) |
 | POST | `/admin/member/{member}/toggle` | Toggle aktif/nonaktif member (`admin.member.toggle`) |
 
 ---
@@ -609,6 +616,21 @@ Catatan: verifikasi visual langsung di browser dibatalkan pengguna sebelum seles
 | Pencarian nama member di POS Kasir (`MemberKasirController.php`, `_modal_bayar.blade.php`, `_script.blade.php`): mendukung pencarian berdasarkan **nama** (auto-suggest daftar pilihan saat ketik >= 2 huruf atau tombol Cari) maupun **nomor HP** (tetap kompatibel dengan daftar kilat) | SELESAI |
 | Redesign halaman Login (`auth/login.blade.php`): bingkai hampir penuh 1 layar (`max-w-7xl`, `lg:h-screen lg:overflow-hidden`, `rounded-[28px]`) selaras landing page, sisi kiri putih murni teks + logo besar tanpa kotak dipisah kurva organik ke sisi kanan zaitun gelap untuk form masuk | SELESAI |
 | `tests/Feature/PeningkatanAdminKasirTest.php` (4 test baru) + `wsl npm run build` + `wsl php artisan test` (**91 passed, 0 failed, 581 assertions**) | SELESAI |
+| Redesign Landing Page full-layar (`resources/views/landing.blade.php`, `resources/css/app.css`): hapus kotak `rounded-[28px]` menjadi 4 layar penuh edge-to-edge (`Hero`, `Menu`, `Promo & Lokasi/Maps`, `FAQ + Footer`) dengan CSS scroll-snap khusus desktop (`html.landing-snap`), indikator dot vertikal & tombol ke atas di kanan, serta seksi Menu 1 layar terkunci (search bar penuh, sidebar kategori vertikal kiri tetap, grid 4 kolom kompak 35 menu kanan dengan scroll mandiri) | SELESAI |
+| Audit & poles menyeluruh desain, responsivitas, bug SVG grafik, serta animasi panel Admin (`resources/css/app.css`, `layouts/admin.blade.php`, dan 7 halaman `admin/{laporan,menu,stok,promo,transaksi,akun,member}.blade.php`): View Transitions indikator sidebar/bottom-nav + fallback `sessionStorage`, drawer & flash message `x-transition`, perbaikan bug SVG `:viewBox` lowercase -> `viewBox="0 0 720 196"`, perapian sumbu X & Jam Ramai mobile `390px`, tombol Edit/Hapus langsung terlihat di mobile `/admin/menu`, modernisasi modal (`rounded-2xl overflow-hidden`, `x-transition`, tombol `×`, `Escape`, `44x44px`), penyeragaman wrapper `max-w-7xl` & tinggi input `h-11`, serta verifikasi live Browser Agent desktop & mobile (0 console error, 0 broken image) | SELESAI |
+
+---
+
+## Bagian 18 — Penukaran Poin Member (Potongan Harga, Katalog Hadiah & Koreksi Admin)
+
+| Item | Status |
+|------|--------|
+| Migrasi `2026_12_27_150000_create_hadiah_poin_table.php` & `2026_12_27_150001_add_penukaran_poin_columns_to_transaksi_table.php`, model `HadiahPoin`, konstanta/helper tukar poin di `Member` (`1 poin = Rp300`, kelipatan `10 poin = Rp3.000`), relasi `Transaksi`, & 3 hadiah demo idempoten di `DatabaseSeeder` | SELESAI |
+| `TransaksiController`: 3 mode saat member dipilih (`tidak` / `potongan` / `hadiah`), penggabungan Promo berbasis subtotal berbayar, penanganan edge case promo `gratis_item` + hadiah menu sama, pemotongan poin langsung saat QRIS dibuat + pengembalian poin idempoten (`kembalikanPoinTransaksi`) jika Snap gagal/dibatalkan/expire/cancel/deny, serta `GET /kasir/hadiah-poin` | SELESAI |
+| UI POS & Riwayat (`_modal_bayar`, `_modal_sukses`, `_script`, `kasir/riwayat`, `admin/transaksi`): modal bayar 2 kolom selayar (`max-w-4xl`, kiri Member & 3 mode pilihan poin, kanan Total/Metode/Nominal/Selesai), chip kelipatan 10 poin, kartu hadiah aktif/habis/poin kurang, pemisahan baris diskon promo vs poin di struk/cetak/salin/riwayat, dan perbaikan tampil tunai `Rp0` | SELESAI |
+| Admin Member & Laporan (`MemberAdminController`, `admin/member`, `LaporanController`, `admin/laporan`): tab `Daftar Member` + modal **Koreksi Poin** (wajib alasan, anti minus), tab `Hadiah Poin` (CRUD + toggle + hapus 2 ketukan), metrik `Poin ditukar periode` & pemisahan `promo_diskon`, serta 2 kolom baru CSV (`Poin Dipakai,Diskon Poin`) | SELESAI |
+| Portal Member `/member` & FAQ `landing.blade.php`: tata letak full-width 2 kolom (`max-w-6xl`, form pencarian sejajar, katalog hadiah langsung terlihat di kolom kanan layar pertama, status `Siap ditukar` / `Kurang X poin` sejajar riwayat poin) | SELESAI |
+| `tests/Feature/PenukaranPoinTest.php` (12 test baru), `wsl php artisan migrate`, `wsl npm run build`, `wsl php artisan view:clear`, `wsl php artisan test` (**103 passed, 0 failed, 721 assertions**) | SELESAI |
 
 ---
 

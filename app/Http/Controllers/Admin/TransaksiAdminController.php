@@ -22,7 +22,7 @@ class TransaksiAdminController extends Controller
             [$dari, $sampai] = [$sampai, $dari];
         }
 
-        $query = Transaksi::with(['pengguna', 'detail', 'promo', 'member']);
+        $query = Transaksi::with(['pengguna', 'detail', 'promo', 'member', 'hadiahPoin.menu']);
 
         if ($dari) {
             $query->where('created_at', '>=', $dari->copy()->startOfDay());

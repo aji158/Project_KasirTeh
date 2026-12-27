@@ -106,7 +106,7 @@
     class="bg-halaman text-ink antialiased min-h-screen flex flex-col"
 >
     {{-- Sidebar Desktop (lg+) --}}
-    <aside aria-label="Navigasi samping admin" class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-green-900 text-white border-r border-green-800 z-40">
+    <aside aria-label="Navigasi samping admin" class="admin-vt-sidebar hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-green-900 text-white border-r border-green-800 z-40">
         <div class="h-16 px-5 border-b border-green-800 flex items-center gap-3 shrink-0">
             <img
                 src="{{ asset('images/logo-icon.svg') }}"
@@ -132,15 +132,15 @@
                             <li>
                                 <a href="{{ $item['href'] }}"
                                     @if ($item['aktif']) aria-current="page" @endif
-                                    class="min-h-11 px-3 rounded-xl flex items-center gap-3 text-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen {{ $item['aktif']
+                                    class="group relative min-h-11 px-3 rounded-xl flex items-center gap-3 text-sm nav-admin-item motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen {{ $item['aktif']
                                         ? 'bg-primary text-white font-semibold shadow-xs'
                                         : 'text-green-100 hover:bg-green-800 hover:text-white font-medium' }}">
-                                    <svg class="w-5 h-5 shrink-0 {{ $item['aktif'] ? 'text-aksen' : 'text-green-300' }}" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                                    <svg class="w-5 h-5 shrink-0 nav-admin-icon motion-safe:group-hover:scale-110 {{ $item['aktif'] ? 'text-aksen' : 'text-green-300 group-hover:text-white' }}" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
                                     </svg>
                                     <span class="flex-1 truncate">{{ $item['label'] }}</span>
                                     @if ($item['aktif'])
-                                        <span class="w-1.5 h-4 rounded-full bg-aksen shrink-0" aria-hidden="true"></span>
+                                        <span class="admin-vt-sidebar-indicator w-1.5 h-5 rounded-full bg-aksen shrink-0" aria-hidden="true"></span>
                                     @endif
                                 </a>
                             </li>
@@ -163,13 +163,13 @@
 
             <div class="flex gap-2">
                 <a href="{{ route('landing') }}"
-                    class="flex-1 min-h-11 px-3 inline-flex items-center justify-center rounded-xl border border-green-700 text-xs font-semibold text-green-100 hover:bg-green-800 hover:text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
+                    class="flex-1 min-h-11 px-3 inline-flex items-center justify-center rounded-xl border border-green-700 text-xs font-semibold text-green-100 hover:bg-green-800 hover:text-white motion-safe:active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
                     Halaman Publik
                 </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit"
-                        class="min-h-11 px-3.5 inline-flex items-center justify-center rounded-xl bg-green-800 hover:bg-bahaya text-xs font-semibold text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
+                        class="min-h-11 px-3.5 inline-flex items-center justify-center rounded-xl bg-green-800 hover:bg-bahaya motion-safe:active:scale-[0.98] text-xs font-semibold text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
                         Keluar
                     </button>
                 </form>
@@ -177,10 +177,30 @@
         </div>
     </aside>
 
-    {{-- Drawer Mobile (< lg) --}}
+    {{-- Drawer Mobile (< lg) dengan animasi backdrop fade + slide kiri --}}
     <div id="admin-drawer" x-show="drawerTerbuka" x-cloak class="lg:hidden fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label="Menu navigasi admin">
-        <div class="fixed inset-0 bg-green-900/70" @click="drawerTerbuka = false" aria-hidden="true"></div>
-        <div class="relative w-72 max-w-[85vw] bg-green-900 text-white h-full flex flex-col shadow-xl">
+        <div
+            x-show="drawerTerbuka"
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="fixed inset-0 bg-green-900/70"
+            @click="drawerTerbuka = false"
+            aria-hidden="true"
+        ></div>
+        <div
+            x-show="drawerTerbuka"
+            x-transition:enter="transition ease-out duration-220"
+            x-transition:enter-start="-translate-x-full"
+            x-transition:enter-end="translate-x-0"
+            x-transition:leave="transition ease-in duration-160"
+            x-transition:leave-start="translate-x-0"
+            x-transition:leave-end="-translate-x-full"
+            class="relative w-72 max-w-[85vw] bg-green-900 text-white h-full flex flex-col shadow-xl"
+        >
             <div class="h-14 px-4 border-b border-green-800 flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <img
@@ -229,13 +249,13 @@
 
             <div class="p-3 border-t border-green-800 flex gap-2 shrink-0">
                 <a href="{{ route('landing') }}"
-                    class="flex-1 min-h-11 px-3 inline-flex items-center justify-center rounded-xl border border-green-700 text-xs font-semibold text-green-100 hover:bg-green-800 transition">
+                    class="flex-1 min-h-11 px-3 inline-flex items-center justify-center rounded-xl border border-green-700 text-xs font-semibold text-green-100 hover:bg-green-800 motion-safe:active:scale-[0.98] transition">
                     Halaman Publik
                 </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit"
-                        class="min-h-11 px-4 inline-flex items-center justify-center rounded-xl bg-bahaya hover:bg-red-600 text-xs font-semibold text-white transition">
+                        class="min-h-11 px-4 inline-flex items-center justify-center rounded-xl bg-green-800 hover:bg-bahaya motion-safe:active:scale-[0.98] text-xs font-semibold text-white transition">
                         Keluar
                     </button>
                 </form>
@@ -246,13 +266,13 @@
     {{-- Wrapper Konten Utama --}}
     <div class="lg:pl-64 flex-1 flex flex-col min-w-0">
         {{-- Topbar Mobile (< lg) --}}
-        <header class="lg:hidden sticky top-0 z-40 h-14 bg-green-900 text-white border-b border-green-800 px-3 flex items-center justify-between gap-2 shadow-sm">
+        <header class="admin-vt-topbar lg:hidden sticky top-0 z-40 h-14 bg-green-900 text-white border-b border-green-800 px-3 flex items-center justify-between gap-2 shadow-sm">
             <button
                 type="button"
                 @click="drawerTerbuka = true"
                 :aria-expanded="drawerTerbuka.toString()"
                 aria-controls="admin-drawer"
-                class="min-h-11 px-3 inline-flex items-center gap-2 rounded-xl hover:bg-green-800 text-sm font-semibold text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen"
+                class="min-h-11 px-3 inline-flex items-center gap-2 rounded-xl hover:bg-green-800 motion-safe:active:scale-95 text-sm font-semibold text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen"
             >
                 <svg class="w-5 h-5 text-aksen" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/>
@@ -278,7 +298,7 @@
         </header>
 
         {{-- Topbar Desktop (lg+) --}}
-        <header class="hidden lg:flex sticky top-0 z-30 h-14 bg-white border-b border-gray-200 px-6 items-center justify-between gap-4">
+        <header class="admin-vt-topbar hidden lg:flex sticky top-0 z-30 h-14 bg-white border-b border-gray-200 px-6 items-center justify-between gap-4">
             <p class="text-sm font-semibold text-ink truncate">
                 @yield('judul_topbar', 'Panel Admin 3 Berkah Esteh')
             </p>
@@ -292,16 +312,42 @@
         {{-- Konten --}}
         <main class="flex-1 min-w-0 pb-24 lg:pb-8">
             @if (session('pesan_sukses'))
-                <div role="status" class="max-w-7xl mx-auto px-4 lg:px-6 pt-4">
-                    <div class="px-4 py-3 bg-primary-soft border border-green-200 text-green-800 rounded-xl text-sm font-medium">
-                        {{ session('pesan_sukses') }}
+                <div
+                    role="status"
+                    x-data="{ tampil: true }"
+                    x-show="tampil"
+                    x-transition:enter="transition ease-out duration-200"
+                    x-transition:enter-start="opacity-0 -translate-y-1"
+                    x-transition:enter-end="opacity-100 translate-y-0"
+                    x-transition:leave="transition ease-in duration-150"
+                    x-transition:leave-start="opacity-100"
+                    x-transition:leave-end="opacity-0 -translate-y-1"
+                    class="max-w-7xl mx-auto px-4 lg:px-6 pt-4"
+                >
+                    <div class="pl-4 pr-2 py-2 bg-primary-soft border border-green-200 text-green-800 rounded-xl text-sm font-medium flex items-center justify-between gap-2">
+                        <span>{{ session('pesan_sukses') }}</span>
+                        <button type="button" @click="tampil = false" aria-label="Tutup pesan"
+                            class="w-10 h-10 rounded-lg text-green-800/75 hover:bg-green-200/60 hover:text-ink inline-flex items-center justify-center text-lg leading-none shrink-0 transition">&times;</button>
                     </div>
                 </div>
             @endif
             @if (session('pesan_error'))
-                <div role="alert" class="max-w-7xl mx-auto px-4 lg:px-6 pt-4">
-                    <div class="px-4 py-3 bg-red-50 border border-red-200 text-bahaya rounded-xl text-sm font-medium">
-                        {{ session('pesan_error') }}
+                <div
+                    role="alert"
+                    x-data="{ tampil: true }"
+                    x-show="tampil"
+                    x-transition:enter="transition ease-out duration-200"
+                    x-transition:enter-start="opacity-0 -translate-y-1"
+                    x-transition:enter-end="opacity-100 translate-y-0"
+                    x-transition:leave="transition ease-in duration-150"
+                    x-transition:leave-start="opacity-100"
+                    x-transition:leave-end="opacity-0 -translate-y-1"
+                    class="max-w-7xl mx-auto px-4 lg:px-6 pt-4"
+                >
+                    <div class="pl-4 pr-2 py-2 bg-red-50 border border-red-200 text-bahaya rounded-xl text-sm font-medium flex items-center justify-between gap-2">
+                        <span>{{ session('pesan_error') }}</span>
+                        <button type="button" @click="tampil = false" aria-label="Tutup pesan"
+                            class="w-10 h-10 rounded-lg text-bahaya/75 hover:bg-red-100 hover:text-bahaya inline-flex items-center justify-center text-lg leading-none shrink-0 transition">&times;</button>
                     </div>
                 </div>
             @endif
@@ -310,21 +356,64 @@
         </main>
     </div>
 
-    {{-- Bottom Nav Mobile (< lg) --}}
-    <nav aria-label="Navigasi cepat admin" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-200 flex">
-        @foreach ($navBawahMobile as $item)
-            <a href="{{ $item['href'] }}"
-                @if ($item['aktif']) aria-current="page" @endif
-                class="flex-1 min-h-14 py-1.5 flex flex-col items-center justify-center gap-0.5 text-xs font-semibold transition {{ $item['aktif'] ? 'text-primary' : 'text-gray-600 hover:text-ink' }}">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
-                </svg>
-                <span>{{ $item['label'] }}</span>
-                @if ($item['aktif'])
-                    <span class="w-5 h-0.5 bg-primary rounded-full" aria-hidden="true"></span>
-                @endif
-            </a>
-        @endforeach
+    {{-- Bottom Nav Mobile (< lg) dengan indikator meluncur & icon pop --}}
+    @php
+        $indeksNavAktif = collect($navBawahMobile)->search(fn ($n) => $n['aktif']);
+        $indeksNavAktif = $indeksNavAktif === false ? -1 : $indeksNavAktif;
+    @endphp
+    <nav
+        aria-label="Navigasi cepat admin"
+        x-data="{
+            aktif: {{ $indeksNavAktif }},
+            geser: {{ $indeksNavAktif }},
+            siap: false,
+            init() {
+                let prev = null;
+                try { prev = sessionStorage.getItem('admin_nav_idx'); } catch (e) {}
+                if (prev !== null && Number(prev) !== this.aktif && this.aktif >= 0) {
+                    this.geser = Number(prev);
+                    requestAnimationFrame(() => requestAnimationFrame(() => {
+                        this.siap = true;
+                        this.geser = this.aktif;
+                    }));
+                } else {
+                    this.siap = true;
+                }
+                if (this.aktif >= 0) {
+                    try { sessionStorage.setItem('admin_nav_idx', String(this.aktif)); } catch (e) {}
+                }
+            },
+            catat(idx) {
+                try { sessionStorage.setItem('admin_nav_idx', String(idx)); } catch (e) {}
+            }
+        }"
+        class="admin-vt-nav lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-200"
+    >
+        <div class="relative grid grid-cols-5">
+            @if ($indeksNavAktif >= 0)
+                <div
+                    aria-hidden="true"
+                    :class="siap ? 'nav-admin-slide' : ''"
+                    :style="`transform: translateX(${geser * 100}%)`"
+                    class="admin-vt-nav-indicator pointer-events-none absolute top-0 left-0 w-1/5 h-full flex flex-col items-center"
+                >
+                    <span class="w-10 h-0.5 bg-aksen rounded-b-full"></span>
+                    <span class="mt-1 w-[calc(100%-10px)] flex-1 mb-1 rounded-xl bg-primary-soft/80"></span>
+                </div>
+            @endif
+
+            @foreach ($navBawahMobile as $idx => $item)
+                <a href="{{ $item['href'] }}"
+                    @click="catat({{ $idx }})"
+                    @if ($item['aktif']) aria-current="page" @endif
+                    class="relative z-10 min-h-14 py-1.5 flex flex-col items-center justify-center gap-0.5 text-xs font-semibold nav-admin-item motion-safe:active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary {{ $item['aktif'] ? 'text-primary' : 'text-gray-600 hover:text-ink' }}">
+                    <svg class="w-5 h-5 nav-admin-icon {{ $item['aktif'] ? 'nav-admin-icon-pop' : '' }}" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
+                    </svg>
+                    <span>{{ $item['label'] }}</span>
+                </a>
+            @endforeach
+        </div>
     </nav>
 </body>
 </html>

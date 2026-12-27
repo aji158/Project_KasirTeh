@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Pengguna;
 use App\Models\Menu;
 use App\Models\Bahan;
+use App\Models\HadiahPoin;
 use App\Models\KomposisiMenu;
 use App\Models\Member;
 use App\Models\Promo;
@@ -136,6 +137,20 @@ class DatabaseSeeder extends Seeder
                     'poin_sebelum' => 0,
                     'poin_sesudah' => $data['poin'],
                 ]
+            );
+        }
+
+        // Katalog hadiah poin demo (idempoten)
+        $hadiahDemo = [
+            ['menu_id' => $snackKerupuk->id, 'poin_dibutuhkan' => 10],
+            ['menu_id' => $esTehOriginal->id, 'poin_dibutuhkan' => 15],
+            ['menu_id' => $esTehMangga->id, 'poin_dibutuhkan' => 20],
+        ];
+
+        foreach ($hadiahDemo as $hadiah) {
+            HadiahPoin::firstOrCreate(
+                ['menu_id' => $hadiah['menu_id']],
+                ['poin_dibutuhkan' => $hadiah['poin_dibutuhkan'], 'aktif' => true]
             );
         }
     }

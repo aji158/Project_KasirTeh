@@ -20,14 +20,14 @@
     </style>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 </head>
-<body class="min-h-screen lg:h-screen lg:overflow-hidden bg-halaman text-ink antialiased flex items-center justify-center p-3 sm:p-4 lg:p-5">
-    <main class="w-full max-w-7xl mx-auto lg:h-full">
+<body class="min-h-dvh bg-green-900 text-ink antialiased flex flex-col">
+    <main class="w-full flex-1 flex flex-col">
         <div
             data-hero-tema="ori"
-            class="hero-showcase relative w-full lg:h-full rounded-[28px] overflow-hidden shadow-xl grid grid-cols-1 lg:grid-cols-12 border border-green-900/10"
+            class="hero-showcase relative w-full flex-1 min-h-dvh grid grid-cols-1 grid-rows-[auto_1fr] lg:grid-cols-12 lg:grid-rows-1 overflow-x-clip"
         >
             {{-- Sisi Kiri: Panel Putih Berbasis Teks + Logo Tanpa Kotak + Kurva Pemisah --}}
-            <section aria-label="Identitas 3 Berkah Esteh" class="relative bg-white text-ink lg:col-span-7 p-6 sm:p-8 lg:pl-12 lg:pr-24 lg:py-9 flex flex-col justify-between">
+            <section aria-label="Identitas 3 Berkah Esteh" class="relative bg-white text-ink lg:col-span-7 px-5 py-4 sm:px-8 sm:py-6 lg:pl-14 xl:pl-20 lg:pr-24 lg:py-10 flex flex-col justify-between">
                 {{-- Header Brand --}}
                 <div class="flex items-center justify-between gap-3">
                     <a href="{{ route('landing') }}"
@@ -92,7 +92,7 @@
             </section>
 
             {{-- Sisi Kanan: Form Login di atas Latar Hijau Zaitun Hero --}}
-            <section aria-label="Form masuk karyawan" class="relative bg-green-900 text-white lg:col-span-5 p-6 sm:p-8 lg:px-10 lg:py-9 flex flex-col justify-between overflow-hidden">
+            <section aria-label="Form masuk karyawan" class="relative bg-green-900 text-white lg:col-span-5 px-5 py-8 sm:px-8 sm:py-10 lg:px-12 xl:px-16 lg:py-10 flex flex-col justify-between overflow-hidden">
                 <div aria-hidden="true" class="hero-showcase-glow absolute inset-0 pointer-events-none opacity-70"></div>
 
                 {{-- Tautan Cepat Atas (Desktop, selaras header landing page) --}}

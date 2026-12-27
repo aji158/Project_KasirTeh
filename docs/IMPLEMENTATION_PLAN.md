@@ -432,6 +432,7 @@ Setiap penyimpangan dari desain referensi wajib dicatat di sini:
 | 18     | A-03       | Kelola Menu Admin (`admin/menu.blade.php`) | Tambah pencarian, filter status & kategori, thumbnail 56px, indikator resep, alert validasi `$errors` + cek file instan 2 MB, tombol aksi `w-11 h-11` | Katalog 35 menu mudah disaring, error upload tidak gagal diam-diam, dan target sentuh >= 44px |
 | 18     | A-04       | Transaksi Admin (`admin/transaksi.blade.php`) | Tambah preset tanggal cepat, input `tanggal_dari` - `tanggal_sampai`, dropdown filter `kasir_id`, dan ringkasan omzet terfilter | Memudahkan audit transaksi harian & drill-down langsung dari tab Kinerja Kasir |
 | 18     | K-03       | Pencarian Member POS (`_modal_bayar.blade.php`) | Input member menerima nama maupun nomor HP dengan daftar pilih otomatis | Kasir tetap bisa menemukan member meski pembeli lupa nomor HP |
+| 18     | P-01       | Landing Page (`landing.blade.php`, `app.css`) | 5 seksi full-bleed tanpa kotak `rounded-[28px]` dengan CSS scroll-snap desktop (`lg:snap-start`), dot nav vertikal kanan, FAQ+Footer digabung di layar terakhir, dan seksi Menu 1 layar tetap (search bar + sidebar kategori vertikal kiri + scroll mandiri 35 menu di kanan) | Tampilan lebih lapang, perpindahan antar bagian rapi otomatis saat scroll, dan jelajah 35 menu nyaman tanpa menggeser halaman |
 
 ### Aturan Sesi
 
@@ -761,3 +762,16 @@ admin.akun.kasir.toggle     POST  /admin/akun/kasir/{pengguna}/toggle
 - [x] Akses Akun Kasir, Profil Admin, dan Member terpisah rapi dengan kompatibilitas route `admin.akun` & `admin.member`
 - [x] Feature test `/login`, `/admin/laporan`, `/admin/akun`, `/admin/member` + seluruh test lama lulus via `wsl php artisan test`
 - [x] `wsl npm run build`, `wsl php artisan view:clear`, dan pembaruan `PROGRESS.md` selesai
+
+### Bagian 18 — Penukaran Poin Member (Potongan Harga, Katalog Hadiah & Koreksi Admin)
+
+**Spesifikasi:** `docs/superpowers/specs/2026-12-27-penukaran-poin-member-design.md`
+**Cakupan:** migrasi `hadiah_poin` & kolom penukaran poin di `transaksi`; model `HadiahPoin`, helper tukar poin `Member`, relasi `Transaksi`; logika tukar poin atomik Tunai & QRIS (termasuk refund otomatis saat QRIS gagal/batal/expire) di `TransaksiController`; endpoint `GET /kasir/hadiah-poin`; integrasi UI 3 mode di modal bayar, struk sukses, riwayat kasir & transaksi admin; koreksi poin manual & CRUD katalog hadiah di `/admin/member`; metrik poin ditukar & export CSV di `/admin/laporan`; tampilan katalog hadiah & kecukupan saldo di `/member` + pembaruan FAQ `landing.blade.php`; seeder hadiah demo; dan `tests/Feature/PenukaranPoinTest.php`.
+
+**Checklist:**
+- [x] Migrasi tabel `hadiah_poin` & penambahan kolom `hadiah_poin_id`, `poin_dipakai`, `diskon_poin` pada `transaksi`, model `HadiahPoin`, helper `Member`, & seeder demo
+- [x] Logika penukaran poin (`tidak`/`potongan`/`hadiah`) + promo stacking + refund QRIS idempoten di `TransaksiController` & endpoint `GET /kasir/hadiah-poin`
+- [x] Route & controller Admin Member (koreksi poin manual & CRUD katalog hadiah), Laporan (metrik poin ditukar & CSV), Riwayat/Transaksi eager-load, & Portal Member
+- [x] UI Modal Bayar POS (3 mode), Struk Sukses, Riwayat Kasir, Transaksi Admin, Admin Member (tab Daftar Member + Hadiah Poin + modal Koreksi Poin), Laporan Admin, Portal `/member`, & FAQ Landing
+- [x] `tests/Feature/PenukaranPoinTest.php` + seluruh test eksisting lulus via `wsl php artisan test`
+- [x] `wsl php artisan migrate`, `wsl npm run build`, `wsl php artisan view:clear`, dan pembaruan `PROGRESS.md` selesai

@@ -46,6 +46,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 Route::prefix('kasir')->name('kasir.')->middleware(['auth', 'peran:kasir'])->group(function () {
     Route::get('/',        [PosController::class, 'index'])->name('pos');
     Route::get('/promos',  [PosController::class, 'promos'])->name('promos');
+    Route::get('/hadiah-poin', [PosController::class, 'hadiahPoin'])->name('hadiah_poin');
     Route::get('/member/cari', [MemberKasirController::class, 'cari'])->name('member.cari');
     Route::post('/member/daftar', [MemberKasirController::class, 'daftar'])->name('member.daftar');
     Route::post('/transaksi', [TransaksiController::class, 'simpan'])->name('transaksi');
@@ -91,4 +92,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'peran:admin'])->gro
 
     Route::get('/member', [MemberAdminController::class, 'index'])->name('member');
     Route::post('/member/{member}/toggle', [MemberAdminController::class, 'toggle'])->name('member.toggle');
+    Route::post('/member/{member}/koreksi-poin', [MemberAdminController::class, 'koreksiPoin'])->name('member.koreksi_poin');
+    Route::post('/member/hadiah', [MemberAdminController::class, 'simpanHadiah'])->name('member.hadiah.store');
+    Route::put('/member/hadiah/{hadiahPoin}', [MemberAdminController::class, 'ubahHadiah'])->name('member.hadiah.update');
+    Route::post('/member/hadiah/{hadiahPoin}/toggle', [MemberAdminController::class, 'toggleHadiah'])->name('member.hadiah.toggle');
+    Route::delete('/member/hadiah/{hadiahPoin}', [MemberAdminController::class, 'hapusHadiah'])->name('member.hadiah.destroy');
 });

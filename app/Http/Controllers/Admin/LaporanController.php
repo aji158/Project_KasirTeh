@@ -112,12 +112,15 @@ class LaporanController extends Controller
             ->get();
 
         $promo_jumlah = $transaksi->whereNotNull('promo_id')->count();
-        $promo_diskon = (int) $transaksi->whereNotNull('promo_id')->sum('total_diskon');
+        $promo_diskon = (int) $transaksi->whereNotNull('promo_id')
+            ->sum(fn ($t) => max(0, (int) $t->total_diskon - (int) $t->diskon_poin));
 
         $member_transaksi = $transaksi->whereNotNull('member_id')->count();
         $member_poin_masuk = (int) RiwayatPoin::whereIn('transaksi_id', $transaksi->pluck('id'))
             ->where('jenis', 'masuk')
             ->sum('jumlah_poin');
+        $member_poin_keluar = (int) $transaksi->sum('poin_dipakai');
+        $member_diskon_poin = (int) $transaksi->sum('diskon_poin');
         $member_aktif_total = Member::where('aktif', true)->count();
 
         $ringkasan = $this->ringkasan($kpi, $banding, $periode, $period, $chart, $chart_idx_max, $terlaris);
@@ -132,7 +135,8 @@ class LaporanController extends Controller
             'chart_rata', 'chart_hari_aktif', 'chart_rentang',
             'metode_jumlah', 'metode_persen', 'metode_tooltip', 'terlaris', 'terlaris_max',
             'jam', 'jam_max', 'jam_tersibuk', 'stok_menipis', 'ringkasan', 'period', 'tab',
-            'promo_jumlah', 'promo_diskon', 'member_transaksi', 'member_poin_masuk', 'member_aktif_total',
+            'promo_jumlah', 'promo_diskon', 'member_transaksi', 'member_poin_masuk',
+            'member_poin_keluar', 'member_diskon_poin', 'member_aktif_total',
             'kinerja_kasir', 'rentang_tanggal_filter'
         ));
     }
@@ -415,7 +419,7 @@ class LaporanController extends Controller
             ->whereBetween('created_at', [$from->startOfDay(), Carbon::now()])
             ->latest()->get();
 
-        $csv = "No. Invoice,Kasir,Waktu,Metode,Subtotal,Diskon,Total\n";
+        $csv = "No. Invoice,Kasir,Waktu,Metode,Subtotal,Diskon,Total,Poin Dipakai,Diskon Poin\n";
         foreach ($rows as $t) {
             $csv .= implode(',', [
                 $t->nomor_invoice,
@@ -425,6 +429,8 @@ class LaporanController extends Controller
                 $t->subtotal,
                 $t->total_diskon,
                 $t->total_bayar,
+                (int) $t->poin_dipakai,
+                (int) $t->diskon_poin,
             ])."\n";
         }
 
